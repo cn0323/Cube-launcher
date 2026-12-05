@@ -36,7 +36,7 @@
     <a class="brand" href="#top" aria-label="Cube Launcher 首页">
       <img src="assets/icon.svg" alt="" width="30" height="30" />
       <span class="brand-text">Cube Launcher</span>
-      <span class="brand-tag">1.3.2</span>
+      <span class="brand-tag">1.3.3</span>
     </a>
 
     <nav class="nav-links" aria-label="主导航">
@@ -103,7 +103,7 @@
         <div class="cta-row reveal" style="--i:3">
           <a class="primary-btn" id="heroDownload" href="#download">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg>
-            下载 1.3.2
+            下载 1.3.3
           </a>
           <a class="ghost-btn large" href="https://github.com/cn0323/Cube-launcher" target="_blank" rel="noopener">
             查看源码
@@ -123,10 +123,10 @@
       <!-- 真实界面截图 -->
       <div class="hero-visual reveal" style="--i:2">
         <div class="shot-frame" id="tilt">
-          <img class="shot-img" src="assets/screens/home-video.webp" width="1440" height="861"
-               alt="Cube Launcher 主界面：视频背景上的启动按钮、账号与版本卡片" />
-          <div class="float-chip chip-a"><span class="chip-dot"></span> 视频背景 · 音量可调</div>
-          <div class="float-chip chip-b"><b>1.3.2</b> 已发布</div>
+          <img class="shot-img" src="assets/screens/home-hero.webp" width="980" height="650"
+               alt="Cube Launcher 主界面：左侧胶囊导航、中央账号头像与启动按钮" />
+          <div class="float-chip chip-a"><span class="chip-dot"></span> 真机界面 · 侧栏胶囊</div>
+          <div class="float-chip chip-b"><b>1.3.3</b> 已发布</div>
         </div>
       </div>
     </div>
@@ -291,14 +291,14 @@
       <span class="kicker reveal">主题</span>
       <h2 class="reveal" style="--i:1">白色和深色，是同一个界面</h2>
       <p class="section-sub reveal" style="--i:2">
-        中间那条滑杆可以拖。左边是白色主题，右边是深色主题，切换在启动器主界面就能完成，不用重启。
+        中间那条滑杆可以拖。左边是深色主题，右边是白色主题，切换在启动器主界面就能完成，不用重启。
       </p>
     </div>
 
     <div class="ba reveal" style="--i:1">
-      <img class="ba-img" src="assets/screens/home-video.webp" width="1440" height="861"
-           alt="深色主题：视频背景与玻璃面板" />
-      <img class="ba-img ba-light" src="assets/screens/theme-light.webp" width="1440" height="861"
+      <img class="ba-img" src="assets/screens/home-dark.webp" width="1440" height="861"
+           alt="深色主题：深色背景与同一套界面" />
+      <img class="ba-img ba-light" src="assets/screens/home-light.webp" width="1440" height="861"
            alt="白色主题：浅色背景与同一个启动按钮" />
       <div class="ba-divider" aria-hidden="true">
         <span class="ba-knob">
@@ -330,34 +330,28 @@
       <span class="kicker reveal">界面</span>
       <h2 class="reveal" style="--i:1">每一页都干净得能直接用</h2>
       <p class="section-sub reveal" style="--i:2">
-        下面全是启动器界面截图，点缩略图就能切换。
+        下面全是启动器真机截图，点缩略图就能切换。
       </p>
     </div>
 
     <div class="screens-stage reveal" style="--i:1">
       <div class="stage-frame">
-        <img class="stage-img on" src="assets/screens/home-video.webp" width="1440" height="861"
-             alt="主页：视频背景上显示启动按钮与账号" />
+        <img class="stage-img on" src="assets/screens/home-light.webp" width="1440" height="861"
+             alt="主页 · 白色主题" />
         <img class="stage-img" alt="" aria-hidden="true" />
         <span class="stage-shine" aria-hidden="true"></span>
       </div>
       <div class="stage-meta">
-        <span class="stage-name" id="stageName">主页 · 视频背景</span>
-        <span class="stage-count"><b id="stageIndex">1</b> / 9</span>
+        <span class="stage-name" id="stageName">主页 · 白色主题</span>
+        <span class="stage-count"><b id="stageIndex">1</b> / 4</span>
       </div>
     </div>
 
     <div class="shot-tabs reveal" style="--i:2" role="tablist" aria-label="界面截图">
         <button class="shot-tab active" type="button" role="tab"
-                aria-selected="true" data-src="assets/screens/home-video.webp"
-                data-label="主页 · 视频背景">
-          <span class="tab-thumb"><img src="assets/screens/home-video.webp" alt="" loading="lazy" width="1440" height="861" /></span>
-          <span class="tab-name">视频背景</span>
-        </button>
-        <button class="shot-tab" type="button" role="tab"
-                aria-selected="false" data-src="assets/screens/home.webp"
-                data-label="主页 · 纯色底">
-          <span class="tab-thumb"><img src="assets/screens/home.webp" alt="" loading="lazy" width="1440" height="861" /></span>
+                aria-selected="true" data-src="assets/screens/home-light.webp"
+                data-label="主页 · 白色主题">
+          <span class="tab-thumb"><img src="assets/screens/home-light.webp" alt="" loading="lazy" width="1440" height="861" /></span>
           <span class="tab-name">主页</span>
         </button>
         <button class="shot-tab" type="button" role="tab"
@@ -367,40 +361,16 @@
           <span class="tab-name">AI 助手</span>
         </button>
         <button class="shot-tab" type="button" role="tab"
-                aria-selected="false" data-src="assets/screens/account.webp"
-                data-label="账户">
-          <span class="tab-thumb"><img src="assets/screens/account.webp" alt="" loading="lazy" width="1440" height="861" /></span>
-          <span class="tab-name">账户</span>
-        </button>
-        <button class="shot-tab" type="button" role="tab"
                 aria-selected="false" data-src="assets/screens/multiplayer.webp"
-                data-label="联机">
+                data-label="联机 · 陶瓦联机">
           <span class="tab-thumb"><img src="assets/screens/multiplayer.webp" alt="" loading="lazy" width="1440" height="861" /></span>
           <span class="tab-name">联机</span>
         </button>
         <button class="shot-tab" type="button" role="tab"
-                aria-selected="false" data-src="assets/screens/versions.webp"
-                data-label="游戏设置">
-          <span class="tab-thumb"><img src="assets/screens/versions.webp" alt="" loading="lazy" width="1440" height="861" /></span>
-          <span class="tab-name">游戏设置</span>
-        </button>
-        <button class="shot-tab" type="button" role="tab"
-                aria-selected="false" data-src="assets/screens/downloads.webp"
-                data-label="游戏下载">
-          <span class="tab-thumb"><img src="assets/screens/downloads.webp" alt="" loading="lazy" width="1440" height="861" /></span>
-          <span class="tab-name">游戏下载</span>
-        </button>
-        <button class="shot-tab" type="button" role="tab"
-                aria-selected="false" data-src="assets/screens/mods.webp"
-                data-label="资源中心">
-          <span class="tab-thumb"><img src="assets/screens/mods.webp" alt="" loading="lazy" width="1440" height="861" /></span>
-          <span class="tab-name">资源中心</span>
-        </button>
-        <button class="shot-tab" type="button" role="tab"
-                aria-selected="false" data-src="assets/screens/settings.webp"
-                data-label="全局设置">
-          <span class="tab-thumb"><img src="assets/screens/settings.webp" alt="" loading="lazy" width="1440" height="861" /></span>
-          <span class="tab-name">全局设置</span>
+                aria-selected="false" data-src="assets/screens/home-dark.webp"
+                data-label="主页 · 深色主题">
+          <span class="tab-thumb"><img src="assets/screens/home-dark.webp" alt="" loading="lazy" width="1440" height="861" /></span>
+          <span class="tab-name">深色主题</span>
         </button>
     </div>
   </section>
@@ -416,7 +386,7 @@
     </div>
 
     <button class="film-card reveal" style="--i:1" type="button" id="filmPlay" aria-label="播放宣传片">
-      <img src="assets/promo-poster.jpg" width="1280" height="720" alt="Cube Launcher 宣传片封面" loading="lazy" />
+      <img src="assets/promo-poster.jpg" width="1280" height="720" alt="Cube Launcher 宣传片封面：深色主题主页" loading="lazy" />
       <span class="film-vignette" aria-hidden="true"></span>
       <span class="play-orb" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M8 5.1v13.8L19.4 12z"/></svg>
@@ -430,20 +400,15 @@
   <section class="section ref-section" id="references">
     <div class="section-head">
       <span class="kicker reveal">引用的项目</span>
-      <h2 class="reveal" style="--i:1">同一套界面语言，另一个启动器</h2>
+      <h2 class="reveal" style="--i:1">这套界面，也给别人用</h2>
       <p class="section-sub reveal" style="--i:2">
-        BlockHelm Launcher 使用了本项目的界面组件与交互规范，下面是它的实例管理界面。
+        BlockHelm Launcher 使用了 Cube Launcher 的界面组件与交互规范。两个启动器长得很像，是因为它们本来就共用同一套壳。
       </p>
     </div>
 
-    <a class="ref-card reveal" style="--i:1"
+    <a class="ref-card ref-card-solo reveal" style="--i:1"
        href="https://github.com/zqq-699/BlockHelm-Launcher"
        target="_blank" rel="noopener">
-      <span class="ref-shot">
-        <img src="assets/screens/blockhelm.webp" width="1600" height="900"
-             alt="BlockHelm Launcher 实例管理界面" loading="lazy" />
-        <span class="ref-glow" aria-hidden="true"></span>
-      </span>
       <span class="ref-info">
         <span class="ref-badge">第三方开源项目</span>
         <b>BlockHelm Launcher</b>
@@ -461,7 +426,7 @@
       <span class="kicker reveal">下载</span>
       <h2 class="reveal" style="--i:1">选一个拿走</h2>
       <p class="section-sub reveal" style="--i:2">
-        当前版本 <b class="accent">1.3.2</b>，发布于 <span id="releaseDate">2026-12-05</span>。
+        当前版本 <b class="accent">1.3.3</b>，发布于 <span id="releaseDate">2026-12-05</span>。
         全部从 GitHub Releases 直连，浏览器可能提示下载风险，请自行确认后保留。
       </p>
     </div>
@@ -501,7 +466,7 @@
       </a>
 
       <a class="dl-card reveal" style="--i:2"
-         href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeLauncher-1.3.2-source.zip"
+         href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeLauncher-1.3.3-source.zip"
          data-sheen>
         <div class="dl-top">
           <span class="dl-ico">
@@ -568,7 +533,7 @@
     <h2 class="reveal">装好，选个版本，进游戏。</h2>
     <p class="reveal" style="--i:1">20.2 MB，没有安装向导，没有捆绑。</p>
     <div class="cta-row center reveal" style="--i:2">
-      <a class="primary-btn" href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeLauncher_x64.exe">下载 1.3.2</a>
+      <a class="primary-btn" href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeLauncher_x64.exe">下载 1.3.3</a>
       <a class="ghost-btn large" href="https://github.com/cn0323/Cube-launcher" target="_blank" rel="noopener">GitHub 仓库</a>
     </div>
   </section>
