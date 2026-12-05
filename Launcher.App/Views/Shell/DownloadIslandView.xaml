@@ -1,0 +1,183 @@
+﻿<!--
+  Cube Launcher
+  Copyright (C) 2026 重念
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, version 3.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Launcher.App.Views.Shell.DownloadIslandView"
+             x:Name="IslandRoot"
+             Focusable="False">
+
+    <!-- 不设 Background：整层不参与命中测试，只有黑色胶囊本体接收鼠标。 -->
+    <Grid x:Name="IslandHost"
+          Width="76"
+          Height="52"
+          Margin="22,0,0,0"
+          HorizontalAlignment="Left"
+          VerticalAlignment="Top"
+          Opacity="0">
+
+        <Grid.RenderTransform>
+            <TranslateTransform x:Name="IslandSlide" Y="-18" />
+        </Grid.RenderTransform>
+
+        <Border x:Name="IslandSurface"
+                CornerRadius="26"
+                BorderThickness="1"
+                BorderBrush="#1FFFFFFF"
+                Cursor="Hand"
+                MouseLeftButtonUp="IslandSurface_OnMouseLeftButtonUp"
+                ToolTipService.IsEnabled="False">
+            <Border.Background>
+                <SolidColorBrush Color="#F2101318" />
+            </Border.Background>
+
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="26"
+                                  Color="#000000"
+                                  Direction="270"
+                                  Opacity="0.34"
+                                  ShadowDepth="7" />
+            </Border.Effect>
+
+            <Grid ClipToBounds="True">
+
+                <!-- 顶部一层极淡的高光，别让黑色看着像一块死板的长方体 -->
+                <Border CornerRadius="26" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#22FFFFFF" Offset="0" />
+                            <GradientStop Color="#08FFFFFF" Offset="0.34" />
+                            <GradientStop Color="#00FFFFFF" Offset="0.62" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="76" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左半：下载箭头 + 一圈细进度 -->
+                    <Grid Grid.Column="0"
+                          Width="22"
+                          Height="22"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center">
+
+                        <Ellipse Width="20"
+                                 Height="20"
+                                 Stroke="#38FFFFFF"
+                                 StrokeThickness="2" />
+
+                        <Ellipse x:Name="RingProgress"
+                                 Width="20"
+                                 Height="20"
+                                 Stroke="#6CC0FF"
+                                 StrokeThickness="2"
+                                 StrokeDashCap="Round"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform Angle="-90" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <Path x:Name="ArrowGlyph"
+                              Data="M11,4.6 L11,12.2 M7.2,8.4 L11,12.2 L14.8,8.4 M5.4,16.2 L16.6,16.2"
+                              Stroke="#FFFFFF"
+                              StrokeThickness="1.7"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" />
+
+                        <Path x:Name="CheckGlyph"
+                              Data="M6.6,11.2 L9.6,14.1 L15.4,7.6"
+                              Stroke="#4ADE80"
+                              StrokeThickness="1.9"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Opacity="0" />
+                    </Grid>
+
+                    <!-- 右半：标题 + 状态，收起时整体透明，只留左边的图标 -->
+                    <Grid x:Name="IslandDetail"
+                          Grid.Column="1"
+                          Margin="0,0,14,5"
+                          Opacity="0">
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" VerticalAlignment="Bottom">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="IslandTitle"
+                                       Grid.Column="0"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FFFFFF"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Bottom" />
+
+                            <TextBlock x:Name="IslandPercent"
+                                       Grid.Column="1"
+                                       Margin="8,0,0,0"
+                                       FontFamily="Cascadia Mono, Consolas, monospace"
+                                       FontSize="12"
+                                       Foreground="#8FD4FF"
+                                       VerticalAlignment="Bottom" />
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="0,2,0,0">
+                            <TextBlock x:Name="IslandStatus"
+                                       FontSize="10.5"
+                                       Foreground="#99FFFFFF"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <!-- 底部一条进度线，只在展开时露出来 -->
+                <Border x:Name="BarTrack"
+                        Height="2"
+                        Margin="76,0,22,5"
+                        CornerRadius="1"
+                        VerticalAlignment="Bottom"
+                        Background="#26FFFFFF"
+                        Opacity="0">
+                    <Border x:Name="BarFill"
+                            Background="#6CC0FF"
+                            CornerRadius="1"
+                            HorizontalAlignment="Stretch"
+                            RenderTransformOrigin="0,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="BarScale" ScaleX="0" />
+                        </Border.RenderTransform>
+                    </Border>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
