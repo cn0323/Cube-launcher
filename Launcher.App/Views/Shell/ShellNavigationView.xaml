@@ -23,12 +23,22 @@
              xmlns:behaviors="clr-namespace:Launcher.App.Behaviors"
              xmlns:models="clr-namespace:Launcher.App.Models"
              xmlns:res="clr-namespace:Launcher.App.Resources"
+             xmlns:shell="clr-namespace:Launcher.App.Views.Shell"
              x:Class="Launcher.App.Views.Shell.ShellNavigationView"
              x:Name="Root">
 
     <!-- 不设背景：空白处不参与命中测试，整层不会挡住下面的页面，
          只有胶囊本体（有透明底）接收鼠标。 -->
     <Grid x:Name="NavRoot">
+
+        <!-- 下载灵动岛：贴在这颗胶囊头顶，任何下载一开始就弹出来。 -->
+        <shell:DownloadIslandView x:Name="DownloadIsland"
+                                 Panel.ZIndex="40"
+                                 Margin="0,-596,0,0"
+                                 VerticalAlignment="Center"
+                                 Source="{Binding DownloadTasksPage}"
+                                 NavigateCommand="{Binding NavigateCommand}"
+                                 NavigateParameter="{Binding DownloadTasksNavigationItem}" />
 
         <Border x:Name="DockRoot"
                 Width="76"
