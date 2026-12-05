@@ -49,7 +49,6 @@ public partial class SettingsPageView : UserControl
     private FrameworkElement? sectionContentRoot;
     private string previousSectionId = SectionOrder[0];
     private int sectionChangeGeneration;
-    private bool transitionPendingAfterReparent;
 
     public SettingsPageView()
     {
@@ -79,7 +78,6 @@ public partial class SettingsPageView : UserControl
     {
         memoryRefreshTimer.Stop();
         sectionChangeGeneration++;
-        transitionPendingAfterReparent = false;
         sectionTransitionService.SyncTo(GetCurrentSectionId());
         ResetSectionPresentation();
     }
@@ -98,7 +96,6 @@ public partial class SettingsPageView : UserControl
     private void SettingsPageView_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         sectionChangeGeneration++;
-        transitionPendingAfterReparent = false;
         if (currentViewModelNotifier is not null)
             currentViewModelNotifier.PropertyChanged -= SettingsPageViewModel_PropertyChanged;
 
@@ -113,52 +110,24 @@ public partial class SettingsPageView : UserControl
 
     private void SettingsPageViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(SettingsPageViewModel.SelectedSection)
-            && sender is SettingsPageViewModel viewModel)
+        if (e.PropertyName is not nameof(SettingsPageViewModel.SelectedSection)
+            || sender is not SettingsPageViewModel viewModel)
         {
-            var nextSectionId = viewModel.SelectedSection?.Section.ToString() ?? SectionOrder[0];
-            var previous = previousSectionId;
-            previousSectionId = nextSectionId;
-            var generation = ++sectionChangeGeneration;
-            if (UsesDirectScrollHost(previous) != UsesDirectScrollHost(nextSectionId))
-            {
-                // Switching scroll hosts reparents the content. Start the transition only after
-                // Loaded, otherwise Unloaded cancels it before the first frame.
-                transitionPendingAfterReparent = true;
-                sectionTransitionService.SyncTo(previous);
-                if (sectionContentRoot is not null)
-                    sectionContentRoot.Opacity = PageTransitionService.WarmupOpacity;
-                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
-                {
-                    if (generation != sectionChangeGeneration || !transitionPendingAfterReparent)
-                        return;
-                    transitionPendingAfterReparent = false;
-                    if (sectionContentRoot is null || !sectionContentRoot.IsLoaded)
-                    {
-                        sectionTransitionService.SyncTo(nextSectionId);
-                        return;
-                    }
-                    SettingsListFrame.ScrollViewer.ScrollToVerticalOffset(0);
-                    SettingsListFrame.ScrollViewer.UpdateLayout();
-                    sectionContentRoot.UpdateLayout();
-                    sectionTransitionService.MoveTo(nextSectionId);
-                }));
-                return;
-            }
-
-            transitionPendingAfterReparent = false;
-            if (sectionContentRoot is null)
-                return;
-
-            SettingsListFrame.ScrollViewer.ScrollToVerticalOffset(0);
-            SettingsListFrame.ScrollViewer.UpdateLayout();
-            sectionContentRoot.UpdateLayout();
-            sectionTransitionService.MoveTo(viewModel.SelectedSection?.Section.ToString() ?? SectionOrder[0]);
+            return;
         }
-    }
 
-    private static bool UsesDirectScrollHost(string sectionId) =>
-        sectionId is nameof(SettingsPageSection.Java) or nameof(SettingsPageSection.Info);
+        var nextSectionId = viewModel.SelectedSection?.Section.ToString() ?? SectionOrder[0];
+        previousSectionId = nextSectionId;
+        sectionChangeGeneration++;
+
+        if (sectionContentRoot is null)
+            return;
+
+        SectionScrollViewer.ScrollToVerticalOffset(0);
+        SectionScrollViewer.UpdateLayout();
+        sectionContentRoot.UpdateLayout();
+        sectionTransitionService.MoveTo(nextSectionId);
+    }
 
     private void ResetSectionPresentation()
     {
@@ -192,12 +161,6 @@ public partial class SettingsPageView : UserControl
     private void SectionContentRoot_OnLoaded(object sender, RoutedEventArgs e)
     {
         sectionContentRoot = sender as FrameworkElement;
-        if (transitionPendingAfterReparent)
-        {
-            if (sectionContentRoot is not null)
-                sectionContentRoot.Opacity = PageTransitionService.WarmupOpacity;
-            return;
-        }
         sectionTransitionService.SyncTo(GetCurrentSectionId());
         ResetSectionPresentation();
     }
