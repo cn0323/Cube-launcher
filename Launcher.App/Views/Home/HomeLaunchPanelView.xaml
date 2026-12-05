@@ -23,7 +23,8 @@
              xmlns:behaviors="clr-namespace:Launcher.App.Behaviors"
              xmlns:controls="clr-namespace:Launcher.App.Controls"
              xmlns:res="clr-namespace:Launcher.App.Resources"
-             Focusable="False">
+             Focusable="False"
+             Loaded="HomeLaunchPanelView_OnLoaded">
     <Grid Margin="0,48,24,0">
         <Grid HorizontalAlignment="Center"
               VerticalAlignment="Center"
@@ -367,5 +368,46 @@
             </StackPanel>
         </Grid>
 
+        <!-- 右上角：问候一句，下面是此刻的时间 -->
+        <StackPanel x:Name="HomeGreetingPanel"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,2,2,0"
+                    Opacity="0">
+            <StackPanel.RenderTransform>
+                <TranslateTransform x:Name="HomeGreetingOffset" Y="-8" />
+            </StackPanel.RenderTransform>
+
+            <TextBlock Text="{Binding GreetingText}"
+                       HorizontalAlignment="Right"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource Brush.Text.Primary}">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="12"
+                                      Color="#40000000"
+                                      Direction="270"
+                                      Opacity="0.5"
+                                      ShadowDepth="1" />
+                </TextBlock.Effect>
+            </TextBlock>
+
+            <StackPanel Margin="0,6,0,0"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+                <TextBlock Text="{Binding ClockTimeText}"
+                           FontFamily="Cascadia Mono, Consolas, monospace"
+                           FontSize="13"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBlock Text="·"
+                           Margin="7,0"
+                           FontSize="13"
+                           Opacity="0.6"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBlock Text="{Binding ClockDateText}"
+                           FontSize="13"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </UserControl>
