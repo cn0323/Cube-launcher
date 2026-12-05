@@ -66,6 +66,7 @@ private void LaunchGames_PropertyChanged(object? sender, PropertyChangedEventArg
         OnPropertyChanged(nameof(HasSelectedAccount));
         OnPropertyChanged(nameof(HomeAvatarUrl));
         OnPropertyChanged(nameof(HomeAccountDisplayName));
+        OnPropertyChanged(nameof(GreetingText));
         OnPropertyChanged(nameof(CanLaunchSelectedGame));
         LaunchCommand.NotifyCanExecuteChanged();
     }
