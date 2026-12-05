@@ -4102,4 +4102,6 @@
   <data name="Settings_OpenWebsiteUpdateButton" xml:space="preserve">
     <value>公式サイトから更新</value>
   </data>
+  <data name="Home_GreetingFormat" xml:space="preserve"><value>こんにちは、{0}</value></data>
+  <data name="Home_GreetingGuest" xml:space="preserve"><value>こんにちは</value></data>
 </root>
