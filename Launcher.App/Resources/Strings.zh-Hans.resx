@@ -1554,4 +1554,6 @@
   <data name="Settings_BlockHelmOpenButton" xml:space="preserve"><value>打开项目主页</value></data>
   <data name="Settings_BlockHelmPreviewCaption" xml:space="preserve"><value>部分 UI</value></data>
   <data name="Settings_OpenWebsiteUpdateButton" xml:space="preserve"><value>打开官网更新</value></data>
+  <data name="Home_GreetingFormat" xml:space="preserve"><value>你好，{0}</value></data>
+  <data name="Home_GreetingGuest" xml:space="preserve"><value>你好</value></data>
 </root>
