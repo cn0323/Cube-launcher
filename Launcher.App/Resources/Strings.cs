@@ -823,6 +823,8 @@ public static class Strings
     public static string Nav_AppearanceTheme => Get(nameof(Nav_AppearanceTheme));
     public static string Nav_DefaultSettings => Get(nameof(Nav_DefaultSettings));
     public static string Nav_About => Get(nameof(Nav_About));
+    public static string Home_GreetingFormat => Get(nameof(Home_GreetingFormat));
+    public static string Home_GreetingGuest => Get(nameof(Home_GreetingGuest));
     public static string Home_ChooseOrCreateAccount => Get(nameof(Home_ChooseOrCreateAccount));
     public static string Home_GameSettingsButton => Get(nameof(Home_GameSettingsButton));
     public static string Home_NoAccountSelected => Get(nameof(Home_NoAccountSelected));
