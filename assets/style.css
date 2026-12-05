@@ -1945,3 +1945,40 @@ body.film-open { overflow: hidden; }
   .ai-status { display: none; }
   .ai-chat { padding: 16px; }
 }
+
+/* ---------------- 下载提示 ---------------- */
+.dl-toast {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 17px 13px 14px;
+  border-radius: 13px;
+  background: rgba(16, 20, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(14px) saturate(1.2);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.26s cubic-bezier(0.22, 0.61, 0.36, 1),
+              transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.dl-toast.on { opacity: 1; transform: none; }
+.dl-toast-ico {
+  width: 30px; height: 30px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 9px;
+  background: rgba(8, 145, 254, 0.20);
+  color: #6cc0ff;
+}
+.dl-toast-text { display: flex; flex-direction: column; gap: 3px; }
+.dl-toast-text b { font-size: 13.5px; font-weight: 600; letter-spacing: 0.2px; }
+.dl-toast-text i { font-size: 11.5px; font-style: normal; color: rgba(255, 255, 255, 0.62); }
+@media (max-width: 560px) {
+  .dl-toast { left: 14px; right: 14px; bottom: 14px; }
+}
