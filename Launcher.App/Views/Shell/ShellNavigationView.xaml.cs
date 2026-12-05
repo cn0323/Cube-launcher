@@ -47,6 +47,8 @@ public partial class ShellNavigationView : UserControl
     {
         InitializeComponent();
 
+        DockRoot.SizeChanged += (_, _) => UpdateDownloadIslandPlacement();
+
         DataContextChanged += ShellNavigationView_DataContextChanged;
         Loaded += (_, _) =>
         {
@@ -170,6 +172,17 @@ public partial class ShellNavigationView : UserControl
         }
 
         return null;
+    }
+
+    /// <summary>把下载悬浮舱贴在胶囊顶上：胶囊高度变了，它就跟着挪。</summary>
+    private void UpdateDownloadIslandPlacement()
+    {
+        var dockHeight = DockRoot.ActualHeight;
+        if (dockHeight <= 0)
+            return;
+
+        // 岛高 52、与胶囊留 12 的缝：垂直居中时，上边距要吃掉「胶囊高 + 76」才落到位。
+        DownloadIsland.Margin = new Thickness(0, -(dockHeight + 76), 0, 0);
     }
 
     /* ------------------------------------------------------------------
