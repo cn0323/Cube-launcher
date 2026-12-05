@@ -120,7 +120,8 @@
                                             ToolTip="{Binding Page, Converter={StaticResource PageTitleConverter}}"
                                             ToolTipService.IsEnabled="False"
                                             Command="{Binding DataContext.NavigateCommand, ElementName=Root}"
-                                            CommandParameter="{Binding}">
+                                            CommandParameter="{Binding}"
+                                            Click="NavItemButton_OnClick">
                                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Grid Width="24" Height="24">
                                                 <controls:SvgIcon Width="21"
@@ -200,7 +201,8 @@
                                 Style="{StaticResource DockNavItemButtonStyle}"
                                 ToolTipService.IsEnabled="False"
                                 Command="{Binding DataContext.NavigateCommand, ElementName=Root}"
-                                CommandParameter="{Binding}">
+                                CommandParameter="{Binding}"
+                                Click="NavItemButton_OnClick">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Grid Width="24" Height="24">
                                     <Ellipse x:Name="DownloadTaskPulseCircle"
