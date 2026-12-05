@@ -21,6 +21,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Xml.Linq;
 using System.Text.RegularExpressions;
 
@@ -49,6 +50,14 @@ public sealed class SvgIcon : Control
             typeof(SvgIcon),
             new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    /// <summary>描线进度：0 完全没画，1 完整显示。小于 1 时按比例把路径截断。</summary>
+    public static readonly DependencyProperty DrawProgressProperty =
+        DependencyProperty.Register(
+            nameof(DrawProgress),
+            typeof(double),
+            typeof(SvgIcon),
+            new FrameworkPropertyMetadata(1d, FrameworkPropertyMetadataOptions.AffectsRender));
+
     public static readonly DependencyProperty ForceFillProperty =
         DependencyProperty.Register(
             nameof(ForceFill),
@@ -74,6 +83,26 @@ public sealed class SvgIcon : Control
     {
         get => (bool)GetValue(ForceFillProperty);
         set => SetValue(ForceFillProperty, value);
+    }
+
+    public double DrawProgress
+    {
+        get => (double)GetValue(DrawProgressProperty);
+        set => SetValue(DrawProgressProperty, value);
+    }
+
+    /// <summary>从 0 画到 1，用于「点一下图标，线条自己长出来」。</summary>
+    public void PlayDrawAnimation(TimeSpan duration, EasingFunctionBase? easing = null)
+    {
+        BeginAnimation(DrawProgressProperty, null);
+        DrawProgress = 0;
+
+        var animation = new DoubleAnimation(0, 1, duration)
+        {
+            EasingFunction = easing ?? new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+
+        BeginAnimation(DrawProgressProperty, animation, HandoffBehavior.SnapshotAndReplace);
     }
 
     protected override void OnRender(DrawingContext drawingContext)
@@ -105,6 +134,8 @@ public sealed class SvgIcon : Control
 
                 var fillBrush = Foreground;
                 var strokeBrush = Stroke ?? fillBrush;
+                var progress = Math.Clamp(DrawProgress, 0d, 1d);
+
                 foreach (var shape in icon.Shapes)
                 {
                     var pen = shape.HasStroke && strokeBrush is not null
@@ -115,6 +146,15 @@ public sealed class SvgIcon : Control
                             LineJoin = shape.LineJoin
                         }
                         : null;
+
+                    // 描线中：把路径按弧长切成「画一段、空一段」，用偏移把还没画到的部分推到后面去。
+                    if (pen is not null && progress < 0.999 && shape.Length > 0 && shape.StrokeThickness > 0)
+                    {
+                        var dashLength = shape.Length / shape.StrokeThickness;
+                        pen.DashStyle = new DashStyle([dashLength, dashLength], dashLength * (1 - progress));
+                        pen.DashCap = shape.LineCap;
+                    }
+
                     drawingContext.DrawGeometry(shape.HasFill || ForceFill ? fillBrush : null, pen, shape.Geometry);
                 }
             }
@@ -226,7 +266,45 @@ public sealed class SvgIcon : Control
             HasPaint(style.Stroke),
             ParseDouble(style.StrokeWidth, 1),
             ParseLineCap(style.StrokeLineCap),
-            ParseLineJoin(style.StrokeLineJoin));
+            ParseLineJoin(style.StrokeLineJoin),
+            MeasureLength(geometry));
+    }
+
+    /// <summary>把几何拍平成折线后求总弧长，用于把描线进度换算成虚线偏移。</summary>
+    private static double MeasureLength(Geometry geometry)
+    {
+        try
+        {
+            var flattened = geometry.GetFlattenedPathGeometry(0.25, ToleranceType.Absolute);
+            var total = 0d;
+
+            foreach (var figure in flattened.Figures)
+            {
+                var previous = figure.StartPoint;
+                foreach (var segment in figure.Segments)
+                {
+                    if (segment is PolyLineSegment poly)
+                    {
+                        foreach (var point in poly.Points)
+                        {
+                            total += (point - previous).Length;
+                            previous = point;
+                        }
+                    }
+                    else if (segment is LineSegment line)
+                    {
+                        total += (line.Point - previous).Length;
+                        previous = line.Point;
+                    }
+                }
+            }
+
+            return total;
+        }
+        catch
+        {
+            return 0;
+        }
     }
 
     private static Rect ParseViewBox(string? value)
@@ -319,7 +397,8 @@ public sealed class SvgIcon : Control
         bool HasStroke,
         double StrokeThickness,
         PenLineCap LineCap,
-        PenLineJoin LineJoin);
+        PenLineJoin LineJoin,
+        double Length);
 
     private sealed record SvgStyleContext(
         string? Fill,
