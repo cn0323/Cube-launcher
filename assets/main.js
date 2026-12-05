@@ -295,6 +295,12 @@
 
   const FALLBACK = [
     {
+      tag: "v1.3.2",
+      name: "Cube Launcher 1.3.2",
+      date: "2026-11-28",
+      body: "## 侧栏图标点一下会「长」出来\n\n- 点导航图标时，图标不再是一闪就换页，而是**从起点把线条描一遍**——笔画按弧长分段推进，320ms 收尾，像手绘上去的。\n- 这套描线做在 `SvgIcon` 上（`DrawProgress` 0→1），其它地方的图标不受影响。\n\n## 主页右上角多了一句问候\n\n- 右上角显示 **你好，ChongNian1**，下面跟一行 **当前时间 · 日期与星期**。\n- 没登录的时候只说「你好」，不会出现「你好，未选择账户」这种话。\n- 时间每分钟走一次，格式跟着界面语言走（中文「2026/11/28 · 星期五」、英文「11/28/2026 · Friday」）。\n\n## 设置页换了骨架\n\n以前是「左边一条竖菜单 + 右边内容」，跟 BlockHelm 摆在一起几乎分不出谁是谁。这一版：\n\n- 菜单改成**顶部横向标签**，一行排开，选中的是实心蓝胶囊。\n- 内容区整宽铺开，分组标题在上、卡片在下，不再有那条 272px 的侧栏。\n- 切换分区的淡入/位移动画保留。\n\n## 官网\n\n- **界面截图全部重拍**：主页、视频背景、Cubi、账户、联机、游戏设置、游戏下载、资源中心、设置、浅色主题，一共 10 张，侧栏都是新的小球指示器。\n- **点下载会给回话**：点完 `.exe` / `.zip` / 源码，右下角弹一句「下载已开始」，并提示去哪儿看进度——不再让人对着页面等。\n- 分享图（og:image）也换成了新的 Cubi 深色界面。\n\n## 其它\n\n- 版本号 1.3.2（版本码 `1030299`）\n- 依赖 .NET 8 Desktop Runtime\n"
+    },
+    {
       tag: "v1.3.1",
       name: "Cube Launcher 1.3.1",
       date: "2026-11-28",
@@ -572,6 +578,40 @@
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && filmModal && filmModal.classList.contains("open")) closeFilm();
+  });
+
+  /* ---------------------------- 下载提示 ---------------------------- */
+  const dlToast = document.getElementById("dlToast");
+  const dlToastTitle = document.getElementById("dlToastTitle");
+  const dlToastSub = document.getElementById("dlToastSub");
+  let dlToastTimer = 0;
+
+  const showDownloadToast = (title, sub) => {
+    if (!dlToast) return;
+
+    dlToastTitle.textContent = title;
+    dlToastSub.textContent = sub;
+    dlToast.classList.add("on");
+    dlToast.setAttribute("aria-hidden", "false");
+
+    window.clearTimeout(dlToastTimer);
+    dlToastTimer = window.setTimeout(() => {
+      dlToast.classList.remove("on");
+      dlToast.setAttribute("aria-hidden", "true");
+    }, 4200);
+  };
+
+  document.querySelectorAll('a[href*="/releases/"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      const href = link.getAttribute("href") || "";
+      if (href.includes("source.zip")) {
+        showDownloadToast("源码下载已开始", "5.9 MB 的完整工程，解压后可直接编译");
+      } else if (href.includes("win64.zip")) {
+        showDownloadToast("下载已开始", "解压后双击 CubeLauncher_x64.exe");
+      } else {
+        showDownloadToast("下载已开始", "没有反应的话，看一下浏览器右上角的下载栏");
+      }
+    });
   });
 
   loadLogs();
