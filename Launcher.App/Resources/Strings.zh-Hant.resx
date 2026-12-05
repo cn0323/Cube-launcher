@@ -4102,4 +4102,6 @@
   <data name="Settings_OpenWebsiteUpdateButton" xml:space="preserve">
     <value>前往官網更新</value>
   </data>
+  <data name="Home_GreetingFormat" xml:space="preserve"><value>你好，{0}</value></data>
+  <data name="Home_GreetingGuest" xml:space="preserve"><value>你好</value></data>
 </root>
