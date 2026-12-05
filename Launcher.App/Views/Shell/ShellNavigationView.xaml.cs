@@ -24,6 +24,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using Launcher.App.Controls;
 using Launcher.App.Models;
 
 namespace Launcher.App.Views.Shell;
@@ -141,6 +142,34 @@ public partial class ShellNavigationView : UserControl
 
         if (e.PropertyName == nameof(NavigationItem.IsSelected))
             Dispatcher.BeginInvoke(() => RefreshLens(animate: true), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>点导航项时让图标自己「长」出来：线条从起点描到终点。</summary>
+    private void NavItemButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button)
+            return;
+
+        var icon = FindDescendant<SvgIcon>(button);
+        icon?.PlayDrawAnimation(TimeSpan.FromMilliseconds(320));
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root)
+        where T : DependencyObject
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T typed)
+                return typed;
+
+            var nested = FindDescendant<T>(child);
+            if (nested is not null)
+                return nested;
+        }
+
+        return null;
     }
 
     /* ------------------------------------------------------------------
