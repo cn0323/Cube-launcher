@@ -224,6 +224,7 @@ public sealed partial class HomePageViewModel : ObservableObject
         // 初始化顺序先设置列表策略再选实例，使子 ViewModel 能按最新固定菜单偏好构造可见项。
         settings = launcherSettings;
         LaunchGames.SetLaunchMenuPinned(launcherSettings.IsHomeLaunchMenuPinned);
+        InitializeMercyBell(launcherSettings);
         OnPropertyChanged(nameof(HomeCardOrder));
         SetSelectedInstance(instance);
         NotifyAccountStateChanged();

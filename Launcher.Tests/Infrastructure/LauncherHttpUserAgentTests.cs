@@ -56,7 +56,7 @@ public sealed class LauncherHttpUserAgentTests
     public void AppAssembly_ProducesCurrentReleaseUserAgent()
     {
         Assert.Equal(
-            "CL/1.3.3",
+            "CL/1.3.4",
             LauncherHttpUserAgent.BuildValue(typeof(InfoSettingsViewModel).Assembly));
     }
 

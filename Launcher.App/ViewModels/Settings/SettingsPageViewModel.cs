@@ -122,6 +122,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject, IDisposabl
             applicationExitService,
             infoReferenceProjectCatalog,
             userAgreementViewer,
+            themeService,
             infoSettingsLogger);
         ControlList = new ControlListSettingsViewModel(persistence);
 

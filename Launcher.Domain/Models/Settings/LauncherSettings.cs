@@ -27,6 +27,9 @@ public sealed class LauncherSettings
     public bool IsHomeLaunchMenuPinned { get; set; }
     public string HomeCardOrder { get; set; } = LauncherDefaults.DefaultHomeCardOrder;
 
+    /// <summary>首页那只小木鱼总共被敲了多少下。</summary>
+    public int MercyBellCount { get; set; }
+
     /// <summary>
     /// 首页额外添加的小卡片（逗号分隔，取值 online/download/resources/settings）。
     /// 为空时首页保持账户、启动、版本三张卡片的经典布局。
@@ -43,6 +46,12 @@ public sealed class LauncherSettings
     /// 用可空类型区分「老配置没有这个字段」和「新用户明确没走完」：老升级用户不该再被弹一次。
     /// </summary>
     public bool? HasCompletedOnboarding { get; set; }
+
+    /// <summary>
+    /// 免安装版本是否已经问过「要不要装到这台电脑」。
+    /// 只问一次：问完无论装没装都置 true。
+    /// </summary>
+    public bool HasOfferedInstall { get; set; }
     public double MainWindowWidth { get; set; } = LauncherDefaults.DefaultMainWindowWidth;
     public double MainWindowHeight { get; set; } = LauncherDefaults.DefaultMainWindowHeight;
     public bool MainWindowWasMaximized { get; set; }

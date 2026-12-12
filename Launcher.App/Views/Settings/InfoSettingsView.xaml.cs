@@ -19,6 +19,7 @@
 
 using System.Windows;
 using System.Windows.Controls;
+using Launcher.App.Install;
 
 namespace Launcher.App.Views.Settings;
 
@@ -27,6 +28,52 @@ public partial class InfoSettingsView : UserControl
     public InfoSettingsView()
     {
         InitializeComponent();
+    }
+
+    private void InstallButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        var window = new Views.Install.SetupWindow
+        {
+            Owner = Window.GetWindow(this),
+        };
+        window.ShowDialog();
+
+        (DataContext as ViewModels.Settings.InfoSettingsViewModel)?.RefreshInstallState();
+    }
+
+    private void UninstallButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        var directory = LauncherInstallLayout.InstalledDirectory;
+        if (string.IsNullOrWhiteSpace(directory))
+            return;
+
+        var window = new Views.Install.UninstallWindow(directory)
+        {
+            Owner = Window.GetWindow(this),
+        };
+        window.ShowDialog();
+
+        // 程序正跑在安装目录里，卸载完成后要退出，延迟脚本才能清掉剩下的文件。
+        if (window.NeedsSelfDelete)
+            System.Windows.Application.Current?.Shutdown();
+    }
+
+    private void OnboardingButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ViewModels.Settings.InfoSettingsViewModel viewModel)
+            return;
+
+        var window = new Views.Onboarding.OnboardingWindow(
+            viewModel.CurrentThemeId,
+            viewModel.CurrentFollowSystemTheme,
+            viewModel.CurrentLanguageId)
+        {
+            Owner = Window.GetWindow(this),
+        };
+        window.ShowDialog();
+
+        if (window.Completed)
+            viewModel.ApplyOnboardingChoices(window.SelectedTheme, window.FollowSystem, window.SelectedLanguage);
     }
 
     private void CheckUpdatesButton_OnRequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)

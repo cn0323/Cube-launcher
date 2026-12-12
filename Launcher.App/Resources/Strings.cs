@@ -355,7 +355,16 @@ public static class Strings
     public static string Settings_UpdateChannelReleaseTitle => Get(nameof(Settings_UpdateChannelReleaseTitle));
     public static string Settings_UpdateChannelBetaTitle => Get(nameof(Settings_UpdateChannelBetaTitle));
     public static string Settings_ReferenceProjectsSection => Get(nameof(Settings_ReferenceProjectsSection));
+    public static string Settings_OnboardingLabel => Get(nameof(Settings_OnboardingLabel));
+    public static string Settings_OnboardingDescription => Get(nameof(Settings_OnboardingDescription));
+    public static string Settings_OnboardingButton => Get(nameof(Settings_OnboardingButton));
     public static string Settings_LegalSection => Get(nameof(Settings_LegalSection));
+    public static string Settings_InstallSection => Get(nameof(Settings_InstallSection));
+    public static string Settings_InstallLocationLabel => Get(nameof(Settings_InstallLocationLabel));
+    public static string Settings_UninstallButton => Get(nameof(Settings_UninstallButton));
+    public static string Settings_UninstallDescription => Get(nameof(Settings_UninstallDescription));
+    public static string Settings_InstallButton => Get(nameof(Settings_InstallButton));
+    public static string Settings_PortableDescription => Get(nameof(Settings_PortableDescription));
     public static string Settings_BackgroundEffectVideoTitle => Get(nameof(Settings_BackgroundEffectVideoTitle));
     public static string Settings_BackgroundVideoSelectionLabel => Get(nameof(Settings_BackgroundVideoSelectionLabel));
     public static string Settings_BackgroundVideoSelectionDescription => Get(nameof(Settings_BackgroundVideoSelectionDescription));
@@ -825,6 +834,10 @@ public static class Strings
     public static string Nav_About => Get(nameof(Nav_About));
     public static string Home_GreetingFormat => Get(nameof(Home_GreetingFormat));
     public static string Home_GreetingGuest => Get(nameof(Home_GreetingGuest));
+    public static string Home_MercyBellCountUnit => Get(nameof(Home_MercyBellCountUnit));
+    public static string Home_MercyBellNextTarget => Get(nameof(Home_MercyBellNextTarget));
+    public static string Home_MercyBellTooltip => Get(nameof(Home_MercyBellTooltip));
+    public static string Home_MercyBellReached => Get(nameof(Home_MercyBellReached));
     public static string Home_ChooseOrCreateAccount => Get(nameof(Home_ChooseOrCreateAccount));
     public static string Home_GameSettingsButton => Get(nameof(Home_GameSettingsButton));
     public static string Home_NoAccountSelected => Get(nameof(Home_NoAccountSelected));

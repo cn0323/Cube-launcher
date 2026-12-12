@@ -20,7 +20,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
 using Launcher.App.ViewModels.Home;
 
 namespace Launcher.App.Views.Home;
@@ -36,26 +35,6 @@ public partial class HomeLaunchPanelView : UserControl
     {
         if (DataContext is HomePageViewModel viewModel)
             viewModel.StartClock();
-
-        // 只播一次：从上方轻轻落下来
-        if (HomeGreetingPanel.Opacity > 0.99)
-            return;
-
-        HomeGreetingPanel.BeginAnimation(
-            OpacityProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            },
-            HandoffBehavior.SnapshotAndReplace);
-
-        HomeGreetingOffset.BeginAnimation(
-            System.Windows.Media.TranslateTransform.YProperty,
-            new DoubleAnimation(-8, 0, TimeSpan.FromMilliseconds(520))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            },
-            HandoffBehavior.SnapshotAndReplace);
     }
 
     private void HomeAccountCard_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)

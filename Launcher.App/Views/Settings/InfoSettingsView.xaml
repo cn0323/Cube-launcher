@@ -158,6 +158,109 @@
                                         </GroupBox>
 
                                         <GroupBox Margin="0,28,0,0"
+                                                  Header="{x:Static res:Strings.Settings_InstallSection}"
+                                                  Style="{StaticResource LauncherContentSectionStyle}">
+                                            <Border Style="{StaticResource SectionFieldSurfaceStyle}">
+                                                <StackPanel>
+                                                <Grid>
+                                                    <!-- 已安装：显示位置和卸载入口 -->
+                                                    <Grid>
+                                                        <Grid.Style>
+                                                            <Style TargetType="Grid">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Grid.Style>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{x:Static res:Strings.Settings_InstallLocationLabel}"
+                                                                       Style="{StaticResource SettingsOptionTextStyle}" />
+                                                            <TextBlock Margin="0,4,16,0"
+                                                                       Text="{Binding InstalledLocationText}"
+                                                                       Style="{StaticResource SettingsDescriptionTextStyle}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Margin="0,6,16,0"
+                                                                       Text="{x:Static res:Strings.Settings_UninstallDescription}"
+                                                                       Style="{StaticResource SettingsDescriptionTextStyle}"
+                                                                       TextWrapping="Wrap" />
+                                                        </StackPanel>
+
+                                                        <Button Grid.Column="1"
+                                                                Margin="20,0,0,0"
+                                                                VerticalAlignment="Center"
+                                                                Content="{x:Static res:Strings.Settings_UninstallButton}"
+                                                                Style="{StaticResource LauncherDialogButtonStyle}"
+                                                                Click="UninstallButton_OnClick" />
+                                                    </Grid>
+
+                                                    <!-- 免安装版本：给一个就地安装的入口 -->
+                                                    <Grid>
+                                                        <Grid.Style>
+                                                            <Style TargetType="Grid">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsPortable}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Grid.Style>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBlock Margin="0,0,16,0"
+                                                                   VerticalAlignment="Center"
+                                                                   Text="{x:Static res:Strings.Settings_PortableDescription}"
+                                                                   Style="{StaticResource SettingsDescriptionTextStyle}"
+                                                                   TextWrapping="Wrap" />
+
+                                                        <Button Grid.Column="1"
+                                                                Margin="20,0,0,0"
+                                                                VerticalAlignment="Center"
+                                                                Content="{x:Static res:Strings.Settings_InstallButton}"
+                                                                Style="{StaticResource LauncherDialogButtonStyle}"
+                                                                Click="InstallButton_OnClick" />
+                                                    </Grid>
+                                                </Grid>
+
+                                                <Border Height="1" Margin="0,18,0,18" Background="#EDF1F6" />
+
+                                                <!-- 首次启动向导随时可以重看一遍 -->
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{x:Static res:Strings.Settings_OnboardingLabel}"
+                                                                   Style="{StaticResource SettingsOptionTextStyle}" />
+                                                        <TextBlock Margin="0,6,16,0"
+                                                                   Text="{x:Static res:Strings.Settings_OnboardingDescription}"
+                                                                   Style="{StaticResource SettingsDescriptionTextStyle}"
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
+
+                                                    <Button Grid.Column="1"
+                                                            Margin="20,0,0,0"
+                                                            VerticalAlignment="Center"
+                                                            Content="{x:Static res:Strings.Settings_OnboardingButton}"
+                                                            Style="{StaticResource LauncherDialogButtonStyle}"
+                                                            Click="OnboardingButton_OnClick" />
+                                                </Grid>
+                                                </StackPanel>
+                                            </Border>
+                                        </GroupBox>
+
+                                        <GroupBox Margin="0,28,0,0"
                                                   Header="{x:Static res:Strings.Settings_LegalSection}"
                                                   Style="{StaticResource LauncherContentSectionStyle}">
                                             <Border Style="{StaticResource SectionFieldSurfaceStyle}">

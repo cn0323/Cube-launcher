@@ -1,4 +1,4 @@
-<!--
+﻿<!--
   Cube Launcher
   Copyright (C) 2026 重念
 
@@ -66,7 +66,12 @@
                                     <Ellipse x:Name="DotCore"
                                              Width="8"
                                              Height="8"
-                                             Fill="Transparent" />
+                                             Fill="Transparent"
+                                             RenderTransformOrigin="0.5,0.5">
+                                        <Ellipse.RenderTransform>
+                                            <ScaleTransform x:Name="DotScale" ScaleX="0.2" ScaleY="0.2" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
                                 </Grid>
                             </Grid>
                         </Border>
@@ -79,6 +84,42 @@
                                 <Setter TargetName="Card" Property="Background" Value="#F2F7FF" />
                                 <Setter TargetName="DotRing" Property="Stroke" Value="#0A84F5" />
                                 <Setter TargetName="DotCore" Property="Fill" Value="#0A84F5" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="DotScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="1"
+                                                             Duration="0:0:0.26">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <BackEase Amplitude="0.5" EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="DotScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="1"
+                                                             Duration="0:0:0.26">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <BackEase Amplitude="0.5" EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="DotScale"
+                                                             Storyboard.TargetProperty="ScaleX"
+                                                             To="0.2"
+                                                             Duration="0:0:0.12" />
+                                            <DoubleAnimation Storyboard.TargetName="DotScale"
+                                                             Storyboard.TargetProperty="ScaleY"
+                                                             To="0.2"
+                                                             Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -145,10 +186,19 @@
         </Style>
     </Window.Resources>
 
-    <Border CornerRadius="16"
+    <Border x:Name="RootCard"
+            CornerRadius="16"
             Background="#FBFCFD"
             BorderBrush="#1A0E1626"
-            BorderThickness="1">
+            BorderThickness="1"
+            Opacity="0"
+            RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform>
+            <TransformGroup>
+                <ScaleTransform x:Name="RootScale" ScaleX="0.975" ScaleY="0.975" />
+                <TranslateTransform x:Name="RootOffset" Y="16" />
+            </TransformGroup>
+        </Border.RenderTransform>
         <Border.Effect>
             <DropShadowEffect BlurRadius="34" Color="#0B1220" Direction="270" Opacity="0.26" ShadowDepth="8" />
         </Border.Effect>
@@ -163,20 +213,11 @@
             <!-- 顶部：品牌 + 跳过 -->
             <Grid Grid.Row="0" Margin="24,0,18,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="24" Height="24" CornerRadius="7">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#3FA9FF" Offset="0" />
-                                <GradientStop Color="#0A6FE0" Offset="1" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <TextBlock Text="C"
-                                   Foreground="White"
-                                   FontSize="14"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
-                    </Border>
+                    <Rectangle Width="26" Height="26" RadiusX="8" RadiusY="8">
+                        <Rectangle.Fill>
+                            <ImageBrush ImageSource="/CubeLauncher_x64;component/Assets/Icons/app_icon_concept_256.png" Stretch="UniformToFill" />
+                        </Rectangle.Fill>
+                    </Rectangle>
                     <TextBlock Text="Cube Launcher"
                                Margin="10,0,0,0"
                                FontSize="13.5"
@@ -386,7 +427,7 @@
                         <Border Margin="0,18,0,0" CornerRadius="10" Background="#F2F7FF" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Text="小提示" FontSize="12" FontWeight="SemiBold" Foreground="#0A6FE0" />
-                                <TextBlock Text="左侧导航的圆片会跟着你选中的页面滑动，滚轮在长列表里也照常可用。"
+                                <TextBlock Text="左侧导航的小球会跟着你选中的页面滑动，滚轮在长列表里也照常可用。"
                                            Margin="0,4,0,0"
                                            FontSize="11.5"
                                            LineHeight="19"
@@ -401,11 +442,11 @@
             <!-- 底部：步骤点 + 操作 -->
             <Grid Grid.Row="2" Margin="24,0,24,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse x:Name="StepDot0" Width="9" Height="9" Fill="#0A84F5" />
-                    <Border Width="22" Height="2" Background="#DDE3EB" Margin="6,0" />
-                    <Ellipse x:Name="StepDot1" Width="9" Height="9" Fill="#DDE3EB" />
-                    <Border Width="22" Height="2" Background="#DDE3EB" Margin="6,0" />
-                    <Ellipse x:Name="StepDot2" Width="9" Height="9" Fill="#DDE3EB" />
+                    <Border x:Name="StepDot0" Width="22" Height="7" CornerRadius="3.5" Background="#0A84F5" />
+                    <Border Width="16" Height="2" CornerRadius="1" Background="#E2E8F0" Margin="6,0" />
+                    <Border x:Name="StepDot1" Width="7" Height="7" CornerRadius="3.5" Background="#DDE3EB" />
+                    <Border Width="16" Height="2" CornerRadius="1" Background="#E2E8F0" Margin="6,0" />
+                    <Border x:Name="StepDot2" Width="7" Height="7" CornerRadius="3.5" Background="#DDE3EB" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">

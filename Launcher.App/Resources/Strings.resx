@@ -1349,6 +1349,15 @@
   <data name="Status_ServerDirectoryExistsFormat" xml:space="preserve"><value>服务端目录“{0}”已存在，请选择其他位置。</value></data>
   <data name="FilePicker_ServerInstallDirectoryTitle" xml:space="preserve"><value>选择服务端保存位置</value></data>
   <data name="Status_ServerDistributionRestricted" xml:space="preserve"><value>作者限制了第三方下载，无法获取此服务端包。</value></data>
+  <data name="Settings_InstallSection" xml:space="preserve"><value>安装与卸载</value></data>
+  <data name="Settings_InstallLocationLabel" xml:space="preserve"><value>安装位置</value></data>
+  <data name="Settings_UninstallButton" xml:space="preserve"><value>卸载 Cube Launcher</value></data>
+  <data name="Settings_InstallButton" xml:space="preserve"><value>安装到这台电脑</value></data>
+  <data name="Settings_PortableDescription" xml:space="preserve"><value>现在用的是免安装版本。装到这台电脑后会建好桌面和开始菜单快捷方式，也会出现在系统应用列表里。</value></data>
+  <data name="Settings_UninstallDescription" xml:space="preserve"><value>把程序和快捷方式从这台电脑移除，设置、实例和存档都会留着。</value></data>
+  <data name="Settings_OnboardingLabel" xml:space="preserve"><value>首次启动向导</value></data>
+  <data name="Settings_OnboardingDescription" xml:space="preserve"><value>语言和外观还能在这里重新选一遍。外观选完立刻生效，语言下次启动时切换。</value></data>
+  <data name="Settings_OnboardingButton" xml:space="preserve"><value>重新运行</value></data>
   <data name="Settings_LegalSection" xml:space="preserve"><value>版权及法律声明</value></data>
   <data name="Settings_CopyrightNotice" xml:space="preserve"><value>版权声明</value></data>
   <data name="Settings_CopyrightNoticeDescription" xml:space="preserve"><value>Copyright © 2026 重念 · CubeLauncher · 完整声明见仓库根目录的「Cube launcher版权声明.txt」</value></data>
@@ -1559,6 +1568,10 @@
   <data name="Settings_BlockHelmOpenButton" xml:space="preserve"><value>打开项目主页</value></data>
   <data name="Settings_BlockHelmPreviewCaption" xml:space="preserve"><value>部分 UI</value></data>
   <data name="Settings_OpenWebsiteUpdateButton" xml:space="preserve"><value>打开官网更新</value></data>
+  <data name="Home_MercyBellCountUnit" xml:space="preserve"><value>次</value></data>
+  <data name="Home_MercyBellNextTarget" xml:space="preserve"><value>下一目标 {0}</value></data>
+  <data name="Home_MercyBellTooltip" xml:space="preserve"><value>敲一下</value></data>
+  <data name="Home_MercyBellReached" xml:space="preserve"><value>目标达成</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>你好，{0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>你好</value></data>
 </root>

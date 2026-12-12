@@ -1,0 +1,402 @@
+﻿<!--
+  Cube Launcher
+  Copyright (C) 2026 重念
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, version 3.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Launcher.App.Views.Install.SetupWindow"
+        Title="安装 Cube Launcher"
+        Width="760"
+        Height="512"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        MouseLeftButtonDown="Window_OnMouseLeftButtonDown">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="InstallShared.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border x:Name="RootCard"
+            CornerRadius="18"
+            Background="#FBFCFD"
+            BorderBrush="#1A0E1626"
+            BorderThickness="1"
+            Opacity="0"
+            RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform>
+            <TransformGroup>
+                <ScaleTransform x:Name="RootScale" ScaleX="0.975" ScaleY="0.975" />
+                <TranslateTransform x:Name="RootOffset" Y="16" />
+            </TransformGroup>
+        </Border.RenderTransform>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="40" Color="#0B1220" Direction="270" Opacity="0.3" ShadowDepth="10" />
+        </Border.Effect>
+
+        <Grid ClipToBounds="True">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="62" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="78" />
+            </Grid.RowDefinitions>
+
+            <!-- 背景光晕 -->
+            <Ellipse Grid.RowSpan="3"
+                     Width="360"
+                     Height="360"
+                     HorizontalAlignment="Right"
+                     VerticalAlignment="Top"
+                     Margin="0,-190,-130,0"
+                     IsHitTestVisible="False">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#5EA8FF" Offset="0" />
+                        <GradientStop Color="#005EA8FF" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- 顶栏 -->
+            <Grid Grid.Row="0" Margin="24,0,16,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Rectangle Width="26" Height="26" RadiusX="8" RadiusY="8">
+                        <Rectangle.Fill>
+                            <ImageBrush ImageSource="/CubeLauncher_x64;component/Assets/Icons/app_icon_concept_256.png" Stretch="UniformToFill" />
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <TextBlock Text="Cube Launcher 安装程序"
+                               Margin="10,0,0,0"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="#1A1D23"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="HeaderHint"
+                               Margin="10,0,0,0"
+                               FontSize="11.5"
+                               Foreground="#8A93A0"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <Button x:Name="CloseButton"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Width="30"
+                        Height="30"
+                        Cursor="Hand"
+                        Click="CloseButton_OnClick">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" CornerRadius="8" Background="Transparent">
+                                <Path Data="M 0,0 L 10,10 M 10,0 L 0,10"
+                                      Stroke="#7C8695"
+                                      StrokeThickness="1.4"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="#ECF0F5" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- 内容 -->
+            <Grid Grid.Row="1" Margin="32,0,32,0">
+
+                <!-- 第 1 步：安装位置与选项 -->
+                <StackPanel x:Name="StepOptions" VerticalAlignment="Center">
+                    <TextBlock Text="安装 Cube Launcher" Style="{StaticResource InstallTitleText}" />
+                    <TextBlock Text="装到当前用户目录，不需要管理员权限。装好后随时可以从设置或系统应用列表里卸载。"
+                               Margin="0,8,0,20"
+                               Style="{StaticResource InstallBodyText}" />
+
+                    <TextBlock Text="安装位置" Style="{StaticResource InstallLabelText}" />
+                    <Grid Margin="0,7,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="InstallPathBox" Style="{StaticResource InstallTextBox}" />
+                        <Button Grid.Column="1"
+                                Content="浏览…"
+                                Margin="8,0,0,0"
+                                Style="{StaticResource InstallGhostButton}"
+                                Padding="16,9"
+                                Click="BrowseButton_OnClick" />
+                    </Grid>
+
+                    <CheckBox x:Name="DesktopShortcutCheck"
+                              Content="在桌面创建快捷方式"
+                              Style="{StaticResource InstallCheckBox}"
+                              IsChecked="True" />
+                    <CheckBox x:Name="StartMenuShortcutCheck"
+                              Content="在开始菜单创建快捷方式"
+                              Style="{StaticResource InstallCheckBox}"
+                              IsChecked="True"
+                              Margin="0,11,0,0" />
+                    <CheckBox x:Name="LaunchAfterInstallCheck"
+                              Content="安装完成后立即启动"
+                              Style="{StaticResource InstallCheckBox}"
+                              IsChecked="True"
+                              Margin="0,11,0,0" />
+
+                    <Border Margin="0,16,0,0" CornerRadius="10" Background="#F2F7FF" Padding="14,10">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="6" Height="6" Fill="#0A84F5" VerticalAlignment="Center" />
+                            <TextBlock Text="将占用约 0 MB 磁盘空间"
+                                       x:Name="SizeHint"
+                                       Margin="8,0,0,0"
+                                       FontSize="11.5"
+                                       Foreground="#4A6B92"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock x:Name="ErrorText"
+                               Margin="2,10,0,0"
+                               FontSize="11.5"
+                               Foreground="#C62828"
+                               TextWrapping="Wrap"
+                               Visibility="Collapsed" />
+                </StackPanel>
+
+                <!-- 第 2 步：安装进度 -->
+                <StackPanel x:Name="StepProgress" VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock Text="正在安装" Style="{StaticResource InstallTitleText}" />
+                    <TextBlock x:Name="StageText"
+                               Text="正在准备安装目录…"
+                               Margin="0,6,0,22"
+                               FontSize="12.5"
+                               Foreground="#77808E" />
+
+                    <Grid x:Name="ProgressTrack" Height="6">
+                        <Border Style="{StaticResource InstallProgressTrack}" />
+                        <Border x:Name="ProgressFill"
+                                Height="6"
+                                Width="0"
+                                CornerRadius="3"
+                                HorizontalAlignment="Left">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#4FA9FF" Offset="0" />
+                                    <GradientStop Color="#0A6FE0" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="8" Color="#0A84F5" Opacity="0.45" ShadowDepth="0" />
+                            </Border.Effect>
+                        </Border>
+                    </Grid>
+
+                    <Grid Margin="0,10,0,18">
+                        <TextBlock x:Name="PercentText"
+                                   Text="0%"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#0A6FE0" />
+                        <TextBlock x:Name="StageIndexText"
+                                   HorizontalAlignment="Right"
+                                   FontSize="11.5"
+                                   Foreground="#9AA3B0" />
+                    </Grid>
+
+                    <StackPanel x:Name="InstallStepList">
+                        <Grid Height="26">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                <Ellipse x:Name="StepMark0" Stroke="#C9D3E0" StrokeThickness="1.4" Fill="Transparent" />
+                                <Path x:Name="StepTick0"
+                                      Data="M 4,8 L 7,11 L 12,5"
+                                      Stroke="White"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Opacity="0" />
+                            </Grid>
+                            <TextBlock x:Name="StepLabel0"
+                                       Grid.Column="1"
+                                       Text="准备安装目录"
+                                       Margin="10,0,0,0"
+                                       FontSize="12"
+                                       Foreground="#8A93A0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid Height="26">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                <Ellipse x:Name="StepMark1" Stroke="#C9D3E0" StrokeThickness="1.4" Fill="Transparent" />
+                                <Path x:Name="StepTick1"
+                                      Data="M 4,8 L 7,11 L 12,5"
+                                      Stroke="White"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Opacity="0" />
+                            </Grid>
+                            <TextBlock x:Name="StepLabel1"
+                                       Grid.Column="1"
+                                       Text="复制程序文件"
+                                       Margin="10,0,0,0"
+                                       FontSize="12"
+                                       Foreground="#8A93A0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid Height="26">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                <Ellipse x:Name="StepMark2" Stroke="#C9D3E0" StrokeThickness="1.4" Fill="Transparent" />
+                                <Path x:Name="StepTick2"
+                                      Data="M 4,8 L 7,11 L 12,5"
+                                      Stroke="White"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Opacity="0" />
+                            </Grid>
+                            <TextBlock x:Name="StepLabel2"
+                                       Grid.Column="1"
+                                       Text="写入卸载信息"
+                                       Margin="10,0,0,0"
+                                       FontSize="12"
+                                       Foreground="#8A93A0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid Height="26">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                <Ellipse x:Name="StepMark3" Stroke="#C9D3E0" StrokeThickness="1.4" Fill="Transparent" />
+                                <Path x:Name="StepTick3"
+                                      Data="M 4,8 L 7,11 L 12,5"
+                                      Stroke="White"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Opacity="0" />
+                            </Grid>
+                            <TextBlock x:Name="StepLabel3"
+                                       Grid.Column="1"
+                                       Text="创建快捷方式"
+                                       Margin="10,0,0,0"
+                                       FontSize="12"
+                                       Foreground="#8A93A0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 第 3 步：完成 -->
+                <StackPanel x:Name="StepDone" VerticalAlignment="Center" Visibility="Collapsed">
+                    <Grid Width="64" Height="64" HorizontalAlignment="Left">
+                        <Ellipse x:Name="DoneHalo" Fill="#E6F7EE" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="DoneHaloScale" ScaleX="0.7" ScaleY="0.7" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse Width="44" Height="44" Fill="#1FBF74" />
+                        <Path x:Name="DoneTick"
+                              Data="M 4,9 L 8,13 L 15,5"
+                              Stroke="White"
+                              StrokeThickness="2.2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Opacity="0" />
+                    </Grid>
+
+                    <TextBlock Text="安装完成"
+                               Margin="0,18,0,0"
+                               Style="{StaticResource InstallTitleText}" />
+                    <TextBlock x:Name="DoneSummary"
+                               Margin="0,8,0,0"
+                               Style="{StaticResource InstallBodyText}" />
+
+                    <TextBlock x:Name="DoneDataHint"
+                               Margin="0,12,0,0"
+                               FontSize="11.5"
+                               Foreground="#7A8593"
+                               TextWrapping="Wrap"
+                               Visibility="Collapsed" />
+
+                    <Border Margin="0,18,0,0" CornerRadius="10" Background="#F6F8FB" Padding="14,12">
+                        <StackPanel>
+                            <TextBlock Text="以后想卸载"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="#3A4351" />
+                            <TextBlock Text="在「设置 → 关于」点一下卸载，或者到 Windows 的应用列表里找到 Cube Launcher，卸载程序会带着同一套界面再出来一次。"
+                                       Margin="0,4,0,0"
+                                       Style="{StaticResource InstallBodyText}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- 底栏 -->
+            <Grid Grid.Row="2" Margin="32,0,32,0">
+                <StackPanel x:Name="StepIndicator" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="Dot0" Width="22" Height="6" CornerRadius="3" Background="#0A84F5" />
+                    <Border x:Name="Dot1" Width="6" Height="6" CornerRadius="3" Background="#DDE3EB" Margin="6,0" />
+                    <Border x:Name="Dot2" Width="6" Height="6" CornerRadius="3" Background="#DDE3EB" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="CancelButton"
+                            Content="取消"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource InstallGhostButton}"
+                            Click="CloseButton_OnClick" />
+                    <Button x:Name="PrimaryButton"
+                            Content="安装"
+                            Style="{StaticResource InstallPrimaryButton}"
+                            Click="PrimaryButton_OnClick" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -31,9 +31,57 @@
             <views:HomeLaunchPanelView />
         </Grid>
 
+        <!-- 问候与时间：单独放在平移层之外。
+             左侧版本栏固定后，中间的卡片区会整体右移让位，这一块如果跟着走就会被推出右边界。 -->
+        <StackPanel x:Name="HomeGreetingPanel"
+                    Panel.ZIndex="3"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,50,26,0"
+                    Opacity="0">
+            <StackPanel.RenderTransform>
+                <TranslateTransform x:Name="HomeGreetingOffset" Y="-8" />
+            </StackPanel.RenderTransform>
+
+            <TextBlock Text="{Binding GreetingText}"
+                       HorizontalAlignment="Right"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource Brush.Text.Primary}">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="12"
+                                      Color="#40000000"
+                                      Direction="270"
+                                      Opacity="0.5"
+                                      ShadowDepth="1" />
+                </TextBlock.Effect>
+            </TextBlock>
+
+            <StackPanel Margin="0,6,0,0"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+                <TextBlock Text="{Binding ClockTimeText}"
+                           FontFamily="Cascadia Mono, Consolas, monospace"
+                           FontSize="13"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBlock Text="·"
+                           Margin="7,0"
+                           FontSize="13"
+                           Opacity="0.6"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+                <TextBlock Text="{Binding ClockDateText}"
+                           FontSize="13"
+                           Foreground="{DynamicResource Brush.Text.Secondary}" />
+            </StackPanel>
+        </StackPanel>
+
         <views:HomeLaunchGameListView DataContext="{Binding LaunchGames}"
                                       Panel.ZIndex="4" />
+
+        <!-- 右下角的木鱼，敲着玩的东西，不参与任何业务流程 -->
+        <views:MercyBellView Panel.ZIndex="5"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Bottom"
+                             Margin="0,0,26,22" />
     </Grid>
 </UserControl>
-
-

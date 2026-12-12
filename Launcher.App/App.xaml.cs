@@ -24,6 +24,7 @@ using Launcher.Application.Accounts;
 using Launcher.Application.DependencyInjection;
 using Launcher.Application.Services;
 using Launcher.App.Diagnostics;
+using Launcher.App.Install;
 using Launcher.App.Logging;
 using Launcher.App.Services;
 using Launcher.Domain.Models;
@@ -67,6 +68,16 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
     }
 
+    private static void RunShellMode(LauncherShellMode mode)
+    {
+        Window window = mode == LauncherShellMode.Install
+            ? new Views.Install.SetupWindow()
+            : new Views.Install.UninstallWindow();
+
+        Current.MainWindow = window;
+        window.ShowDialog();
+    }
+
     private static void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
     {
         TryWriteUiCrashLog(e.Exception);
@@ -106,6 +117,17 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         var startupStartedAt = System.Diagnostics.Stopwatch.GetTimestamp();
+
+        // 同一个 exe 也当安装程序和卸载程序用：--setup / --uninstall 时不进主界面。
+        var shellMode = LauncherShellCommandLine.Parse(e.Args);
+        if (shellMode != LauncherShellMode.Normal)
+        {
+            base.OnStartup(e);
+            RunShellMode(shellMode);
+            Shutdown();
+            return;
+        }
+
         var updateApplyOptions = LauncherUpdateApplyOptions.Parse(e.Args);
         if (updateApplyOptions is not null)
         {
@@ -244,6 +266,35 @@ public partial class App : System.Windows.Application
                 startupSettings.MinecraftDirectory);
             await RecoverPendingInstanceRenamesOnStartupAsync(
                 serviceProvider.GetRequiredService<IInstanceRenameRecoveryService>());
+
+            // 免安装版本先问一次要不要装到这台电脑：
+            // 只有走过安装，才会出现在开始菜单和「已安装的应用」列表里，也才有地方卸载。
+            if (!startupSettings.HasOfferedInstall
+                && string.IsNullOrWhiteSpace(Install.LauncherInstallLayout.InstalledDirectory))
+            {
+                var setup = new Views.Install.SetupWindow();
+                var previousShutdownModeForSetup = ShutdownMode;
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                try
+                {
+                    setup.ShowDialog();
+                }
+                finally
+                {
+                    ShutdownMode = previousShutdownModeForSetup;
+                }
+
+                startupSettings = await serviceProvider.GetRequiredService<ISettingsService>()
+                    .UpdateAsync(settings => settings.HasOfferedInstall = true);
+
+                // 完成页勾了「启动」：安装目录里的副本已经拉起来，当前进程收工。
+                if (setup.LaunchedInstalledCopy)
+                {
+                    Log.Information("Launcher installed and handed over to the installed copy.");
+                    Shutdown();
+                    return;
+                }
+            }
 
             // 首次启动：先让用户选语言和外观，再进主界面。
             // 只对全新配置生效；老用户的 settings.json 里没有这个字段，不该被弹一次。

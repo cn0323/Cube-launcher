@@ -3774,6 +3774,15 @@
   <data name="Status_ServerDirectoryExistsFormat" xml:space="preserve"><value>伺服端目錄「{0}」已存在，請選擇其他位置。</value></data>
   <data name="FilePicker_ServerInstallDirectoryTitle" xml:space="preserve"><value>選擇伺服端儲存位置</value></data>
   <data name="Status_ServerDistributionRestricted" xml:space="preserve"><value>作者限制了第三方下載，無法取得此伺服端包。</value></data>
+  <data name="Settings_InstallSection" xml:space="preserve"><value>安裝與解除安裝</value></data>
+  <data name="Settings_InstallLocationLabel" xml:space="preserve"><value>安裝位置</value></data>
+  <data name="Settings_UninstallButton" xml:space="preserve"><value>解除安裝 Cube Launcher</value></data>
+  <data name="Settings_InstallButton" xml:space="preserve"><value>安裝到這台電腦</value></data>
+  <data name="Settings_PortableDescription" xml:space="preserve"><value>現在用的是免安裝版本。裝到這台電腦後會建立桌面和開始功能表捷徑，也會出現在系統應用程式清單裡。</value></data>
+  <data name="Settings_UninstallDescription" xml:space="preserve"><value>把程式和捷徑從這台電腦移除，設定、執行個體和存檔都會留著。</value></data>
+  <data name="Settings_OnboardingLabel" xml:space="preserve"><value>首次啟動精靈</value></data>
+  <data name="Settings_OnboardingDescription" xml:space="preserve"><value>語言和外觀還能在這裡重新選一遍。外觀選完立刻生效，語言下次啟動時切換。</value></data>
+  <data name="Settings_OnboardingButton" xml:space="preserve"><value>重新執行</value></data>
   <data name="Settings_LegalSection" xml:space="preserve"><value>版權及法律聲明</value></data>
   <data name="Settings_CopyrightNotice" xml:space="preserve"><value>版權聲明</value></data>
   <data name="Settings_CopyrightNoticeDescription" xml:space="preserve"><value>Copyright © 2026 重念 · CubeLauncher · 完整聲明見倉庫根目錄的「Cube launcher版权声明.txt」</value></data>
@@ -4102,6 +4111,10 @@
   <data name="Settings_OpenWebsiteUpdateButton" xml:space="preserve">
     <value>前往官網更新</value>
   </data>
+  <data name="Home_MercyBellCountUnit" xml:space="preserve"><value>次</value></data>
+  <data name="Home_MercyBellNextTarget" xml:space="preserve"><value>下一個目標 {0}</value></data>
+  <data name="Home_MercyBellTooltip" xml:space="preserve"><value>敲一下</value></data>
+  <data name="Home_MercyBellReached" xml:space="preserve"><value>目標達成</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>你好，{0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>你好</value></data>
 </root>

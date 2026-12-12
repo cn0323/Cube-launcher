@@ -3774,6 +3774,15 @@ The current game folder will be backed up first.</value>
   <data name="Status_ServerDirectoryExistsFormat" xml:space="preserve"><value>The server directory “{0}” already exists. Choose another location.</value></data>
   <data name="FilePicker_ServerInstallDirectoryTitle" xml:space="preserve"><value>Choose server location</value></data>
   <data name="Status_ServerDistributionRestricted" xml:space="preserve"><value>The author restricts third-party downloads, so this server pack cannot be downloaded.</value></data>
+  <data name="Settings_InstallSection" xml:space="preserve"><value>Install and uninstall</value></data>
+  <data name="Settings_InstallLocationLabel" xml:space="preserve"><value>Install location</value></data>
+  <data name="Settings_UninstallButton" xml:space="preserve"><value>Uninstall Cube Launcher</value></data>
+  <data name="Settings_InstallButton" xml:space="preserve"><value>Install on this PC</value></data>
+  <data name="Settings_PortableDescription" xml:space="preserve"><value>You are running the portable build. Installing adds desktop and Start menu shortcuts and lists the app in Windows Settings.</value></data>
+  <data name="Settings_UninstallDescription" xml:space="preserve"><value>Removes the app and its shortcuts from this PC. Settings, instances and worlds stay where they are.</value></data>
+  <data name="Settings_OnboardingLabel" xml:space="preserve"><value>First-run guide</value></data>
+  <data name="Settings_OnboardingDescription" xml:space="preserve"><value>Pick the language and look again here. The look applies right away; the language switches on the next start.</value></data>
+  <data name="Settings_OnboardingButton" xml:space="preserve"><value>Run again</value></data>
   <data name="Settings_LegalSection" xml:space="preserve"><value>Copyright and Legal Notices</value></data>
   <data name="Settings_CopyrightNotice" xml:space="preserve"><value>Copyright Notice</value></data>
   <data name="Settings_CopyrightNoticeDescription" xml:space="preserve"><value>Copyright © 2026 重念 · CubeLauncher · full notice in “Cube launcher版权声明.txt” at the repository root</value></data>
@@ -4102,6 +4111,10 @@ The current game folder will be backed up first.</value>
   <data name="Settings_OpenWebsiteUpdateButton" xml:space="preserve">
     <value>Update from website</value>
   </data>
+  <data name="Home_MercyBellCountUnit" xml:space="preserve"><value>hits</value></data>
+  <data name="Home_MercyBellNextTarget" xml:space="preserve"><value>Next {0}</value></data>
+  <data name="Home_MercyBellTooltip" xml:space="preserve"><value>Tap it</value></data>
+  <data name="Home_MercyBellReached" xml:space="preserve"><value>Goal reached</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>Hi, {0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>Hello</value></data>
 </root>

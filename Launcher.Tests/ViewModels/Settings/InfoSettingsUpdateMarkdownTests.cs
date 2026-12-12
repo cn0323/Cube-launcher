@@ -74,6 +74,7 @@ public sealed class InfoSettingsUpdateMarkdownTests
             new StubApplicationExitService(),
             new StubReferenceProjectCatalog(),
             new UserAgreementViewerViewModel(),
+            new StubThemeService(),
             NullLogger<InfoSettingsViewModel>.Instance);
 
     private static SettingsPersistenceCoordinator CreateCoordinator() =>
@@ -81,6 +82,22 @@ public sealed class InfoSettingsUpdateMarkdownTests
             new StubSettingsService(),
             new RecordingStatusService(),
             NullLogger<SettingsPersistenceCoordinator>.Instance);
+
+
+    private sealed class StubThemeService : IThemeService
+    {
+        public EffectiveTheme EffectiveTheme => EffectiveTheme.Dark;
+        public string BackgroundEffect => string.Empty;
+        public bool IsLiquidGlassEnabled => false;
+        public event EventHandler<EffectiveThemeChangedEventArgs>? EffectiveThemeChanged { add { } remove { } }
+        public event EventHandler<BackgroundEffectChangedEventArgs>? BackgroundEffectChanged { add { } remove { } }
+        public event EventHandler<LiquidGlassChangedEventArgs>? LiquidGlassChanged { add { } remove { } }
+        public void ApplyPreference(string? theme, bool followSystem, int backgroundOpacityPercent) { }
+        public void ApplyAccent(string? accentColor) { }
+        public void ApplyBackgroundOpacity(int opacityPercent) { }
+        public void ApplyBackgroundEffect(string? backgroundEffect, bool enableImageControlBlur) { }
+        public void ApplyLiquidGlass(bool enabled) { }
+    }
 
     private sealed class StubSettingsService : ISettingsService
     {

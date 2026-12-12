@@ -21,6 +21,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Launcher.Domain.Models;
 
 namespace Launcher.App.Views.Onboarding;
@@ -72,6 +73,7 @@ public partial class OnboardingWindow : Window
         }
 
         ShowStep(0);
+        Loaded += OnLoaded;
     }
 
     /// <summary>用户是否走完（或主动跳过）向导。</summary>
@@ -83,23 +85,102 @@ public partial class OnboardingWindow : Window
 
     public string SelectedLanguage { get; private set; }
 
-    private void ShowStep(int index)
+    private void ShowStep(int index, int? direction = null)
     {
+        var panels = new FrameworkElement[] { StepLanguage, StepTheme, StepDone };
+        var forward = direction ?? (index >= step ? 1 : -1);
         step = index;
 
-        StepLanguage.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
-        StepTheme.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
-        StepDone.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
+        for (var i = 0; i < panels.Length; i++)
+        {
+            if (i == index || panels[i].Visibility != Visibility.Visible)
+                continue;
 
-        var active = ActiveDot;
-        var idle = IdleDot;
-        StepDot0.Fill = active;
-        StepDot1.Fill = index >= 1 ? active : idle;
-        StepDot2.Fill = index >= 2 ? active : idle;
+            FadeOut(panels[i]);
+        }
+
+        var target = panels[index];
+        target.Visibility = Visibility.Visible;
+        target.Opacity = 0;
+
+        if (target.RenderTransform is not TranslateTransform translate)
+        {
+            translate = new TranslateTransform();
+            target.RenderTransform = translate;
+        }
+
+        // 前进从右边滑进来，后退从左边滑进来，方向感一致。
+        translate.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(
+            forward >= 0 ? 28 : -28,
+            0,
+            TimeSpan.FromMilliseconds(340))
+        {
+            EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut },
+        });
+
+        target.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        });
+
+        UpdateDots(index);
 
         BackButton.IsEnabled = index > 0;
         NextButton.Content = index == StepCount - 1 ? "开始使用" : "下一步";
         StepCounter.Text = $"第 {index + 1} 步 · 共 {StepCount} 步";
+        StepCounter.BeginAnimation(OpacityProperty, new DoubleAnimation(0.15, 1, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        });
+    }
+
+    private static void FadeOut(FrameworkElement element)
+    {
+        var fade = new DoubleAnimation(element.Opacity, 0, TimeSpan.FromMilliseconds(120))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+        };
+        fade.Completed += (_, _) =>
+        {
+            element.Visibility = Visibility.Collapsed;
+            element.BeginAnimation(OpacityProperty, null);
+            element.Opacity = 1;
+        };
+        element.BeginAnimation(OpacityProperty, fade);
+    }
+
+    private void UpdateDots(int index)
+    {
+        var dots = new[] { StepDot0, StepDot1, StepDot2 };
+        for (var i = 0; i < dots.Length; i++)
+        {
+            dots[i].Background = i <= index ? ActiveDot : IdleDot;
+            dots[i].BeginAnimation(WidthProperty, new DoubleAnimation(i == index ? 22 : 7, TimeSpan.FromMilliseconds(300))
+            {
+                EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut },
+            });
+        }
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        RootCard.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240))
+        {
+            EasingFunction = ease,
+        });
+        RootScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.975, 1, TimeSpan.FromMilliseconds(320))
+        {
+            EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut },
+        });
+        RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.975, 1, TimeSpan.FromMilliseconds(320))
+        {
+            EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut },
+        });
+        RootOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(16, 0, TimeSpan.FromMilliseconds(340))
+        {
+            EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut },
+        });
     }
 
     private void NextButton_OnClick(object sender, RoutedEventArgs e)

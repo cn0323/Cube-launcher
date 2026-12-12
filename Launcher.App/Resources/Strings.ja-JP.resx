@@ -3774,6 +3774,15 @@
   <data name="Status_ServerDirectoryExistsFormat" xml:space="preserve"><value>サーバーディレクトリ「{0}」は既に存在します。別の場所を選択してください。</value></data>
   <data name="FilePicker_ServerInstallDirectoryTitle" xml:space="preserve"><value>サーバーの保存先を選択</value></data>
   <data name="Status_ServerDistributionRestricted" xml:space="preserve"><value>作者がサードパーティのダウンロードを制限しているため、このサーバーパックを取得できません。</value></data>
+  <data name="Settings_InstallSection" xml:space="preserve"><value>インストールとアンインストール</value></data>
+  <data name="Settings_InstallLocationLabel" xml:space="preserve"><value>インストール先</value></data>
+  <data name="Settings_UninstallButton" xml:space="preserve"><value>Cube Launcher をアンインストール</value></data>
+  <data name="Settings_InstallButton" xml:space="preserve"><value>この PC にインストール</value></data>
+  <data name="Settings_PortableDescription" xml:space="preserve"><value>現在はポータブル版で動作しています。インストールするとデスクトップとスタートメニューにショートカットが作られ、アプリ一覧にも表示されます。</value></data>
+  <data name="Settings_UninstallDescription" xml:space="preserve"><value>プログラムとショートカットをこの PC から削除します。設定・インスタンス・ワールドは残ります。</value></data>
+  <data name="Settings_OnboardingLabel" xml:space="preserve"><value>初回起動ガイド</value></data>
+  <data name="Settings_OnboardingDescription" xml:space="preserve"><value>言語と外観はここからもう一度選べます。外観はすぐ反映され、言語は次回起動時に切り替わります。</value></data>
+  <data name="Settings_OnboardingButton" xml:space="preserve"><value>もう一度実行</value></data>
   <data name="Settings_LegalSection" xml:space="preserve"><value>著作権および法的通知</value></data>
   <data name="Settings_CopyrightNotice" xml:space="preserve"><value>著作権表示</value></data>
   <data name="Settings_CopyrightNoticeDescription" xml:space="preserve"><value>Copyright © 2026 重念 · CubeLauncher · 全文はリポジトリ直下の「Cube launcher版权声明.txt」</value></data>
@@ -4102,6 +4111,10 @@
   <data name="Settings_OpenWebsiteUpdateButton" xml:space="preserve">
     <value>公式サイトから更新</value>
   </data>
+  <data name="Home_MercyBellCountUnit" xml:space="preserve"><value>回</value></data>
+  <data name="Home_MercyBellNextTarget" xml:space="preserve"><value>次の目標 {0}</value></data>
+  <data name="Home_MercyBellTooltip" xml:space="preserve"><value>叩く</value></data>
+  <data name="Home_MercyBellReached" xml:space="preserve"><value>目標達成</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>こんにちは、{0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>こんにちは</value></data>
 </root>

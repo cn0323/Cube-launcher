@@ -20,6 +20,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Launcher.App.Install;
 using Launcher.App.Models;
 using Launcher.App.Resources;
 using Launcher.App.Services;
@@ -45,6 +46,7 @@ public sealed partial class InfoSettingsViewModel : SettingsSectionViewModelBase
     private readonly ILauncherSelfUpdateService launcherSelfUpdateService;
     private readonly IApplicationExitService applicationExitService;
     private readonly UserAgreementViewerViewModel agreementViewer;
+    private readonly IThemeService themeService;
     private readonly ILogger<InfoSettingsViewModel> logger;
     private LauncherUpdateInfo? availableUpdate;
     private bool isUpdateCheckRunning;
@@ -60,9 +62,11 @@ public sealed partial class InfoSettingsViewModel : SettingsSectionViewModelBase
         IApplicationExitService applicationExitService,
         IInfoReferenceProjectCatalog referenceProjectCatalog,
         UserAgreementViewerViewModel agreementViewer,
+        IThemeService themeService,
         ILogger<InfoSettingsViewModel>? logger = null)
         : base(persistence)
     {
+        this.themeService = themeService;
         this.statusService = statusService;
         this.floatingMessageService = floatingMessageService;
         this.externalLinkService = externalLinkService;
@@ -82,6 +86,47 @@ public sealed partial class InfoSettingsViewModel : SettingsSectionViewModelBase
     }
 
     public string LauncherVersionText { get; }
+
+    /// <summary>只有走过安装程序的副本才显示安装位置和卸载入口。</summary>
+    public bool IsInstalled => !string.IsNullOrWhiteSpace(LauncherInstallLayout.InstalledDirectory);
+
+    public bool IsPortable => !IsInstalled;
+
+    public string InstalledLocationText => LauncherInstallLayout.InstalledDirectory ?? string.Empty;
+
+    /// <summary>装完或卸完之后刷新安装区块的两种形态。</summary>
+    public void RefreshInstallState()
+    {
+        OnPropertyChanged(nameof(IsInstalled));
+        OnPropertyChanged(nameof(IsPortable));
+        OnPropertyChanged(nameof(InstalledLocationText));
+    }
+
+    /// <summary>重新打开首次向导时的初始值，直接取当前设置。</summary>
+    public string CurrentThemeId => Settings.Theme;
+
+    public bool CurrentFollowSystemTheme => Settings.ThemeFollowSystem;
+
+    public string CurrentLanguageId => Settings.LauncherLanguage;
+
+    /// <summary>
+    /// 把向导里选的语言与外观煮进设置：外观立刻生效，语言要等下次启动重建界面。
+    /// </summary>
+    public void ApplyOnboardingChoices(string theme, bool followSystem, string language)
+    {
+        var themeId = string.Equals(theme, "Light", StringComparison.OrdinalIgnoreCase)
+            ? "Light"
+            : LauncherDefaults.DefaultTheme;
+
+        themeService.ApplyPreference(themeId, followSystem, Settings.LauncherBackgroundOpacityPercent);
+        Persist(settings =>
+        {
+            settings.Theme = themeId;
+            settings.ThemeFollowSystem = followSystem;
+            settings.LauncherLanguage = LauncherLanguages.Normalize(language);
+            settings.HasCompletedOnboarding = true;
+        });
+    }
 
     public IReadOnlyList<InfoReferenceProjectItem> ReferenceProjects { get; }
 

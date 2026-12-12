@@ -75,6 +75,30 @@ public partial class HomePageView : UserControl
     {
         ApplyContentAlignment(animate: false);
         hasAppliedInitialContentAlignment = true;
+        PlayGreetingEntrance();
+    }
+
+    /// <summary>问候语和时钟从上方轻轻落下来，只播一次。</summary>
+    private void PlayGreetingEntrance()
+    {
+        if (HomeGreetingPanel.Opacity > 0.99)
+            return;
+
+        HomeGreetingPanel.BeginAnimation(
+            OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            },
+            HandoffBehavior.SnapshotAndReplace);
+
+        HomeGreetingOffset.BeginAnimation(
+            TranslateTransform.YProperty,
+            new DoubleAnimation(-8, 0, TimeSpan.FromMilliseconds(520))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            },
+            HandoffBehavior.SnapshotAndReplace);
     }
 
     private void ApplyContentAlignment(bool animate)
