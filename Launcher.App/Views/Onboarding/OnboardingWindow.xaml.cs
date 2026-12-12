@@ -17,11 +17,13 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Launcher.App.Resources;
 using Launcher.Domain.Models;
 
 namespace Launcher.App.Views.Onboarding;
@@ -38,6 +40,7 @@ public partial class OnboardingWindow : Window
     private static readonly Brush IdleDot = new SolidColorBrush(Color.FromRgb(0xDD, 0xE3, 0xEB));
 
     private int step;
+    private bool initializing = true;
 
     public OnboardingWindow(string? theme, bool followSystem, string? language)
     {
@@ -72,7 +75,9 @@ public partial class OnboardingWindow : Window
                 break;
         }
 
+        ApplyLanguage(SelectedLanguage);
         ShowStep(0);
+        initializing = false;
         Loaded += OnLoaded;
     }
 
@@ -124,14 +129,57 @@ public partial class OnboardingWindow : Window
         });
 
         UpdateDots(index);
-
-        BackButton.IsEnabled = index > 0;
-        NextButton.Content = index == StepCount - 1 ? "开始使用" : "下一步";
-        StepCounter.Text = $"第 {index + 1} 步 · 共 {StepCount} 步";
+        ApplyChrome(index);
         StepCounter.BeginAnimation(OpacityProperty, new DoubleAnimation(0.15, 1, TimeSpan.FromMilliseconds(180))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         });
+    }
+
+    /// <summary>
+    /// 立刻按选中语言重排向导自身文案，并切换当前线程的 UI 文化。
+    /// 以前这里只记下选择，窗口内所有文字仍是写死的中文，看起来就像「切了没用」。
+    /// </summary>
+    private void ApplyLanguage(string language)
+    {
+        var normalized = LauncherLanguages.Normalize(language);
+        var culture = CultureInfo.GetCultureInfo(normalized);
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+
+        LanguageTitle.Text = Strings.Onboarding_LanguageTitle;
+        LanguageDescription.Text = Strings.Onboarding_LanguageDescription;
+        ThemeTitle.Text = Strings.Onboarding_ThemeTitle;
+        ThemeDescription.Text = Strings.Onboarding_ThemeDescription;
+        ThemeLightLabel.Text = Strings.Onboarding_ThemeLight;
+        ThemeLightDescription.Text = Strings.Onboarding_ThemeLightDescription;
+        ThemeDarkLabel.Text = Strings.Onboarding_ThemeDark;
+        ThemeDarkDescription.Text = Strings.Onboarding_ThemeDarkDescription;
+        ThemeSystemLabel.Text = Strings.Onboarding_ThemeSystem;
+        ThemeSystemDescription.Text = Strings.Onboarding_ThemeSystemDescription;
+        DoneTitle.Text = Strings.Onboarding_DoneTitle;
+        DoneDescription.Text = Strings.Onboarding_DoneDescription;
+        TipTitle.Text = Strings.Onboarding_TipTitle;
+        TipBody.Text = Strings.Onboarding_TipBody;
+
+        ApplyChrome(step);
+    }
+
+    private void ApplyChrome(int index)
+    {
+        SkipButton.Content = Strings.Onboarding_Skip;
+        BackButton.Content = Strings.Onboarding_Back;
+        BackButton.IsEnabled = index > 0;
+        NextButton.Content = index == StepCount - 1
+            ? Strings.Onboarding_Start
+            : Strings.Onboarding_Next;
+        StepCounter.Text = string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.Onboarding_StepCounterFormat,
+            index + 1,
+            StepCount);
     }
 
     private static void FadeOut(FrameworkElement element)
@@ -210,8 +258,13 @@ public partial class OnboardingWindow : Window
 
     private void Language_OnChecked(object sender, RoutedEventArgs e)
     {
+        if (initializing)
+            return;
+
         if (sender is RadioButton { Tag: string language } && !string.IsNullOrWhiteSpace(language))
             SelectedLanguage = LauncherLanguages.Normalize(language);
+
+        ApplyLanguage(SelectedLanguage);
     }
 
     private void Theme_OnChecked(object sender, RoutedEventArgs e)
