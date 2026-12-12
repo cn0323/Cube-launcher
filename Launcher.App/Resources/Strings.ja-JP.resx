@@ -4117,4 +4117,23 @@
   <data name="Home_MercyBellReached" xml:space="preserve"><value>目標達成</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>こんにちは、{0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>こんにちは</value></data>
+  <data name="Onboarding_Skip" xml:space="preserve"><value>スキップ</value></data>
+  <data name="Onboarding_StepCounterFormat" xml:space="preserve"><value>ステップ {0} / {1}</value></data>
+  <data name="Onboarding_Back" xml:space="preserve"><value>戻る</value></data>
+  <data name="Onboarding_Next" xml:space="preserve"><value>次へ</value></data>
+  <data name="Onboarding_Start" xml:space="preserve"><value>はじめる</value></data>
+  <data name="Onboarding_LanguageTitle" xml:space="preserve"><value>ランチャーの言語を選択してください。</value></data>
+  <data name="Onboarding_LanguageDescription" xml:space="preserve"><value>選ぶとすぐに画面の言語が切り替わります。再起動は不要です。</value></data>
+  <data name="Onboarding_ThemeTitle" xml:space="preserve"><value>好みの見た目を選んでください。</value></data>
+  <data name="Onboarding_ThemeDescription" xml:space="preserve"><value>ここでは目安だけ決めておけば、あとから設定でいつでも変更できます。</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>準備ができました。</value></data>
+  <data name="Onboarding_DoneDescription" xml:space="preserve"><value>言語と外観を保存しました。アカウントでログインし、Minecraft のフォルダーを選べば、ゲームをインストールできます。</value></data>
+  <data name="Onboarding_TipTitle" xml:space="preserve"><value>ヒント</value></data>
+  <data name="Onboarding_TipBody" xml:space="preserve"><value>左側のナビゲーションのインジケーターは選択中のページに合わせてスライドします。長いリストでもホイールでスクロールできます。</value></data>
+  <data name="Onboarding_ThemeLight" xml:space="preserve"><value>ライト</value></data>
+  <data name="Onboarding_ThemeLightDescription" xml:space="preserve"><value>昼間に使いやすい、すっきりした画面</value></data>
+  <data name="Onboarding_ThemeDark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="Onboarding_ThemeDarkDescription" xml:space="preserve"><value>夜でも目が疲れにくい</value></data>
+  <data name="Onboarding_ThemeSystem" xml:space="preserve"><value>システムに従う</value></data>
+  <data name="Onboarding_ThemeSystemDescription" xml:space="preserve"><value>Windows の設定に合わせる</value></data>
 </root>
