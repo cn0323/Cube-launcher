@@ -4117,4 +4117,23 @@
   <data name="Home_MercyBellReached" xml:space="preserve"><value>目標達成</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>你好，{0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>你好</value></data>
+  <data name="Onboarding_Skip" xml:space="preserve"><value>跳過</value></data>
+  <data name="Onboarding_StepCounterFormat" xml:space="preserve"><value>第 {0} 步 · 共 {1} 步</value></data>
+  <data name="Onboarding_Back" xml:space="preserve"><value>上一步</value></data>
+  <data name="Onboarding_Next" xml:space="preserve"><value>下一步</value></data>
+  <data name="Onboarding_Start" xml:space="preserve"><value>開始使用</value></data>
+  <data name="Onboarding_LanguageTitle" xml:space="preserve"><value>選擇啟動器語言。</value></data>
+  <data name="Onboarding_LanguageDescription" xml:space="preserve"><value>點一下就會立刻切換介面語言，不用重新啟動。</value></data>
+  <data name="Onboarding_ThemeTitle" xml:space="preserve"><value>選擇你喜歡的樣式。</value></data>
+  <data name="Onboarding_ThemeDescription" xml:space="preserve"><value>這裡先定個大概，之後在設定裡隨時能改。</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>準備就緒。</value></data>
+  <data name="Onboarding_DoneDescription" xml:space="preserve"><value>語言和外觀已經按你的選擇記下了。接下來登入帳號、選一個 Minecraft 目錄，就可以開始裝遊戲了。</value></data>
+  <data name="Onboarding_TipTitle" xml:space="preserve"><value>小提示</value></data>
+  <data name="Onboarding_TipBody" xml:space="preserve"><value>左側導覽的小球會跟著你選中的頁面滑動，滾輪在長列表裡也照常可用。</value></data>
+  <data name="Onboarding_ThemeLight" xml:space="preserve"><value>淺色</value></data>
+  <data name="Onboarding_ThemeLightDescription" xml:space="preserve"><value>白天用，介面乾淨</value></data>
+  <data name="Onboarding_ThemeDark" xml:space="preserve"><value>深色</value></data>
+  <data name="Onboarding_ThemeDarkDescription" xml:space="preserve"><value>晚上用，眼睛舒服</value></data>
+  <data name="Onboarding_ThemeSystem" xml:space="preserve"><value>跟隨系統</value></data>
+  <data name="Onboarding_ThemeSystemDescription" xml:space="preserve"><value>系統切什麼就用什麼</value></data>
 </root>
