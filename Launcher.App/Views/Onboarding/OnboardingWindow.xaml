@@ -294,11 +294,11 @@
 
                     <!-- 第 1 步：语言 -->
                     <StackPanel x:Name="StepLanguage" VerticalAlignment="Center">
-                        <TextBlock Text="选择启动器语言。"
+                        <TextBlock x:Name="LanguageTitle" Text="选择启动器语言。"
                                    FontSize="21"
                                    FontWeight="SemiBold"
                                    Foreground="#141821" />
-                        <TextBlock Text="选择后立即写入设置，下次启动时界面文字会跟着切换。"
+                        <TextBlock x:Name="LanguageDescription" Text="点一下就会立刻切换界面语言，不用重启。"
                                    Margin="0,6,0,18"
                                    FontSize="12.5"
                                    Foreground="#77808E" />
@@ -329,7 +329,7 @@
                                      GroupName="Language"
                                      Style="{StaticResource OnboardingOptionStyle}"
                                      Checked="Language_OnChecked"
-                                     Tag="ja">
+                                     Tag="ja-JP">
                             <StackPanel>
                                 <TextBlock Text="日本語" FontSize="13" FontWeight="Medium" />
                                 <TextBlock Text="Japanese" FontSize="11" Foreground="#8A93A0" Margin="0,1,0,0" />
@@ -350,11 +350,11 @@
 
                     <!-- 第 2 步：主题 -->
                     <StackPanel x:Name="StepTheme" VerticalAlignment="Center" Visibility="Collapsed">
-                        <TextBlock Text="选择你喜欢的样式。"
+                        <TextBlock x:Name="ThemeTitle" Text="选择你喜欢的样式。"
                                    FontSize="21"
                                    FontWeight="SemiBold"
                                    Foreground="#141821" />
-                        <TextBlock Text="这里先定个大概，之后在设置里随时能改。"
+                        <TextBlock x:Name="ThemeDescription" Text="这里先定个大概，之后在设置里随时能改。"
                                    Margin="0,6,0,18"
                                    FontSize="12.5"
                                    Foreground="#77808E" />
@@ -368,8 +368,8 @@
                                     <Border Width="18" Height="4" CornerRadius="2" Background="#C9D0DA" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="浅色" FontSize="13" FontWeight="Medium" />
-                                    <TextBlock Text="白天用，界面干净" FontSize="11" Foreground="#8A93A0" Margin="0,1,0,0" />
+                                    <TextBlock x:Name="ThemeLightLabel" Text="浅色" FontSize="13" FontWeight="Medium" />
+                                    <TextBlock x:Name="ThemeLightDescription" Text="白天用，界面干净" FontSize="11" Foreground="#8A93A0" Margin="0,1,0,0" />
                                 </StackPanel>
                             </StackPanel>
                         </RadioButton>
@@ -383,8 +383,8 @@
                                     <Border Width="18" Height="4" CornerRadius="2" Background="#4A525E" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="深色" FontSize="13" FontWeight="Medium" />
-                                    <TextBlock Text="晚上用，眼睛舒服" FontSize="11" Foreground="#8A93A0" Margin="0,1,0,0" />
+                                    <TextBlock x:Name="ThemeDarkLabel" Text="深色" FontSize="13" FontWeight="Medium" />
+                                    <TextBlock x:Name="ThemeDarkDescription" Text="晚上用，眼睛舒服" FontSize="11" Foreground="#8A93A0" Margin="0,1,0,0" />
                                 </StackPanel>
                             </StackPanel>
                         </RadioButton>
@@ -405,8 +405,8 @@
                                     </Grid>
                                 </Border>
                                 <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="跟随系统" FontSize="13" FontWeight="Medium" />
-                                    <TextBlock Text="系统切什么就用什么" FontSize="11" Foreground="#8A93A0" Margin="0,1,0,0" />
+                                    <TextBlock x:Name="ThemeSystemLabel" Text="跟随系统" FontSize="13" FontWeight="Medium" />
+                                    <TextBlock x:Name="ThemeSystemDescription" Text="系统切什么就用什么" FontSize="11" Foreground="#8A93A0" Margin="0,1,0,0" />
                                 </StackPanel>
                             </StackPanel>
                         </RadioButton>
@@ -414,11 +414,11 @@
 
                     <!-- 第 3 步：完成 -->
                     <StackPanel x:Name="StepDone" VerticalAlignment="Center" Visibility="Collapsed">
-                        <TextBlock Text="准备就绪。"
+                        <TextBlock x:Name="DoneTitle" Text="准备就绪。"
                                    FontSize="21"
                                    FontWeight="SemiBold"
                                    Foreground="#141821" />
-                        <TextBlock Text="语言和外观已经按你的选择记下了。接下来登录账号、选一个 Minecraft 目录，就可以开始装游戏了。"
+                        <TextBlock x:Name="DoneDescription" Text="语言和外观已经按你的选择记下了。接下来登录账号、选一个 Minecraft 目录，就可以开始装游戏了。"
                                    Margin="0,10,0,0"
                                    FontSize="12.5"
                                    LineHeight="21"
@@ -426,8 +426,8 @@
                                    Foreground="#77808E" />
                         <Border Margin="0,18,0,0" CornerRadius="10" Background="#F2F7FF" Padding="14,12">
                             <StackPanel>
-                                <TextBlock Text="小提示" FontSize="12" FontWeight="SemiBold" Foreground="#0A6FE0" />
-                                <TextBlock Text="左侧导航的小球会跟着你选中的页面滑动，滚轮在长列表里也照常可用。"
+                                <TextBlock x:Name="TipTitle" Text="小提示" FontSize="12" FontWeight="SemiBold" Foreground="#0A6FE0" />
+                                <TextBlock x:Name="TipBody" Text="左侧导航的小球会跟着你选中的页面滑动，滚轮在长列表里也照常可用。"
                                            Margin="0,4,0,0"
                                            FontSize="11.5"
                                            LineHeight="19"
