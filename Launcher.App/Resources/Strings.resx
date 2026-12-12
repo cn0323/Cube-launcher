@@ -1574,4 +1574,23 @@
   <data name="Home_MercyBellReached" xml:space="preserve"><value>目标达成</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>你好，{0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>你好</value></data>
+  <data name="Onboarding_Skip" xml:space="preserve"><value>跳过</value></data>
+  <data name="Onboarding_StepCounterFormat" xml:space="preserve"><value>第 {0} 步 · 共 {1} 步</value></data>
+  <data name="Onboarding_Back" xml:space="preserve"><value>上一步</value></data>
+  <data name="Onboarding_Next" xml:space="preserve"><value>下一步</value></data>
+  <data name="Onboarding_Start" xml:space="preserve"><value>开始使用</value></data>
+  <data name="Onboarding_LanguageTitle" xml:space="preserve"><value>选择启动器语言。</value></data>
+  <data name="Onboarding_LanguageDescription" xml:space="preserve"><value>点一下就会立刻切换界面语言，不用重启。</value></data>
+  <data name="Onboarding_ThemeTitle" xml:space="preserve"><value>选择你喜欢的样式。</value></data>
+  <data name="Onboarding_ThemeDescription" xml:space="preserve"><value>这里先定个大概，之后在设置里随时能改。</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>准备就绪。</value></data>
+  <data name="Onboarding_DoneDescription" xml:space="preserve"><value>语言和外观已经按你的选择记下了。接下来登录账号、选一个 Minecraft 目录，就可以开始装游戏了。</value></data>
+  <data name="Onboarding_TipTitle" xml:space="preserve"><value>小提示</value></data>
+  <data name="Onboarding_TipBody" xml:space="preserve"><value>左侧导航的小球会跟着你选中的页面滑动，滚轮在长列表里也照常可用。</value></data>
+  <data name="Onboarding_ThemeLight" xml:space="preserve"><value>浅色</value></data>
+  <data name="Onboarding_ThemeLightDescription" xml:space="preserve"><value>白天用，界面干净</value></data>
+  <data name="Onboarding_ThemeDark" xml:space="preserve"><value>深色</value></data>
+  <data name="Onboarding_ThemeDarkDescription" xml:space="preserve"><value>晚上用，眼睛舒服</value></data>
+  <data name="Onboarding_ThemeSystem" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="Onboarding_ThemeSystemDescription" xml:space="preserve"><value>系统切什么就用什么</value></data>
 </root>
