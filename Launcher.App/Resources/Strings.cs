@@ -1585,4 +1585,24 @@ public static class Strings
     public static string Settings_BlockHelmOpenButton => Get(nameof(Settings_BlockHelmOpenButton));
     public static string Settings_BlockHelmPreviewCaption => Get(nameof(Settings_BlockHelmPreviewCaption));
     public static string Settings_OpenWebsiteUpdateButton => Get(nameof(Settings_OpenWebsiteUpdateButton));
+
+    public static string Onboarding_Skip => Get(nameof(Onboarding_Skip));
+    public static string Onboarding_StepCounterFormat => Get(nameof(Onboarding_StepCounterFormat));
+    public static string Onboarding_Back => Get(nameof(Onboarding_Back));
+    public static string Onboarding_Next => Get(nameof(Onboarding_Next));
+    public static string Onboarding_Start => Get(nameof(Onboarding_Start));
+    public static string Onboarding_LanguageTitle => Get(nameof(Onboarding_LanguageTitle));
+    public static string Onboarding_LanguageDescription => Get(nameof(Onboarding_LanguageDescription));
+    public static string Onboarding_ThemeTitle => Get(nameof(Onboarding_ThemeTitle));
+    public static string Onboarding_ThemeDescription => Get(nameof(Onboarding_ThemeDescription));
+    public static string Onboarding_DoneTitle => Get(nameof(Onboarding_DoneTitle));
+    public static string Onboarding_DoneDescription => Get(nameof(Onboarding_DoneDescription));
+    public static string Onboarding_TipTitle => Get(nameof(Onboarding_TipTitle));
+    public static string Onboarding_TipBody => Get(nameof(Onboarding_TipBody));
+    public static string Onboarding_ThemeLight => Get(nameof(Onboarding_ThemeLight));
+    public static string Onboarding_ThemeLightDescription => Get(nameof(Onboarding_ThemeLightDescription));
+    public static string Onboarding_ThemeDark => Get(nameof(Onboarding_ThemeDark));
+    public static string Onboarding_ThemeDarkDescription => Get(nameof(Onboarding_ThemeDarkDescription));
+    public static string Onboarding_ThemeSystem => Get(nameof(Onboarding_ThemeSystem));
+    public static string Onboarding_ThemeSystemDescription => Get(nameof(Onboarding_ThemeSystemDescription));
 }
