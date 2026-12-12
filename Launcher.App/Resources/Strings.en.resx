@@ -4117,4 +4117,23 @@ The current game folder will be backed up first.</value>
   <data name="Home_MercyBellReached" xml:space="preserve"><value>Goal reached</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>Hi, {0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>Hello</value></data>
+  <data name="Onboarding_Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Onboarding_StepCounterFormat" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Onboarding_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Onboarding_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Onboarding_Start" xml:space="preserve"><value>Get started</value></data>
+  <data name="Onboarding_LanguageTitle" xml:space="preserve"><value>Choose your launcher language.</value></data>
+  <data name="Onboarding_LanguageDescription" xml:space="preserve"><value>The interface switches immediately — no restart needed.</value></data>
+  <data name="Onboarding_ThemeTitle" xml:space="preserve"><value>Pick a look you like.</value></data>
+  <data name="Onboarding_ThemeDescription" xml:space="preserve"><value>Just a starting point. You can change it anytime in Settings.</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>You're all set.</value></data>
+  <data name="Onboarding_DoneDescription" xml:space="preserve"><value>Your language and theme have been saved. Sign in, pick a Minecraft folder, and you're ready to install the game.</value></data>
+  <data name="Onboarding_TipTitle" xml:space="preserve"><value>Tip</value></data>
+  <data name="Onboarding_TipBody" xml:space="preserve"><value>The indicator in the side rail slides to the page you select, and the scroll wheel still works in long lists.</value></data>
+  <data name="Onboarding_ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="Onboarding_ThemeLightDescription" xml:space="preserve"><value>Clean and bright for daytime</value></data>
+  <data name="Onboarding_ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Onboarding_ThemeDarkDescription" xml:space="preserve"><value>Easier on the eyes at night</value></data>
+  <data name="Onboarding_ThemeSystem" xml:space="preserve"><value>Follow system</value></data>
+  <data name="Onboarding_ThemeSystemDescription" xml:space="preserve"><value>Matches whatever Windows uses</value></data>
 </root>
