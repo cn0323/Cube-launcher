@@ -71,6 +71,8 @@ public partial class MainWindow : Window
     private DialogHost[]? cachedDialogHosts;
     private bool isShutdownInProgress;
     private bool isShutdownComplete;
+    private readonly Stopwatch startupSplashWatch = Stopwatch.StartNew();
+    private bool isStartupSplashHidden;
 
     public MainWindow(
         MainViewModel viewModel,
@@ -383,6 +385,44 @@ public partial class MainWindow : Window
         catch (Exception exception)
         {
             logger.LogError(exception, "Failed to initialize the main window.");
+        }
+        finally
+        {
+            await HideStartupSplashAsync();
+        }
+    }
+
+    /// <summary>启动初始化完成后淡出加载动画；至少展示约 0.9 秒，避免一闪而过。</summary>
+    private async Task HideStartupSplashAsync()
+    {
+        if (isStartupSplashHidden || StartupSplash is null)
+            return;
+
+        isStartupSplashHidden = true;
+        try
+        {
+            var remaining = 900 - (int)startupSplashWatch.ElapsedMilliseconds;
+            if (remaining > 0)
+                await Task.Delay(remaining);
+
+            var splash = StartupSplash;
+            var fade = new DoubleAnimation
+            {
+                From = splash.Opacity,
+                To = 0,
+                Duration = TimeSpan.FromMilliseconds(240),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            splash.BeginAnimation(UIElement.OpacityProperty, fade);
+            await Task.Delay(250);
+            splash.Visibility = Visibility.Collapsed;
+            splash.BeginAnimation(UIElement.OpacityProperty, null);
+        }
+        catch (Exception exception)
+        {
+            logger.LogDebug(exception, "Failed to hide the startup splash.");
+            try { StartupSplash.Visibility = Visibility.Collapsed; }
+            catch (Exception) { /* ignore */ }
         }
     }
 

@@ -14,7 +14,7 @@ public sealed class MinecraftService
     private static readonly HttpClient Http = CreateHttpClient();
     private static List<VersionEntry>? cachedVersions;
 
-    public static string LauncherVersion => "1.3.7";
+    public static string LauncherVersion => "1.3.8";
 
     private static HttpClient CreateHttpClient()
     {
@@ -26,7 +26,7 @@ public sealed class MinecraftService
         {
             Timeout = TimeSpan.FromMinutes(10)
         };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("CubeLauncher-Linux/1.3.7");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("CubeLauncher-Linux/1.3.8");
         return client;
     }
 

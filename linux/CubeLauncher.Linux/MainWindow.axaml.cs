@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace CubeLauncher.Linux;
@@ -37,19 +38,57 @@ public partial class MainWindow : Window
         if (initialized) return;
         initialized = true;
 
-        LoadSettingsIntoEditor();
-        RefreshAccountList();
-        UpdateEnvironmentSummary();
-        UpdateHeaderForPage("首页");
-        chat.Add(new ChatMessage
+        StartSplashAnimation();
+        try
         {
-            Role = "assistant",
-            Content = "嗨，我是 Cubi，Cube Launcher 的助手。不配置模型也能直接聊：版本安装、Java、内存、Mod 排错都可以问，也可以让我报时或算算术。"
-        });
-        ScrollChatToEnd();
+            LoadSettingsIntoEditor();
+            RefreshAccountList();
+            UpdateEnvironmentSummary();
+            UpdateHeaderForPage("首页");
+            chat.Add(new ChatMessage
+            {
+                Role = "assistant",
+                Content = "嗨，我是 Cubi，Cube Launcher 的助手。不配置模型也能直接聊：版本安装、Java、内存、Mod 排错都可以问，也可以让我报时或算算术。"
+            });
+            ScrollChatToEnd();
 
-        await DetectJavaAsync();
-        await LoadVersionsAsync(forceRefresh: false);
+            await DetectJavaAsync();
+            await LoadVersionsAsync(forceRefresh: false);
+        }
+        finally
+        {
+            await FinishSplashAsync();
+        }
+    }
+
+    /* ---------------- 启动加载动画 ---------------- */
+
+    private DispatcherTimer? splashTimer;
+    private long splashStartedAt;
+
+    private void StartSplashAnimation()
+    {
+        splashStartedAt = Environment.TickCount64;
+        splashTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        splashTimer.Tick += (_, _) =>
+        {
+            var elapsed = Environment.TickCount64 - splashStartedAt;
+            SplashMark.ArcAngle = elapsed / 1050.0 * 360.0 % 360.0;
+            SplashText.Opacity = 0.52 + 0.48 * (0.5 + 0.5 * Math.Sin(elapsed / 650.0));
+        };
+        splashTimer.Start();
+    }
+
+    private async Task FinishSplashAsync()
+    {
+        var remaining = 1150 - (Environment.TickCount64 - splashStartedAt);
+        if (remaining > 0)
+            await Task.Delay((int)remaining);
+        splashTimer?.Stop();
+        splashTimer = null;
+        SplashOverlay.Opacity = 0;
+        await Task.Delay(240);
+        SplashOverlay.IsVisible = false;
     }
 
     /* ---------------- 导航 ---------------- */

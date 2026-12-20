@@ -1789,6 +1789,34 @@
                 </Grid>
             </controls:DialogHost>
 
+            <!-- 启动加载动画：半透明四片花瓣 + 旋转弧线 + 正在初始化... -->
+            <Grid x:Name="StartupSplash"
+                  Background="{DynamicResource Brush.Page.Background}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <controls:SplashMark x:Name="StartupSplashMark"
+                                         Width="96" Height="96"
+                                         HorizontalAlignment="Center"
+                                         MarkBrush="{DynamicResource Brush.Text.Primary}" />
+                    <TextBlock Text="正在初始化..."
+                               FontSize="16"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource Brush.Text.Secondary}"
+                               HorizontalAlignment="Center"
+                               Margin="0,24,0,0">
+                        <TextBlock.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                         From="0.45" To="1" Duration="0:0:0.95" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </TextBlock.Triggers>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
             <controls:DialogHost Grid.ColumnSpan="2"
                                  Grid.RowSpan="2"
                                  DialogWidth="460"
