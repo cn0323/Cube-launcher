@@ -47,12 +47,6 @@ public partial class AccountPageView : UserControl
 
     public FrameworkElement RootElement => PageRoot;
 
-    private async void SecondaryMenuOptionButton_OnRefreshRequested(object sender, RoutedEventArgs e)
-    {
-        if (DataContext is AccountPageViewModel viewModel)
-            await viewModel.Appearance.RefreshCurrentSecondaryContentAsync();
-    }
-
     private void AccountPageView_Loaded(object sender, RoutedEventArgs e)
     {
         hasSelectedAccountState = HasSelectedAccount();

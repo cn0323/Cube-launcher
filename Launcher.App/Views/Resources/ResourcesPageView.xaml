@@ -28,12 +28,20 @@
              Focusable="False">
     <UserControl.Resources>
         <DataTemplate x:Key="ResourcesMenuItemTemplate" DataType="{x:Type resources:ResourcesSectionItem}">
-            <controls:SecondaryMenuOptionButton Text="{Binding Title}"
-                                                IconMode="Svg"
-                                                IconKey="{Binding IconKey}"
-                                                IsSelected="{Binding IsSelected}"
-                                                Command="{Binding DataContext.SelectSectionCommand, RelativeSource={RelativeSource AncestorType={x:Type views:ResourcesPageView}}}"
-                                                CommandParameter="{Binding}" />
+            <Button Style="{StaticResource PageTabButtonStyle}"
+                    Command="{Binding DataContext.SelectSectionCommand, RelativeSource={RelativeSource AncestorType={x:Type views:ResourcesPageView}}}"
+                    CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:SvgIcon Width="14"
+                                      Height="14"
+                                      Margin="0,0,6,0"
+                                      VerticalAlignment="Center"
+                                      IconKey="{Binding IconKey}"
+                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                    <TextBlock Text="{Binding Title}"
+                               Style="{StaticResource PageTabLabelStyle}" />
+                </StackPanel>
+            </Button>
         </DataTemplate>
 
         <DataTemplate x:Key="ResourcesModVersionFilterTemplate" DataType="{x:Type resources:ResourcesModPageViewModel}">
@@ -76,15 +84,32 @@
     </UserControl.Resources>
 
     <Grid x:Name="PageRoot">
-        <controls:SecondaryMenuFrame Title="{x:Static res:Strings.Page_Resources}">
-            <controls:SecondaryMenuFrame.MenuContent>
-                <ItemsControl ItemsSource="{Binding Sections}"
-                              ItemTemplate="{StaticResource ResourcesMenuItemTemplate}" />
-            </controls:SecondaryMenuFrame.MenuContent>
-        </controls:SecondaryMenuFrame>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="32,50,32,0">
+            <TextBlock Text="{x:Static res:Strings.Page_Resources}"
+                       Style="{StaticResource PageHeaderTitleTextStyle}" />
+
+            <ItemsControl Margin="0,18,0,0"
+                          Focusable="False"
+                          ItemsSource="{Binding Sections}"
+                          ItemTemplate="{StaticResource ResourcesMenuItemTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <Border Style="{StaticResource PageHeaderDividerStyle}" />
+        </StackPanel>
 
         <controls:ListPageFrame x:Name="ResourcesListFrame"
-                                Margin="272,36,24,8"
+                                Grid.Row="1"
+                                Margin="32,16,24,8"
                                 Title="{Binding PageTitle}"
                                 TitleIconSource="{Binding PageTitleIconSource}"
                                 IsHeaderBackButtonVisible="{Binding IsModProjectDetailsStep}"

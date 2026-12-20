@@ -20,6 +20,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Launcher.App.Services;
 using Launcher.App.Utilities;
 
@@ -112,9 +113,11 @@ public partial class DownloadPageView : UserControl
         downloadVersionList.RefreshViewport();
     }
 
-    private void SecondaryMenuOptionButton_OnRefreshRequested(object sender, RoutedEventArgs e)
+    private void VersionCategoryTabButton_OnClick(object sender, RoutedEventArgs e)
     {
-        RefreshRightContentView();
+        // 与旧侧栏按钮一致：再次点击当前选中的分类标签时刷新右侧内容。
+        if (sender is FrameworkElement { DataContext: DownloadVersionCategory { IsSelected: true } })
+            Dispatcher.BeginInvoke(RefreshRightContentView, DispatcherPriority.Background);
     }
 
     private bool IsInstanceOptionsStep()

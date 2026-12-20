@@ -25,6 +25,7 @@ using System.Windows.Threading;
 using Launcher.App.Controls;
 using Launcher.App.Diagnostics;
 using Launcher.App.Models;
+using Launcher.App.Services.Animation;
 
 namespace Launcher.App.Services;
 
@@ -103,6 +104,7 @@ public sealed class PageTransitionService
     private IDisposable? blurRefreshLease;
     private TransitionRenderCacheScope? renderCacheScope;
     private UiInteractionScope? interactionScope;
+    private PclAnimScope? childAnimationScope;
     private FrameworkElement? activeTarget;
     private EventHandler? pendingCompositionWait;
     private DispatcherTimer? compositionWaitTimeout;
@@ -430,6 +432,7 @@ public sealed class PageTransitionService
         if (!IsTransitionCurrent(page, token))
             return;
 
+        ReleaseChildAnimationScope();
         var transform = EnsureTranslateTransform(target);
         target.BeginAnimation(UIElement.OpacityProperty, null);
         transform.BeginAnimation(TranslateTransform.YProperty, null);
@@ -458,13 +461,14 @@ public sealed class PageTransitionService
             ReleaseWarmupBusyProbe();
         }
 
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        // 页面整体淡入/滑入沿用过渡时长常量，缓动换成 PCL2 的 OutFluent / OutBack；
+        // 页面内的文本与控件再走 PCL2 的逐项错开进入，形成“整页先到、内容随后落位”的层次。
         var fadeAnimation = new DoubleAnimation
         {
             From = WarmupOpacity,
             To = 1,
             Duration = TransitionDuration,
-            EasingFunction = easing,
+            EasingFunction = new PclEaseOutFluent(PclAniEasePower.Weak),
             FillBehavior = FillBehavior.Stop
         };
         fadeAnimation.Completed += (_, _) =>
@@ -478,7 +482,7 @@ public sealed class PageTransitionService
             From = startOffset,
             To = 0,
             Duration = TransitionDuration,
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            EasingFunction = new PclEaseOutBack(PclAniEasePower.Weak),
             FillBehavior = FillBehavior.Stop
         };
         slideAnimation.Completed += (_, _) =>
@@ -489,8 +493,15 @@ public sealed class PageTransitionService
             }
         };
 
+        childAnimationScope = PclPageAnimator.BeginEnter(target);
         target.BeginAnimation(UIElement.OpacityProperty, fadeAnimation, HandoffBehavior.SnapshotAndReplace);
         transform.BeginAnimation(TranslateTransform.YProperty, slideAnimation, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    private void ReleaseChildAnimationScope()
+    {
+        childAnimationScope?.Dispose();
+        childAnimationScope = null;
     }
 
     private void ReleaseBlurRefreshLease()
@@ -537,6 +548,7 @@ public sealed class PageTransitionService
     {
         StopTransitionWatchdog();
         CancelPendingCompositionWait();
+        ReleaseChildAnimationScope();
         ReleaseWarmupBusyProbe();
         if (activeTarget is not { } target)
         {

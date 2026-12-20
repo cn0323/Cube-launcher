@@ -17,7 +17,10 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
+using Launcher.App.ViewModels.Account;
 
 namespace Launcher.App.Views.Account;
 
@@ -27,5 +30,19 @@ public partial class AccountMenuView : UserControl
     {
         InitializeComponent();
     }
-}
 
+    private void AccountTabButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        // 与旧侧栏按钮一致：再次点击当前选中的账户标签时刷新右侧内容。
+        if (sender is not FrameworkElement { DataContext: AccountItemViewModel { IsSelected: true } })
+            return;
+
+        Dispatcher.BeginInvoke(RefreshSelectedAccountContentAsync, DispatcherPriority.Background);
+    }
+
+    private async void RefreshSelectedAccountContentAsync()
+    {
+        if (DataContext is AccountPageViewModel viewModel)
+            await viewModel.Appearance.RefreshCurrentSecondaryContentAsync();
+    }
+}

@@ -21,6 +21,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/CubeLauncher_x64;component/Styles/ControlStyles.Navigation.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/CubeLauncher_x64;component/Styles/PageTabStyles.xaml" />
         <ResourceDictionary Source="pack://application:,,,/CubeLauncher_x64;component/Styles/ControlStyles.Page.xaml" />
         <ResourceDictionary Source="pack://application:,,,/CubeLauncher_x64;component/Styles/ControlStyles.Scroll.xaml" />
         <ResourceDictionary Source="pack://application:,,,/CubeLauncher_x64;component/Styles/ControlStyles.Lists.xaml" />

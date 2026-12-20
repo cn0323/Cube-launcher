@@ -23,56 +23,65 @@
              xmlns:accountViewModels="clr-namespace:Launcher.App.ViewModels.Account"
              xmlns:controls="clr-namespace:Launcher.App.Controls"
              xmlns:views="clr-namespace:Launcher.App.Views.Account"
-             xmlns:res="clr-namespace:Launcher.App.Resources"
              Focusable="False">
-    <StackPanel>
-        <ItemsControl ItemsSource="{Binding AccountList.Accounts}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type accountViewModels:AccountItemViewModel}">
-                    <Grid>
-                        <controls:SecondaryMenuOptionButton Text="{Binding DisplayName}"
-                                                            IconMode="Avatar"
-                                                            AvatarSource="{Binding AvatarUrl}"
-                                                            IsSelected="{Binding IsSelected}"
-                                                            IsExternalMouseOver="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}"
-                                                            TextMargin="4,0,42,0"
-                                                            Command="{Binding DataContext.AccountList.SelectAccountCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AccountMenuView}}}"
-                                                            CommandParameter="{Binding}" />
+    <ItemsControl ItemsSource="{Binding AccountList.Accounts}"
+                  Focusable="False">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <WrapPanel />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type accountViewModels:AccountItemViewModel}">
+                <Grid Margin="0,0,8,8">
+                    <Button Style="{StaticResource PageTabButtonStyle}"
+                            Margin="0"
+                            Padding="13,0,36,0"
+                            Command="{Binding DataContext.AccountList.SelectAccountCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AccountMenuView}}}"
+                            CommandParameter="{Binding}"
+                            Click="AccountTabButton_OnClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="20"
+                                    Height="20"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource SecondaryMenuAvatarContainerStyle}">
+                                <Image Source="{Binding AvatarUrl}"
+                                       Stretch="Fill"
+                                       SnapsToDevicePixels="True"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            </Border>
+                            <TextBlock Text="{Binding DisplayName}"
+                                       Style="{StaticResource PageTabLabelStyle}" />
+                        </StackPanel>
+                    </Button>
 
-                        <Button HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                Margin="0,0,6,6"
-                                Command="{Binding DataContext.RequestDeleteAccountCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AccountMenuView}}}"
-                                CommandParameter="{Binding}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryMenuDeleteButtonStyle}">
-                                    <Setter Property="Opacity" Value="0" />
-                                    <Setter Property="IsHitTestVisible" Value="False" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}" Value="True">
-                                            <Setter Property="Opacity" Value="1" />
-                                            <Setter Property="IsHitTestVisible" Value="True" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                            <controls:SvgIcon Width="16"
-                                              Height="16"
-                                              IconKey="general/general_delete"
-                                              Style="{StaticResource DangerActionSvgIconStyle}" />
-                        </Button>
-                    </Grid>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-        <controls:SecondaryMenuOptionButton Text="{x:Static res:Strings.Account_AddButton}"
-                                            IconMode="Svg"
-                                            IconKey="account_page/account_page_add_account"
-                                            IconWidth="24"
-                                            IconHeight="24"
-                                            Command="{Binding RequestAddAccountCommand}" />
-    </StackPanel>
+                    <Button HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="0,0,6,0"
+                            Command="{Binding DataContext.RequestDeleteAccountCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AccountMenuView}}}"
+                            CommandParameter="{Binding}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SecondaryMenuDeleteButtonStyle}">
+                                <Setter Property="Width" Value="24" />
+                                <Setter Property="Height" Value="24" />
+                                <Setter Property="Opacity" Value="0" />
+                                <Setter Property="IsHitTestVisible" Value="False" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}" Value="True">
+                                        <Setter Property="Opacity" Value="1" />
+                                        <Setter Property="IsHitTestVisible" Value="True" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <controls:SvgIcon Width="14"
+                                          Height="14"
+                                          IconKey="general/general_delete"
+                                          Style="{StaticResource DangerActionSvgIconStyle}" />
+                    </Button>
+                </Grid>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
 </UserControl>
-
-

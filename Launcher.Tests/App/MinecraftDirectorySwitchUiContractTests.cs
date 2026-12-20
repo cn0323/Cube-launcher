@@ -17,7 +17,7 @@ public sealed class MinecraftDirectorySwitchUiContractTests
             "GameSettings",
             "GameSettingsPageView.xaml");
 
-        Assert.Contains("SecondaryMenuFrame.FooterContent", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("SecondaryMenuFrame.FooterContent", source, StringComparison.Ordinal);
         Assert.Contains("Visibility=\"{Binding IsListStep", source, StringComparison.Ordinal);
         Assert.Contains("instance_setting_page/folder-conversion", source, StringComparison.Ordinal);
         Assert.Contains("RequestMinecraftDirectorySwitchCommand", source, StringComparison.Ordinal);

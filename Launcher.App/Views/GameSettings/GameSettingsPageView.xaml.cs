@@ -29,10 +29,8 @@ namespace Launcher.App.Views.GameSettings;
 public partial class GameSettingsPageView : UserControl
 {
     private readonly SlidingContentTransitionCoordinator stepTransition;
-    private SlidingContentTransitionCoordinator? secondaryMenuTransition;
     private INotifyPropertyChanged? currentViewModelNotifier;
     private readonly DispatcherTimer memoryRefreshTimer;
-    private bool isWaitingForSecondaryMenuTransition;
 
     public GameSettingsPageView()
     {
@@ -60,8 +58,6 @@ public partial class GameSettingsPageView : UserControl
     private void GameSettingsPageView_Loaded(object sender, RoutedEventArgs e)
     {
         stepTransition.Sync(IsDetailsStep());
-        EnsureSecondaryMenuTransition();
-        secondaryMenuTransition?.Sync(IsDetailsStep());
         RefreshMemorySnapshot();
         memoryRefreshTimer.Start();
     }
@@ -92,8 +88,6 @@ public partial class GameSettingsPageView : UserControl
             currentViewModelNotifier.PropertyChanged += GameSettingsPageViewModel_PropertyChanged;
 
         stepTransition.Sync(IsDetailsStep());
-        EnsureSecondaryMenuTransition();
-        secondaryMenuTransition?.Sync(IsDetailsStep());
     }
 
     private void GameSettingsPageViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -101,68 +95,8 @@ public partial class GameSettingsPageView : UserControl
         if (e.PropertyName is nameof(GameSettingsPageViewModel.CurrentStep)
             && sender is GameSettingsPageViewModel viewModel)
         {
-            EnsureSecondaryMenuTransition();
             stepTransition.AnimateTo(viewModel.CurrentStep is GameSettingsPageStep.Details);
-            secondaryMenuTransition?.AnimateTo(viewModel.CurrentStep is GameSettingsPageStep.Details);
         }
-    }
-
-    private void EnsureSecondaryMenuTransition()
-    {
-        if (secondaryMenuTransition is not null)
-        {
-            if (isWaitingForSecondaryMenuTransition)
-            {
-                LayoutUpdated -= GameSettingsPageView_LayoutUpdated;
-                isWaitingForSecondaryMenuTransition = false;
-            }
-            return;
-        }
-
-        var secondaryMenuHost = TryFindStepContent<FrameworkElement>(this, "SecondaryMenuStepHost");
-        if (secondaryMenuHost is null)
-        {
-            WaitForSecondaryMenuTransition();
-            return;
-        }
-
-        var instanceCategoryMenuLayer = TryFindStepContent<FrameworkElement>(secondaryMenuHost, "InstanceCategoryMenuLayer");
-        var detailsSectionMenuLayer = TryFindStepContent<FrameworkElement>(secondaryMenuHost, "DetailsSectionMenuLayer");
-        if (instanceCategoryMenuLayer is null || detailsSectionMenuLayer is null)
-        {
-            WaitForSecondaryMenuTransition();
-            return;
-        }
-
-        secondaryMenuTransition = new SlidingContentTransitionCoordinator(
-            this,
-            secondaryMenuHost,
-            instanceCategoryMenuLayer,
-            detailsSectionMenuLayer,
-            useSlideTransition: false,
-            useScaleTransition: true,
-            transitionScale: 0.96);
-        secondaryMenuTransition.Sync(IsDetailsStep());
-
-        if (isWaitingForSecondaryMenuTransition)
-        {
-            LayoutUpdated -= GameSettingsPageView_LayoutUpdated;
-            isWaitingForSecondaryMenuTransition = false;
-        }
-    }
-
-    private void WaitForSecondaryMenuTransition()
-    {
-        if (isWaitingForSecondaryMenuTransition)
-            return;
-
-        LayoutUpdated += GameSettingsPageView_LayoutUpdated;
-        isWaitingForSecondaryMenuTransition = true;
-    }
-
-    private void GameSettingsPageView_LayoutUpdated(object? sender, EventArgs e)
-    {
-        EnsureSecondaryMenuTransition();
     }
 
     private bool IsDetailsStep()

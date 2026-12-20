@@ -22,6 +22,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Launcher.App.Controls;
 using Launcher.App.Diagnostics;
+using Launcher.App.Services.Animation;
 
 namespace Launcher.App.Services;
 
@@ -49,6 +50,8 @@ public sealed class SlidingContentTransitionCoordinator
     private IDisposable? blurRefreshLease;
     private TransitionRenderCacheScope? renderCacheScope;
     private UiInteractionScope? interactionScope;
+    private PclAnimScope? previousAnimationScope;
+    private PclAnimScope? nextAnimationScope;
 
     public SlidingContentTransitionCoordinator(
         FrameworkElement loadedElement,
@@ -98,6 +101,7 @@ public sealed class SlidingContentTransitionCoordinator
     public void Sync(bool showSecondaryLayer)
     {
         ReleaseTransitionResources(requestFinalRefresh: true);
+        ReleaseAnimationScopes();
         // Sync 用于初始状态或禁用动画场景，先停止全部动画再直接设置稳定终值。
         transitionToken++;
         isSecondaryLayerVisible = showSecondaryLayer;
@@ -130,11 +134,10 @@ public sealed class SlidingContentTransitionCoordinator
         ResetLayer(secondaryLayer, isVisible: isSecondaryLayerVisible);
         SyncFloatingElements(isSecondaryLayerVisible);
         ReleaseTransitionResources(requestFinalRefresh: true);
+        ReleaseAnimationScopes();
 
         var previousLayer = isSecondaryLayerVisible ? secondaryLayer : primaryLayer;
         var nextLayer = showSecondaryLayer ? secondaryLayer : primaryLayer;
-        var direction = showSecondaryLayer ? 1 : -1;
-        var width = Math.Max(contentHost.ActualWidth, 1);
         var token = ++transitionToken;
         isSecondaryLayerVisible = showSecondaryLayer;
 
@@ -153,7 +156,7 @@ public sealed class SlidingContentTransitionCoordinator
         nextLayer.Visibility = Visibility.Visible;
         nextLayer.Opacity = 0;
         nextTransforms.Translate.BeginAnimation(TranslateTransform.XProperty, null);
-        nextTransforms.Translate.X = useSlideTransition ? width * direction : 0;
+        nextTransforms.Translate.X = 0;
         nextTransforms.Scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
         nextTransforms.Scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         nextTransforms.Scale.ScaleX = useScaleTransition ? transitionScale : 1;
@@ -190,45 +193,34 @@ public sealed class SlidingContentTransitionCoordinator
 
         AnimateFloatingElements(showSecondaryLayer, token);
 
-        var previousSlide = useSlideTransition
-            ? CreateTransitionAnimation(0, -width * direction)
-            : null;
-        var nextSlide = useSlideTransition
-            ? CreateTransitionAnimation(width * direction, 0)
-            : null;
-        var previousFade = CreateTransitionAnimation(1, 0);
-        var nextFade = CreateTransitionAnimation(0, 1);
+        // 两层内容都走 PCL2 的逐项淡入/上移：旧层快速淡出，新层逐项回弹落位。
+        previousAnimationScope = PclPageAnimator.BeginExit(previousLayer);
+        nextAnimationScope = PclPageAnimator.BeginEnter(nextLayer);
+
+        var previousFade = CreateTransitionAnimation(1, 0, previousFade: true);
+        var nextFade = CreateTransitionAnimation(0, 1, previousFade: false);
         var previousScale = useScaleTransition
-            ? CreateTransitionAnimation(1, transitionScale)
+            ? CreateTransitionAnimation(1, transitionScale, previousFade: true)
             : null;
         var nextScale = useScaleTransition
-            ? CreateTransitionAnimation(transitionScale, 1)
+            ? CreateTransitionAnimation(transitionScale, 1, previousFade: false)
             : null;
 
-        var completionAnimation = nextSlide ?? nextFade;
+        var completionAnimation = nextFade;
         completionAnimation.Completed += (_, _) =>
         {
             if (token != transitionToken)
                 return;
 
             ResetLayer(previousLayer, isVisible: false);
+            previousAnimationScope?.Dispose();
+            previousAnimationScope = null;
             ResetLayer(nextLayer, isVisible: true);
             ReleaseTransitionResources(requestFinalRefresh: true);
         };
 
         previousLayer.BeginAnimation(UIElement.OpacityProperty, previousFade, HandoffBehavior.SnapshotAndReplace);
         nextLayer.BeginAnimation(UIElement.OpacityProperty, nextFade, HandoffBehavior.SnapshotAndReplace);
-        if (previousSlide is not null && nextSlide is not null)
-        {
-            previousTransforms.Translate.BeginAnimation(
-                TranslateTransform.XProperty,
-                previousSlide,
-                HandoffBehavior.SnapshotAndReplace);
-            nextTransforms.Translate.BeginAnimation(
-                TranslateTransform.XProperty,
-                nextSlide,
-                HandoffBehavior.SnapshotAndReplace);
-        }
         if (previousScale is not null && nextScale is not null)
         {
             previousTransforms.Scale.BeginAnimation(
@@ -248,6 +240,14 @@ public sealed class SlidingContentTransitionCoordinator
                 nextScale.Clone(),
                 HandoffBehavior.SnapshotAndReplace);
         }
+    }
+
+    private void ReleaseAnimationScopes()
+    {
+        previousAnimationScope?.Dispose();
+        previousAnimationScope = null;
+        nextAnimationScope?.Dispose();
+        nextAnimationScope = null;
     }
 
     private void ReleaseBlurRefreshLease()
@@ -277,6 +277,7 @@ public sealed class SlidingContentTransitionCoordinator
     {
         transitionToken++;
         ReleaseTransitionResources(requestFinalRefresh: false);
+        ReleaseAnimationScopes();
     }
 
     private void SyncFloatingElements(bool showSecondaryLayer)
@@ -363,16 +364,18 @@ public sealed class SlidingContentTransitionCoordinator
     {
         return new DoubleAnimation(from, to, FloatingElementFadeDuration)
         {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            EasingFunction = new PclEaseOutFluent(PclAniEasePower.Weak),
             FillBehavior = FillBehavior.Stop
         };
     }
 
-    private static DoubleAnimation CreateTransitionAnimation(double from, double to)
+    private static DoubleAnimation CreateTransitionAnimation(double from, double to, bool previousFade)
     {
         return new DoubleAnimation(from, to, StepTransitionDuration)
         {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            EasingFunction = previousFade
+                ? new PclEaseInFluent(PclAniEasePower.Weak)
+                : new PclEaseOutFluent(PclAniEasePower.Weak),
             FillBehavior = FillBehavior.Stop
         };
     }

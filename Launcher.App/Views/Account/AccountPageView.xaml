@@ -26,15 +26,47 @@
              x:Name="Root"
              Focusable="False">
     <Grid x:Name="PageRoot">
-        <controls:SecondaryMenuFrame Title="{x:Static res:Strings.Account_ListTitle}"
-                                     controls:SecondaryMenuOptionButton.RefreshRequested="SecondaryMenuOptionButton_OnRefreshRequested">
-            <controls:SecondaryMenuFrame.MenuContent>
-                <views:AccountMenuView />
-            </controls:SecondaryMenuFrame.MenuContent>
-        </controls:SecondaryMenuFrame>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="32,50,32,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="{x:Static res:Strings.Page_Account}"
+                           Style="{StaticResource PageHeaderTitleTextStyle}" />
+
+                <Button Grid.Column="1"
+                        Margin="16,0,0,0"
+                        VerticalAlignment="Center"
+                        Command="{Binding RequestAddAccountCommand}"
+                        Style="{StaticResource LauncherDialogButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:SvgIcon Width="16"
+                                          Height="16"
+                                          Margin="0,0,6,0"
+                                          VerticalAlignment="Center"
+                                          IconKey="account_page/account_page_add_account"
+                                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                        <TextBlock Text="{x:Static res:Strings.Account_AddButton}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <views:AccountMenuView Margin="0,18,0,0" />
+
+            <Border Style="{StaticResource PageHeaderDividerStyle}" />
+        </StackPanel>
 
         <Grid x:Name="AccountContentHost"
-              Margin="272,36,24,8"
+              Grid.Row="1"
+              Margin="32,20,24,0"
               ClipToBounds="True">
             <TextBlock x:Name="AccountEmptyStateView"
                        Margin="12,0,0,0"
@@ -53,5 +85,3 @@
         </Grid>
     </Grid>
 </UserControl>
-
-
