@@ -9,6 +9,25 @@
   var themeMeta = document.getElementById("themeColorMeta");
   var menuToggle = document.getElementById("menuToggle");
   var navLinks = document.getElementById("navLinks");
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ---------- Preloader ---------- */
+  var preloader = document.getElementById("preloader");
+  var preloaderHidden = false;
+  var startedAt = Date.now();
+  function hidePreloader() {
+    if (preloaderHidden || !preloader) return;
+    preloaderHidden = true;
+    preloader.classList.add("done");
+    window.setTimeout(function () {
+      if (preloader && preloader.parentNode) preloader.parentNode.removeChild(preloader);
+    }, 500);
+  }
+  if (preloader) {
+    window.setTimeout(hidePreloader, Math.max(0, 520 - (Date.now() - startedAt)));
+    window.addEventListener("load", function () { window.setTimeout(hidePreloader, 180); });
+    window.setTimeout(hidePreloader, 2200);
+  }
 
   /* ---------- Theme ---------- */
   function applyTheme(theme, persist) {
@@ -32,7 +51,8 @@
     menuToggle.setAttribute("aria-expanded", "false");
   }
   if (menuToggle) {
-    menuToggle.addEventListener("click", function () {
+    menuToggle.addEventListener("click", function (e) {
+      e.stopPropagation();
       var open = header.classList.toggle("nav-open");
       menuToggle.setAttribute("aria-expanded", String(open));
     });
@@ -50,6 +70,9 @@
     if (header.contains(e.target)) return;
     closeMenu();
   });
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 760) closeMenu();
+  });
 
   /* ---------- Scroll progress + header state ---------- */
   var ticking = false;
@@ -61,39 +84,110 @@
       var y = window.scrollY || window.pageYOffset || 0;
       var doc = document.documentElement;
       var max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      if (progress) progress.style.width = Math.min(100, (y / max) * 100) + "%";
+      if (progress) progress.style.width = Math.min(100, Math.max(0, (y / max) * 100)) + "%";
       if (header) header.classList.toggle("is-scrolled", y > 6);
+      checkReveal();
     });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
 
-  /* ---------- Reveal on scroll ---------- */
+  /* ---------- Reveal on scroll（渐进增强 + 滚动兜底） ---------- */
   var revealNodes = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    revealNodes.forEach(function (node) { observer.observe(node); });
+  var revealDone = [];
+  var countingNodes = Array.prototype.slice.call(document.querySelectorAll("[data-count]"));
+  var counted = [];
+
+  function runCounter(node) {
+    if (!node || counted.indexOf(node) !== -1) return;
+    counted.push(node);
+    var target = parseInt(node.getAttribute("data-count"), 10);
+    if (!isFinite(target) || target <= 0 || reduceMotion) { node.textContent = String(target || 0); return; }
+    var start = null;
+    var duration = 780;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      node.textContent = String(Math.round(target * eased));
+      if (p < 1) window.requestAnimationFrame(step);
+      else node.textContent = String(target);
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  function markIn(node) {
+    if (!node || node.classList.contains("in")) return;
+    node.classList.add("in");
+    if (node.querySelector && node.querySelector("[data-count]")) {
+      runCounter(node.querySelector("[data-count]"));
+    }
+  }
+
+  function checkReveal() {
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    for (var i = 0; i < revealNodes.length; i++) {
+      var node = revealNodes[i];
+      if (revealDone[i]) continue;
+      var rect = node.getBoundingClientRect();
+      if (rect.top < vh * 0.94 && rect.bottom > -40) {
+        revealDone[i] = true;
+        markIn(node);
+      }
+    }
+  }
+
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    revealNodes.forEach(function (node, i) { revealDone[i] = true; markIn(node); });
+    countingNodes.forEach(runCounter);
   } else {
-    revealNodes.forEach(function (node) { node.classList.add("in"); });
+    try {
+      root.classList.add("anim-ready");
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var idx = revealNodes.indexOf(entry.target);
+          if (idx !== -1) revealDone[idx] = true;
+          markIn(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.05, rootMargin: "0px 0px -6% 0px" });
+      revealNodes.forEach(function (node) { observer.observe(node); });
+      // 双重 rAF 让首屏元素也能播放过渡，而不是直接出现在最终状态
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(checkReveal);
+      });
+      // 滚动兜底：即使 IO 在个别浏览器里不触发，也会在滚入视口时补上 .in
+      window.setTimeout(checkReveal, 320);
+      window.setTimeout(checkReveal, 1100);
+      window.addEventListener("resize", checkReveal, { passive: true });
+      window.addEventListener("orientationchange", checkReveal, { passive: true });
+    } catch (err) {
+      root.classList.remove("anim-ready");
+      revealDone = revealNodes.map(function () { return true; });
+      revealNodes.forEach(markIn);
+      countingNodes.forEach(runCounter);
+    }
   }
 
   /* ---------- Hero pointer tilt ---------- */
   var heroVisual = document.getElementById("heroVisual");
   var tiltFrame = document.getElementById("tiltFrame");
-  if (heroVisual && tiltFrame && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  if (heroVisual && tiltFrame && !reduceMotion && window.matchMedia &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var tiltRaf = null;
     heroVisual.addEventListener("pointermove", function (e) {
-      var rect = heroVisual.getBoundingClientRect();
-      var px = (e.clientX - rect.left) / rect.width - 0.5;
-      var py = (e.clientY - rect.top) / rect.height - 0.5;
-      tiltFrame.style.setProperty("--rx", (px * 7).toFixed(2));
-      tiltFrame.style.setProperty("--ry", (-py * 6).toFixed(2));
+      var lastX = e.clientX, lastY = e.clientY;
+      if (tiltRaf) return;
+      tiltRaf = window.requestAnimationFrame(function () {
+        tiltRaf = null;
+        var rect = heroVisual.getBoundingClientRect();
+        var px = (lastX - rect.left) / rect.width - 0.5;
+        var py = (lastY - rect.top) / rect.height - 0.5;
+        px = Math.max(-0.5, Math.min(0.5, px));
+        py = Math.max(-0.5, Math.min(0.5, py));
+        tiltFrame.style.setProperty("--rx", (px * 7).toFixed(2));
+        tiltFrame.style.setProperty("--ry", (-py * 6).toFixed(2));
+      });
     });
     heroVisual.addEventListener("pointerleave", function () {
       tiltFrame.style.setProperty("--rx", "0");
@@ -104,8 +198,10 @@
   /* ---------- Screenshot showcase ---------- */
   var shots = Array.prototype.slice.call(document.querySelectorAll(".shot"));
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".shot-tab"));
+  var shotProgress = document.getElementById("shotProgress");
   var currentShot = 0;
   var shotTimer = null;
+  var shotPaused = false;
 
   function showShot(index) {
     if (!shots.length || index < 0 || index >= shots.length) return;
@@ -116,9 +212,17 @@
       tab.setAttribute("aria-selected", i === index ? "true" : "false");
     });
   }
+  function restartShotProgress() {
+    if (!shotProgress) return;
+    shotProgress.classList.remove("run");
+    void shotProgress.offsetWidth;
+    if (!reduceMotion) shotProgress.classList.add("run");
+  }
   function restartAuto() {
     if (shotTimer) window.clearInterval(shotTimer);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduceMotion) return;
+    restartShotProgress();
+    if (shotPaused) return;
     shotTimer = window.setInterval(function () { showShot((currentShot + 1) % shots.length); }, 5600);
   }
   tabs.forEach(function (tab) {
@@ -129,20 +233,28 @@
   });
   var showcase = document.querySelector(".showcase");
   if (showcase) {
-    showcase.addEventListener("pointerenter", function () { if (shotTimer) window.clearInterval(shotTimer); });
-    showcase.addEventListener("pointerleave", restartAuto);
-    showcase.addEventListener("focusin", function () { if (shotTimer) window.clearInterval(shotTimer); });
-    showcase.addEventListener("focusout", restartAuto);
+    showcase.addEventListener("pointerenter", function (e) {
+      if (e.pointerType === "touch") return;
+      shotPaused = true;
+      if (shotTimer) { window.clearInterval(shotTimer); shotTimer = null; }
+    });
+    showcase.addEventListener("pointerleave", function (e) {
+      if (e.pointerType === "touch") return;
+      shotPaused = false;
+      restartAuto();
+    });
+    showcase.addEventListener("focusin", function () { shotPaused = true; if (shotTimer) { window.clearInterval(shotTimer); shotTimer = null; } });
+    showcase.addEventListener("focusout", function () { shotPaused = false; restartAuto(); });
   }
   showShot(0);
   restartAuto();
 
   /* ---------- Changelog ---------- */
   var FALLBACK_RELEASE = {
-    tag: "v1.3.7",
-    name: "Cube Launcher 1.3.7 · Linux 版与 Cube APP",
+    tag: "v1.3.8",
+    name: "Cube Launcher 1.3.8 · Cube APP 1.1.0",
     date: "2026-12-20",
-    body: "## 桌面端：更细的动效，离线也能聊\n\n- **设置页滚动动态模糊**：设置页内容向上滚出时顶部出现渐进模糊带，停在顶部时自动收起；列表页动态模糊保持不变\n- **Cubi 切换动画补上了**：接入整页过渡，和其它页面一样有淡入、滑入和逐项回弹\n- **Cubi 不配置模型也能正常对话**：离线知识库扩充到 Java、内存、Mod、Forge / Fabric / NeoForge、整合包、联机、光影、附魔、红石、开服等；支持时间日期、四则运算、抛硬币、骰子、讲笑话、安慰与夸奖\n- **右上角时间显示到秒**：主页时钟改为 `HH:mm:ss`，每秒刷新\n- **窗口按钮悬停动态晕染**：最小化、最大化、主题切换、关闭按钮悬停时出现模糊光晕、扩散涟漪与呼吸脉动\n\n## 官网焕新\n\n- 整体改成更简洁明了的现代卡片风，保留功能、截图、五个下载入口、更新日志与致谢\n- 全面适配手机端：汉堡抽屉导航、单列堆叠、安全区适配；支持深浅主题、滚动进度条、滚动浮现、截图轮播与鼠标视差\n\n## 新平台\n\n- **Linux 原生版**：Avalonia 11.3 自包含单文件，不依赖 Wine 与 .NET 运行时；支持离线账户、官方版本清单、版本下载安装启动、Java 检测、日志与离线 Cubi\n- **Cube APP 安卓版 1.0.0**：原生 WebView + 离线界面，支持账户管理、版本清单与文件下载、Modrinth 资源浏览下载、服务器状态查询、离线 Cubi、主题与强调色\n\n## 安装\n\n- Windows：`CubeLauncher_x64.exe`（单文件，需要 .NET 8 Desktop Runtime）或 `CubeLauncher-win64.zip`\n- Linux：`CubeLauncher-linux-x64.tar.gz`，解压后 `chmod +x CubeLauncher && ./CubeLauncher`\n- Android：`CubeAPP-android-1.0.0.apk`\n\n> 说明：Linux 版暂不含正版登录、联机与 Mod 下载；Cube APP 暂不能在应用内直接启动游戏。界面切换动画的缓动与逐项进出场编排移植自 PCL2（Meloong-Git/PCL）公开源码，遵循其原许可说明。"
+    body: "## 官网动效与手机端修复\n\n- **入场动画改为渐进增强**：内容默认可见，脚本正常接管后才启用淡入上移；加入 IntersectionObserver + 滚动兜底双重保障，不会再出现「这一版改了什么」整段消失\n- **手机端修复**：移除横向溢出导致的页面缩放、抽屉导航固定在可视区、缩略图条独立横向滚动、卡片与更新日志排版适配 360px 起的小屏\n- **更明显的动效**：新增功能词跑马灯、渐变标题流光、截图轮播进度条、数字滚动计数、悬浮卡片与鼠标视差\n- **加载动画**：页面打开时显示与启动器一致的旋转弧线与「正在初始化...」\n\n## Cube APP 1.1.0\n\n- **图标换成电脑端同款**：蓝色圆角方块 + 白色 C 立方体\n- **全新主页**：模糊背景、皮肤头像、版本胶囊（版本-加载器）、启动游戏按钮、右上角胶囊导航与 Cubi 悬浮入口\n- **微软正版登录**：应用内浏览器完成 Microsoft OAuth，自动完成 Xbox Live / XSTS / Minecraft 服务认证并读取正版档案与皮肤\n- **第三方认证服务器**：支持 authlib-injector / Yggdrasil 登录（如 LittleSkin），保存令牌与角色档案\n- **启动加载动画与启动前检查**：点击启动游戏后显示「正在初始化...」全流程进度\n- **所有页面进场动效**：首页、版本、资源、联机、Cubi、账户与设置统一切换动画\n\n## Windows / Linux\n\n- **启动加载动画**：两个桌面版本启动时都会显示旋转弧线 +「正在初始化...」，初始化完成后淡出\n\n## 下载\n\n- `CubeLauncher_x64.exe` / `CubeLauncher-win64.zip`（Windows，需要 .NET 8 Desktop Runtime）\n- `CubeLauncher-linux-x64.tar.gz`（Linux x64，自包含）\n- `CubeAPP-android-1.1.0.apk`（Android 8+）\n- `CubeLauncher-1.3.8-source.zip`（完整源码）\n\n> 说明：Cube APP 已支持正版与第三方账户、版本/资源/联机查询、启动前检查与离线 Cubi；受限于安卓缺少 Java 运行时与图形转译层，应用内直接运行 Minecraft Java 版仍需要配合 PojavLauncher 等运行环境。"
   };
 
   function escapeHtml(text) {
@@ -220,27 +332,44 @@
     if (!card) return;
     var date = release.date || "";
     if (!date && release.published_at) date = String(release.published_at).slice(0, 10);
-    var meta = '<div class="changelog-meta"><span>' + escapeHtml(release.tag || "v1.3.7") + "</span>" +
+    var meta = '<div class="changelog-meta"><span>' + escapeHtml(release.tag || "v1.3.8") + "</span>" +
       (date ? "<span>" + escapeHtml(date) + "</span>" : "") + "<span>GPL-3.0</span></div>";
     card.innerHTML = meta + renderMarkdown(release.body || "");
     var dateEl = document.getElementById("releaseDate");
     if (dateEl && date) dateEl.textContent = date;
   }
 
+  function versionAtLeast(tag, major, minor, patch) {
+    var parts = String(tag || "").replace(/^v/i, "").split(".").map(function (n) { return parseInt(n, 10) || 0; });
+    var target = [major, minor, patch];
+    for (var i = 0; i < 3; i++) {
+      if ((parts[i] || 0) > target[i]) return true;
+      if ((parts[i] || 0) < target[i]) return false;
+    }
+    return true;
+  }
+
   renderRelease(FALLBACK_RELEASE);
   if (window.fetch) {
-    fetch("https://api.github.com/repos/cn0323/Cube-launcher/releases/latest", { headers: { "Accept": "application/vnd.github+json" } })
+    var controller = window.AbortController ? new AbortController() : null;
+    var timeout = controller ? window.setTimeout(function () { controller.abort(); }, 4500) : null;
+    fetch("https://api.github.com/repos/cn0323/Cube-launcher/releases/latest", {
+      headers: { "Accept": "application/vnd.github+json" },
+      signal: controller ? controller.signal : undefined
+    })
       .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error("http " + res.status)); })
       .then(function (data) {
+        if (timeout) window.clearTimeout(timeout);
         if (!data || !data.tag_name || String(data.tag_name).indexOf("v1.") !== 0) return;
+        if (!versionAtLeast(data.tag_name, 1, 3, 8)) return;
         renderRelease({
           tag: data.tag_name,
           name: data.name,
-          date: data.published_at ? String(data.published_at).slice(0, 10) : "",
-          body: data.body || ""
+          date: data.published_at ? String(data.published_at).slice(0, 10) : "2026-12-20",
+          body: data.body || FALLBACK_RELEASE.body
         });
       })
-      .catch(function () { /* keep fallback */ });
+      .catch(function () { if (timeout) window.clearTimeout(timeout); });
   }
 
   /* ---------- Footer year ---------- */

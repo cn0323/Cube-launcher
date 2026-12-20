@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Cube Launcher — 轻量、干净的 Minecraft 启动器</title>
-<meta name="description" content="Cube Launcher 是一款为 Minecraft Java 版打造的启动器：正版登录、多实例管理、Forge / Fabric、联机、内置助手 Cubi，支持 Windows、Linux 与 Cube APP 安卓端，开源且不捆绑。" />
+<meta name="description" content="Cube Launcher 是一款为 Minecraft Java 版打造的启动器：微软正版登录、第三方认证、多实例管理、Forge / Fabric、联机、内置助手 Cubi，支持 Windows、Linux 与 Cube APP 安卓端，开源且不捆绑。" />
 <meta name="theme-color" content="#fafafa" id="themeColorMeta" />
 <meta property="og:title" content="Cube Launcher" />
 <meta property="og:description" content="打开，就是方块世界。支持 Windows / Linux / Android 的 Minecraft 启动器。" />
@@ -13,7 +13,6 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
 <script>
-  document.documentElement.classList.add("js");
   (function () {
     try {
       var saved = localStorage.getItem("cube-theme");
@@ -24,9 +23,21 @@
     }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css" />
+<link rel="stylesheet" href="assets/style.css?v=1.3.8" />
 </head>
 <body>
+
+<!-- 启动加载动画：和启动器同一套旋转弧线 -->
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="loader-mark">
+    <span class="petal p1"></span><span class="petal p2"></span><span class="petal p3"></span><span class="petal p4"></span>
+    <svg class="arc" viewBox="0 0 76 76" width="76" height="76" aria-hidden="true">
+      <path d="M43.4 17.7 A21 21 0 0 1 43.4 58.3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+    </svg>
+  </div>
+  <p>正在初始化...</p>
+</div>
+
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <div class="ambient" aria-hidden="true">
   <span class="ambient-blob blob-a"></span>
@@ -39,7 +50,7 @@
     <a class="brand" href="#top" aria-label="Cube Launcher 首页">
       <img src="assets/icon.svg" width="32" height="32" alt="" />
       <span class="brand-name">Cube Launcher</span>
-      <span class="brand-version">1.3.7</span>
+      <span class="brand-version">1.3.8</span>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="主导航">
       <a href="#features">功能</a>
@@ -67,11 +78,12 @@
   <section class="hero" id="hero">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <div class="pill-badge reveal"><span class="pulse-dot"></span>1.3.7 已发布 · Windows / Linux / Android</div>
+        <div class="pill-badge reveal"><span class="pulse-dot"></span>1.3.8 已发布 · Windows / Linux / Android</div>
         <h1 class="reveal" style="--i:1">打开，<br /><span class="grad-text">就是方块世界。</span></h1>
         <p class="hero-lead reveal" style="--i:2">
           Cube Launcher 是一款轻量、干净的 Minecraft Java 版启动器。
-          正版登录、版本管理、整合包、联机与内置助手 Cubi 都收在一个窗口里，不捆绑，开源透明。
+          微软正版登录、第三方认证服务器、版本与整合包、联机与内置助手 Cubi 都收在一个窗口里，
+          手机上的 Cube APP 也同步支持正版与第三方登录。
         </p>
         <div class="hero-actions reveal" style="--i:3">
           <a class="btn primary" href="#download">
@@ -86,29 +98,45 @@
       </div>
 
       <div class="hero-visual reveal" style="--i:2" id="heroVisual">
-        <div class="orb orb-one" aria-hidden="true"></div>
-        <div class="orb orb-two" aria-hidden="true"></div>
-        <div class="app-frame" id="tiltFrame">
-          <div class="frame-bar">
-            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-            <span class="frame-title">Cube Launcher</span>
+        <div class="hero-stage">
+          <div class="orb orb-one" aria-hidden="true"></div>
+          <div class="orb orb-two" aria-hidden="true"></div>
+          <div class="app-frame" id="tiltFrame">
+            <div class="frame-bar">
+              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              <span class="frame-title">Cube Launcher</span>
+            </div>
+            <img src="assets/screens/home-light.webp" alt="Cube Launcher 主页界面" width="960" height="600" fetchpriority="high" />
           </div>
-          <img src="assets/screens/home-light.webp" alt="Cube Launcher 主页界面" width="960" height="600" fetchpriority="high" />
+          <div class="float-card fc-a"><b>动态模糊</b><span>滑动列表更顺滑</span></div>
+          <div class="float-card fc-b"><b>PCL2 动效</b><span>逐项回弹进场</span></div>
+          <div class="float-card fc-c"><b>启动动画</b><span>正在初始化…</span></div>
         </div>
-        <div class="float-card fc-a"><b>动态模糊</b><span>滑动列表更顺滑</span></div>
-        <div class="float-card fc-b"><b>PCL2 动效</b><span>逐项回弹进场</span></div>
-        <div class="float-card fc-c"><b>Cubi</b><span>不配模型也能聊</span></div>
       </div>
     </div>
   </section>
 
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>微软正版登录</span><i>◆</i><span>第三方认证 authlib-injector</span><i>◆</i><span>离线账户</span><i>◆</i>
+      <span>版本与整合包</span><i>◆</i><span>Forge / Fabric / NeoForge</span><i>◆</i><span>动态模糊</span><i>◆</i>
+      <span>PCL2 切换动效</span><i>◆</i><span>Cubi 离线对话</span><i>◆</i><span>加载动画</span><i>◆</i>
+      <span>Linux 原生</span><i>◆</i><span>Cube APP 安卓端</span><i>◆</i>
+      <span>微软正版登录</span><i>◆</i><span>第三方认证 authlib-injector</span><i>◆</i><span>离线账户</span><i>◆</i>
+      <span>版本与整合包</span><i>◆</i><span>Forge / Fabric / NeoForge</span><i>◆</i><span>动态模糊</span><i>◆</i>
+      <span>PCL2 切换动效</span><i>◆</i><span>Cubi 离线对话</span><i>◆</i><span>加载动画</span><i>◆</i>
+      <span>Linux 原生</span><i>◆</i><span>Cube APP 安卓端</span><i>◆</i>
+    </div>
+  </div>
+
   <!-- ============ STATS STRIP ============ -->
   <section class="stripe">
     <div class="wrap stripe-grid">
-      <div class="stripe-item reveal"><b>3</b><span>桌面 / Linux / 安卓</span></div>
-      <div class="stripe-item reveal" style="--i:1"><b>1</b><span>个 exe，开箱即用</span></div>
+      <div class="stripe-item reveal"><b data-count="3">3</b><span>桌面 / Linux / 安卓</span></div>
+      <div class="stripe-item reveal" style="--i:1"><b data-count="1">1</b><span>个 exe，开箱即用</span></div>
       <div class="stripe-item reveal" style="--i:2"><b>GPL-3.0</b><span>开源，可自行编译</span></div>
-      <div class="stripe-item reveal" style="--i:3"><b>0</b><span>广告与捆绑</span></div>
+      <div class="stripe-item reveal" style="--i:3"><b data-count="0">0</b><span>广告与捆绑</span></div>
     </div>
   </section>
 
@@ -123,8 +151,8 @@
       <div class="feature-grid">
         <article class="card feature reveal">
           <span class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4.8 20c.8-3.4 3.6-5.4 7.2-5.4s6.4 2 7.2 5.4"/></svg></span>
-          <h3>多账户管理</h3>
-          <p>微软正版登录与离线账户并存，顶部胶囊一键切换；头像、皮肤、披风统一管理。</p>
+          <h3>多账户与正版登录</h3>
+          <p>微软正版账号正常登录，也支持第三方认证服务器（authlib-injector / Yggdrasil）与离线账户，一键切换，头像皮肤自动同步。</p>
         </article>
         <article class="card feature reveal" style="--i:1">
           <span class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3.2 4.2 7.4v9.2L12 20.8l7.8-4.2V7.4L12 3.2Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4.5 7.6 12 11.8l7.5-4.2M12 11.8v8.6"/></svg></span>
@@ -137,14 +165,14 @@
           <p>版本、Mod、整合包、Java 进同一个队列，切页不丢进度；侧栏下载任务随时查看。</p>
         </article>
         <article class="card feature reveal">
-          <span class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="8" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M11.6 10.6c.4 1 .4 1.8 0 2.8M12.4 10.6c-.4 1-.4 1.8 0 2.8" transform="translate(0)"/></svg></span>
+          <span class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="8" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M11.6 10.6c.4 1 .4 1.8 0 2.8M12.4 10.6c-.4 1-.4 1.8 0 2.8"/></svg></span>
           <h3>联机</h3>
           <p>加入服务器、局域网与房间联机一页搞定，附带红石联机使用指引，跨网也能和朋友一起玩。</p>
         </article>
         <article class="card feature reveal" style="--i:1">
           <span class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4.2" y="6.4" width="15.6" height="12.8" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.4" cy="12.4" r="1.2" fill="currentColor"/><circle cx="14.6" cy="12.4" r="1.2" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3.4v3"/></svg></span>
           <h3>Cubi 助手</h3>
-          <p>不配置模型也能直接聊：安装、内存、Mod 排错、红石、开服与日常对话都有问必答。</p>
+          <p>不配置模型也能直接聊：安装、内存、Mod 排错、红石、开服与日常对话都有问必答；也兼容 OpenAI 协议的在线模型。</p>
         </article>
         <article class="card feature reveal" style="--i:2">
           <span class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 5.6h5.2v12.8H5zM13.8 5.6H19v8.2h-5.2z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M3.8 18.6h16.4"/></svg></span>
@@ -155,7 +183,7 @@
           <span class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 17.5c3-7.5 13-7.5 16 0M7 14.5V9.8M17 14.5V9.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m18.5 13.6-1.5 1-1.5-1"/></svg></span>
           <div>
             <h3>看得见的顺滑</h3>
-            <p>所有页面统一为设置页的顶部胶囊标签骨架，切换采用 PCL2 开源动画的缓动与逐项回弹进出场；列表滑动带渐进动态模糊，设置页滚动同样生效，窗口按钮悬停有动态晕染，首页右上角时间精确到秒。</p>
+            <p>所有页面统一为设置页的顶部胶囊标签骨架，切换采用 PCL2 开源动画的缓动与逐项回弹进出场；列表滑动带渐进动态模糊，窗口按钮悬停有动态晕染。Windows、Linux 与 Cube APP 三个版本启动时都会显示旋转弧线加载动画与「正在初始化...」。</p>
           </div>
         </article>
       </div>
@@ -177,10 +205,10 @@
             <span class="tag">推荐</span>
           </div>
           <h3>Windows</h3>
-          <p>完整桌面体验。单文件 exe 双击即用，支持安装向导、自动更新、系统托盘与窗口动效。</p>
+          <p>完整桌面体验。单文件 exe 双击即用，支持微软正版登录、第三方认证、安装向导、自动更新与窗口动效。</p>
           <ul class="ticks">
             <li>设置页动态模糊、PCL2 切换动画</li>
-            <li>所有页面统一胶囊标签骨架</li>
+            <li>启动加载动画与所有页面统一骨架</li>
             <li>需要 .NET 8 Desktop Runtime</li>
           </ul>
           <a class="text-link" href="#download">选择 Windows 版本 <span>→</span></a>
@@ -193,7 +221,7 @@
           <h3>Linux</h3>
           <p>独立构建的原生 Linux 启动器，不依赖 Wine 或 .NET 桌面运行时，解压即用。</p>
           <ul class="ticks">
-            <li>版本列表、资源搜索与账户管理</li>
+            <li>版本列表、资源搜索与离线账户管理</li>
             <li>原生界面与流畅动效，适配高 DPI</li>
             <li>x64，提供 tar.gz 绿色包</li>
           </ul>
@@ -202,14 +230,14 @@
         <article class="card platform reveal" style="--i:2">
           <div class="platform-top">
             <span class="platform-logo android"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7.2 9.4a4.8 4.8 0 0 1 9.6 0v6.8H7.2V9.4Zm-2.4 0v5.4M19.2 9.4v5.4M9.8 5.8 8.6 4M14.2 5.8 15.4 4"/><circle cx="9.6" cy="9.8" r=".9" fill="currentColor"/><circle cx="14.4" cy="9.8" r=".9" fill="currentColor"/></svg></span>
-            <span class="tag new">新</span>
+            <span class="tag new">1.1.0</span>
           </div>
           <h3>Cube APP</h3>
-          <p>全新安卓应用，把 Cube Launcher 的核心能力装进口袋：账户、版本、资源、Cubi 与设置。</p>
+          <p>安卓应用，使用电脑端同款图标，主页采用模糊背景与新布局：皮肤头像、版本胶囊、启动按钮与右上胶囊导航，所有页面都有进场动效。</p>
           <ul class="ticks">
-            <li>Material 风格移动界面，深色模式与流畅动效</li>
-            <li>多账户切换、版本清单与资源浏览下载</li>
-            <li>内置离线 Cubi 对话，无需登录即可使用</li>
+            <li>微软正版登录与第三方认证服务器</li>
+            <li>版本、资源、联机、离线 Cubi 与设置</li>
+            <li>启动与操作加载动画，支持明暗主题</li>
           </ul>
           <a class="text-link" href="#download">下载 Cube APP <span>→</span></a>
         </article>
@@ -232,6 +260,7 @@
           <figure class="shot" data-shot="2"><img src="assets/screens/cubi.webp" alt="Cube Launcher Cubi 助手" loading="lazy" /></figure>
           <figure class="shot" data-shot="3"><img src="assets/screens/multiplayer.webp" alt="Cube Launcher 联机页面" loading="lazy" /></figure>
         </div>
+        <div class="showcase-bar" aria-hidden="true"><span id="shotProgress"></span></div>
         <div class="shot-tabs" role="tablist" aria-label="界面截图">
           <button class="shot-tab is-active" type="button" role="tab" aria-selected="true" data-target="0"><span class="mini"><img src="assets/screens/home-light.webp" alt="" loading="lazy" /></span><b>主页 · 浅色</b></button>
           <button class="shot-tab" type="button" role="tab" aria-selected="false" data-target="1"><span class="mini"><img src="assets/screens/home-dark.webp" alt="" loading="lazy" /></span><b>主页 · 深色</b></button>
@@ -273,7 +302,7 @@
       <div class="section-head reveal">
         <span class="eyebrow">下载</span>
         <h2>选一个拿走。</h2>
-        <p>当前版本 <b class="accent">1.3.7</b>，发布于 <span id="releaseDate">2026-12-20</span>。文件均来自 GitHub Releases 直链。</p>
+        <p>当前版本 <b class="accent">1.3.8</b>，发布于 <span id="releaseDate">2026-12-20</span>。文件均来自 GitHub Releases 直链。</p>
       </div>
       <div class="download-grid">
         <a class="card dl-card primary reveal" href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeLauncher_x64.exe">
@@ -292,19 +321,19 @@
           <div class="dl-head"><span class="dl-os">Linux</span></div>
           <h3>Linux 原生版</h3>
           <p>原生桌面应用，解压后运行启动脚本。适配主流 x64 发行版。</p>
-          <div class="dl-foot"><span class="size" data-size="linux">37.3 MB</span><span class="go">下载 .tar.gz →</span></div>
+          <div class="dl-foot"><span class="size" data-size="linux">37.2 MB</span><span class="go">下载 .tar.gz →</span></div>
         </a>
-        <a class="card dl-card reveal" href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeAPP-android-1.0.0.apk">
-          <div class="dl-head"><span class="dl-os">Android</span><span class="dl-badge new">Cube APP</span></div>
+        <a class="card dl-card reveal" href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeAPP-android-1.1.0.apk">
+          <div class="dl-head"><span class="dl-os">Android</span><span class="dl-badge new">Cube APP 1.1.0</span></div>
           <h3>Cube APP</h3>
-          <p>安卓端应用，管理账户、查看版本、浏览资源并与 Cubi 对话。</p>
-          <div class="dl-foot"><span class="size" data-size="apk">77 KB</span><span class="go">下载 .apk →</span></div>
+          <p>全新主页、微软正版与第三方登录、版本与资源浏览、联机状态与 Cubi。</p>
+          <div class="dl-foot"><span class="size" data-size="apk">262 KB</span><span class="go">下载 .apk →</span></div>
         </a>
-        <a class="card dl-card reveal" style="--i:1" href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeLauncher-1.3.7-source.zip">
+        <a class="card dl-card reveal" style="--i:1" href="https://github.com/cn0323/Cube-launcher/releases/latest/download/CubeLauncher-1.3.8-source.zip">
           <div class="dl-head"><span class="dl-os">源码</span></div>
           <h3>完整工程</h3>
           <p>Windows 桌面端、Linux 端与 Cube APP 源码，GPL-3.0 许可，可自行编译。</p>
-          <div class="dl-foot"><span class="size" data-size="source">6.1 MB</span><span class="go">下载 .zip →</span></div>
+          <div class="dl-foot"><span class="size" data-size="source">6.3 MB</span><span class="go">下载 .zip →</span></div>
         </a>
       </div>
       <div class="download-notes reveal">
@@ -357,6 +386,6 @@
   </div>
 </footer>
 
-<script src="assets/main.js" defer></script>
+<script src="assets/main.js?v=1.3.8" defer></script>
 </body>
 </html>
