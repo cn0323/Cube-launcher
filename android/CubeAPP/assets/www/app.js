@@ -12,12 +12,13 @@
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  const APP_VERSION = "1.1.1";
+  const APP_VERSION = "1.1.2";
   const HOME_URL = "https://cn0323.github.io/Cube-launcher/";
   const GITHUB_URL = "https://github.com/cn0323/Cube-launcher";
   const RELEASES_URL = "https://github.com/cn0323/Cube-launcher/releases";
   const POJAV_URL = "https://github.com/PojavLauncherTeam/PojavLauncher/releases";
   const FCL_URL = "https://github.com/FCL-Team/FoldCraftLauncher/releases";
+  const TERRA_URL = "https://modrinth.com/mod/terracotta";
   const VERSION_MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
   const STORAGE_KEY = "cubeapp_state_v2";
@@ -25,7 +26,7 @@
   const VERSION_CACHE_KEY = "cubeapp_versions_cache_v2";
   const YGG_CLIENT_TOKEN_KEY = "cubeapp_ygg_client_token";
 
-  const ACCENTS = ["#2b7de0", "#7c5cff", "#10b981", "#f97316", "#ec4899", "#ef4444"];
+  const ACCENTS = ["#2196F3", "#00BCD4", "#22C55E", "#10B981", "#8B5CF6", "#EC4899", "#F97316", "#F59E0B"];
   const LOADERS = [
     { id: "vanilla", name: "原版" },
     { id: "fabric", name: "Fabric" },
@@ -199,7 +200,9 @@
       servers: [],
       selectedVersion: null,
       mercyCount: 0,
-      settings: { defaultLoader: "vanilla", memory: 4096, precheck: true }
+      tasks: [],
+      gameMeta: {},
+      settings: { defaultLoader: "vanilla", memory: 4096, precheck: true, fullscreen: false }
     };
   }
 
@@ -236,7 +239,9 @@
     const state = Object.assign({}, base, parsed, {
       accounts: Array.isArray(parsed.accounts) ? parsed.accounts : base.accounts,
       servers: Array.isArray(parsed.servers) ? parsed.servers : [],
-      settings: Object.assign({}, base.settings, parsed.settings || {})
+      settings: Object.assign({}, base.settings, parsed.settings || {}),
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks.slice(0, 60) : [],
+      gameMeta: parsed.gameMeta && typeof parsed.gameMeta === "object" ? parsed.gameMeta : {}
     });
     state.accounts = state.accounts.filter((a) => a && a.id && a.name).map((a) => {
       const copy = Object.assign({ type: "offline" }, a);
@@ -351,8 +356,39 @@
     if (Bridge && Bridge.openUrl) Bridge.openUrl(url);
     else window.open(url, "_blank");
   }
+  function recordTask(url, filename, title, stateText) {
+    const task = {
+      id: "task_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      url: url, filename: filename || "", title: title || filename || "下载",
+      time: Date.now(), state: stateText || "已交给系统下载"
+    };
+    state.tasks = Array.isArray(state.tasks) ? state.tasks : [];
+    state.tasks.unshift(task);
+    state.tasks = state.tasks.slice(0, 40);
+    saveState();
+    renderTasks();
+  }
+  function renderTasks() {
+    const list = $("#taskList");
+    if (!list) return;
+    const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+    if (!tasks.length) {
+      list.innerHTML = '<div class="empty-state"><b>还没有下载任务</b>在资源中心下载 Mod、整合包、资源包、光影或数据包后，记录会出现在这里。</div>';
+      return;
+    }
+    list.innerHTML = tasks.map((t) => {
+      const d = new Date(Number(t.time) || Date.now());
+      const pad = (n) => String(n).padStart(2, "0");
+      const when = (d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      return '<button class="task-item pressable" data-task-url="' + escapeHtml(t.url || "") + '">' +
+        '<span class="task-ico"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 4v10.2M8.2 10.6 12 14.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.6v1.6a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>' +
+        '<span class="task-main"><b>' + escapeHtml(t.title || "下载") + '</b><small>' + escapeHtml((t.filename || "") + " · " + when) + '</small></span>' +
+        '<span class="task-state">' + escapeHtml(t.state || "已完成") + '</span></button>';
+    }).join("");
+  }
   function downloadFile(url, filename, title) {
     if (!url) { toast("没有可下载的地址"); return; }
+    recordTask(url, filename, title, (Bridge && Bridge.downloadUrl) ? "已交给系统下载" : "已打开下载链接");
     if (Bridge && Bridge.downloadUrl) {
       Bridge.downloadUrl(url, filename || "download.bin", title || filename || "Cube APP 下载");
       toast("已交给系统下载：" + (filename || "文件"));
@@ -437,9 +473,9 @@
     const theme = resolvedTheme();
     document.documentElement.setAttribute("data-theme", theme);
     let meta = $("#themeMeta");
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#16181d" : "#eef0f4");
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#181818" : "#EEEEF0");
     if (Bridge && Bridge.setStatusBar) {
-      try { Bridge.setStatusBar(theme === "dark" ? "#16181d" : "#eef0f4", theme === "dark"); } catch (e) { /* ignore */ }
+      try { Bridge.setStatusBar(theme === "dark" ? "#181818" : "#EEEEF0", theme === "dark"); } catch (e) { /* ignore */ }
     }
     renderThemeSeg();
   }
@@ -481,7 +517,7 @@
   /* ============================================================
    * 导航 / 弹层 / 水波纹
    * ============================================================ */
-  const TABS = ["home", "versions", "resources", "servers", "accounts", "cubi", "settings"];
+  const TABS = ["home", "versions", "resources", "servers", "accounts", "cubi", "settings", "gamesettings", "tasks"];
   let activeTab = "home";
   const loadedTabs = {};
 
@@ -498,7 +534,9 @@
     if (tab === "servers") { renderServers(); renderServerSuggestions(); }
     if (tab === "accounts") renderAccounts();
     if (tab === "cubi") scrollChatToEnd();
-    if (tab === "settings") renderSettings();
+    if (tab === "settings") { renderSettings(); activateSubTab("settings"); }
+    if (tab === "gamesettings") { renderGameSettings(); activateSubTab("gs"); }
+    if (tab === "tasks") renderTasks();
   }
 
   const overlayStack = [];
@@ -700,10 +738,10 @@
     el.className = "provider-note" + (cls ? " " + cls : "");
   }
   function setMsButtonBusy(busy) {
-    const btn = $("#msLoginBtn");
-    if (!btn) return;
-    btn.classList.toggle("loading", !!busy);
-    btn.disabled = !!busy;
+    $$("[data-ms-btn]").forEach((btn) => {
+      btn.classList.toggle("loading", !!busy);
+      btn.disabled = !!busy;
+    });
     const legacy = $("#msLegacyBtn");
     if (legacy) legacy.disabled = !!busy;
   }
@@ -919,6 +957,7 @@
       const acc = await completeMicrosoftLogin(tokenData.access_token, tokenData.refresh_token || "");
       setMsStatus("已登录微软正版：" + acc.name, "ok");
       toast("微软正版登录成功：" + acc.name);
+      setTimeout(() => { if ($("#msStatusText")) closeTopOverlay(); }, 420);
       return;
     }
     if (h.get("access_token")) {
@@ -927,6 +966,7 @@
       const acc = await completeMicrosoftLogin(h.get("access_token"), "");
       setMsStatus("已登录微软正版：" + acc.name, "ok");
       toast("微软正版登录成功：" + acc.name);
+      setTimeout(() => { if ($("#msStatusText")) closeTopOverlay(); }, 420);
       return;
     }
     throw new Error("登录页没有返回授权信息，请重试");
@@ -995,7 +1035,7 @@
         () => { if (!settled) { settled = true; reject(new Error("已取消选择角色")); } });
       const box = $("#yggProfiles", body);
       box.innerHTML = profiles.map((p) =>
-        '<button class="v-item pressable" data-ygg-profile="' + escapeHtml(p.id) + '"><div class="v-ico">' + escapeHtml(String(p.name || "?").slice(0, 1).toUpperCase()) + '</div><div class="v-main"><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(p.id) + '</small></div></button>'
+        '<button class="row-item pressable" data-ygg-profile="' + escapeHtml(p.id) + '"><div class="row-ico">' + escapeHtml(String(p.name || "?").slice(0, 1).toUpperCase()) + '</div><div class="row-main"><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(p.id) + '</small></div></button>'
       ).join("");
       $$("[data-ygg-profile]", body).forEach((btn) => btn.addEventListener("click", () => {
         const p = profiles.find((x) => x.id === btn.getAttribute("data-ygg-profile"));
@@ -1130,72 +1170,143 @@
     renderHome();
     renderAccounts();
     renderSettings();
+    renderGameSettings();
     return target;
   }
-  function renderAccounts() {
-    const list = $("#accountList");
-    if (!list) return;
-    const countEl = $("#accountCount");
-    if (countEl) countEl.textContent = state.accounts.length + " 个";
-    if (state.accounts.length === 0) {
-      list.innerHTML = '<div class="empty-state"><b>还没有账户</b>在上方登录微软正版、添加外置账户，或输入玩家名创建离线账户。</div>';
+  function renderAccountDetails(acc) {
+    const box = $("#accountDetails");
+    if (!box) return;
+    if (!acc) {
+      box.innerHTML = '<div class="empty-state"><b>还没有账户</b>点上方「添加账户」登录微软正版、外置登录或创建离线账户。</div>';
       return;
     }
-    list.innerHTML = state.accounts.map((account) => {
-      const selected = account.id === state.selectedAccountId;
-      const face = account.face || faceForOffline(account.name);
-      const busy = accBusy[account.id];
-      let meta = "";
-      if (account.type === "microsoft") {
-        const expired = account.expiresAt && account.expiresAt < Date.now();
-        if (expired) meta = "令牌已过期，点刷新续期";
-        else if (account.expiresAt) { const d = new Date(account.expiresAt); meta = "续期至 " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
-        else meta = "会话已保存";
-      } else if (account.type === "yggdrasil") {
-        meta = hostOf(account.server);
-      } else {
-        meta = "离线 UUID";
-      }
-      let actions = "";
-      if (busy) {
-        actions += '<span class="acc-busy"><i></i>刷新中</span>';
-      } else {
-        if (!selected) actions += '<button class="ic-btn primary pressable" data-acc-select="' + escapeHtml(account.id) + '" aria-label="使用此账户" title="使用此账户"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor"/></svg></button>';
-        actions += '<button class="ic-btn pressable" data-acc-refresh="' + escapeHtml(account.id) + '" aria-label="刷新账户" title="刷新账户"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5V9H15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-        actions += '<button class="ic-btn danger pressable" data-acc-delete="' + escapeHtml(account.id) + '" aria-label="删除账户" title="删除账户"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 7h14M9.5 7V5.2h5V7M7 7l.8 12.2h8.4L17 7M10 10.5v5.5M14 10.5v5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-      }
-      return '<div class="account-item' + (selected ? " selected" : "") + '">' +
-        '<div class="acc-avatar"><span class="mini-face" style="background-image:url(' + face + ')"></span></div>' +
-        '<div class="acc-main"><b><span class="acc-name">' + escapeHtml(account.name) + '</span>' +
-        (selected ? '<span class="tag green">当前</span>' : '') + '</b>' +
-        '<small>' + escapeHtml(accountTypeLabel(account)) + ' · <code>' + escapeHtml(shortUuid(account.uuid || offlineUuid(account.name))) + '</code> · ' + escapeHtml(meta) + '</small></div>' +
-        '<div class="acc-actions">' + actions + '</div></div>';
-    }).join("");
+    const face = acc.face || faceForOffline(acc.name);
+    const selected = acc.id === state.selectedAccountId;
+    const busy = accBusy[acc.id];
+    const uuid = acc.uuid || (acc.type === "offline" ? offlineUuid(acc.name) : "");
+    let meta = "";
+    if (acc.type === "microsoft") {
+      const expired = acc.expiresAt && acc.expiresAt < Date.now();
+      if (expired) meta = "令牌已过期，点「刷新账户」续期";
+      else if (acc.expiresAt) { const d = new Date(acc.expiresAt); meta = "登录有效期至 " + String(d.getMonth() + 1) + "-" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+      else meta = "微软正版会话已保存";
+    } else if (acc.type === "yggdrasil") {
+      meta = "认证服务器 " + hostOf(acc.server);
+    } else {
+      meta = "UUID 由玩家名按官方算法生成，可离线启动";
+    }
+    const skinStage = acc.skin
+      ? '<div class="skin-stage"><img src="' + escapeHtml(acc.skin) + '" alt="皮肤预览" draggable="false" /></div>'
+      : '<div class="skin-stage"><div class="skin-face"><span class="mini-face" style="background-image:url(' + face + ')"></span></div></div>';
+    const skinNote = acc.skin
+      ? "当前皮肤来自" + (acc.type === "microsoft" ? "正版账号档案" : "认证服务器会话") + "，已在首页与启动动画中同步显示。"
+      : (acc.type === "offline"
+        ? "离线账户没有网络皮肤，这里显示按玩家名生成的像素头像。"
+        : "还没有拉取到皮肤，点「刷新账户」重新从账号档案读取。");
+    let actions = "";
+    if (busy) {
+      actions += '<span class="acc-busy"><i></i>刷新中…</span>';
+    } else {
+      if (!selected) actions += '<button class="btn primary sm pressable" data-acc-select="' + escapeHtml(acc.id) + '">使用此账户</button>';
+      actions += '<button class="btn ghost sm pressable" data-acc-refresh="' + escapeHtml(acc.id) + '">刷新账户</button>';
+      actions += '<button class="btn ghost sm pressable" data-acc-delete="' + escapeHtml(acc.id) + '">删除</button>';
+    }
+    box.innerHTML =
+      '<div class="acc-hero">' +
+        '<div class="acc-big-face"><span class="mini-face" style="background-image:url(' + face + ')"></span></div>' +
+        '<div class="acc-hero-main"><h3>' + escapeHtml(acc.name) + (selected ? ' <span class="tag green">当前</span>' : '') + '</h3>' +
+        '<p>' + escapeHtml(accountTypeLabel(acc)) + (meta ? " · " + escapeHtml(meta) : "") + '</p>' +
+        '<div class="acc-hero-actions">' + actions + '</div></div>' +
+      '</div>' +
+      '<div class="acc-grid">' +
+        '<div class="skin-card"><b>皮肤预览</b>' + skinStage + '<p class="acc-note">' + escapeHtml(skinNote) + '</p></div>' +
+        '<div class="skin-card"><b>账户信息</b>' +
+          '<div class="ro-field"><span style="flex:1;min-width:0;word-break:break-all">' + escapeHtml(uuid || "未获取到 UUID") + '</span>' +
+            '<button class="mini-link pressable" data-acc-copy="' + escapeHtml(uuid || "") + '">复制 UUID</button></div>' +
+          '<div class="ro-field"><span>账户类型</span><code>' + escapeHtml(accountTypeLabel(acc)) + '</code></div>' +
+          (acc.type === "yggdrasil" ? '<div class="ro-field"><span>认证服务器</span><code>' + escapeHtml(acc.server || "") + '</code></div>' : '') +
+          '<div class="cape-box">披风：' + (acc.type === "microsoft" ? "正版账户的披风由 Minecraft 服务端下发，手机端运行器读取账户后显示。" : "外置 / 离线账户的披风由认证服务器或运行器单独配置。") + '</div>' +
+        '</div>' +
+      '</div>';
   }
-  function addOfflineAccount() {
-    const input = $("#accountNameInput");
-    if (!input) return;
+  function renderAccounts() {
+    const chips = $("#accountChips");
+    if (chips) {
+      chips.innerHTML = state.accounts.map((account) => {
+        const selected = account.id === state.selectedAccountId;
+        const face = account.face || faceForOffline(account.name);
+        return '<button class="acc-chip pressable' + (selected ? " active" : "") + '" data-acc-select="' + escapeHtml(account.id) + '">' +
+          '<span class="acc-chip-face"><span class="mini-face" style="background-image:url(' + face + ')"></span></span>' +
+          '<b>' + escapeHtml(account.name) + '</b><small>' + escapeHtml(accountTypeShort(account)) + '</small></button>';
+      }).join("");
+      const active = chips.querySelector(".acc-chip.active");
+      if (active && active.scrollIntoView) { try { active.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { /* ignore */ } }
+    }
+    renderAccountDetails(selectedAccount());
+    const topFace = $("#topFace");
+    const acc = selectedAccount();
+    if (topFace && acc) topFace.style.backgroundImage = "url(" + (acc.face || faceForOffline(acc.name)) + ")";
+  }
+  function openAddAccount() {
+    const body = openModal("添加账户",
+      '<div class="add-acc-list">' +
+        '<div class="add-acc-card">' +
+          '<div class="add-acc-head"><span class="add-acc-ico ms"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M4.6 5.8 11 10v4l-6.4 4.2V5.8ZM19.4 5.8 13 10v4l6.4 4.2V5.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>' +
+          '<div><b>微软正版</b><small>OAuth 2.0 登录，自动校验 Java 版并同步正版皮肤</small></div></div>' +
+          '<div class="add-acc-actions">' +
+            '<button class="btn primary sm pressable" data-ms-btn id="msLoginBtn">登录微软正版</button>' +
+            '<button class="mini-link pressable" id="msLegacyBtn">旧版登录入口</button>' +
+          '</div>' +
+          '<p class="provider-note" id="msStatusText">点击后在系统内置页面完成微软登录，完成后自动返回 Cube APP。</p>' +
+        '</div>' +
+        '<div class="add-acc-card">' +
+          '<div class="add-acc-head"><span class="add-acc-ico ygg"><svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 3.6 4.6 7.4v5.2c0 4.2 3.1 6.9 7.4 7.8 4.3-.9 7.4-3.6 7.4-7.8V7.4L12 3.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2.1 2.1L15.2 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+          '<div><b>第三方外置登录</b><small>authlib-injector / Yggdrasil，如 LittleSkin 等皮肤站</small></div></div>' +
+          '<div class="add-acc-actions"><button class="btn ghost sm pressable" id="addYggBtn">填写认证服务器</button></div>' +
+          '<p class="provider-note">支持任意 Yggdrasil 认证服务器；密码只用于本次登录，不会保存到本机。</p>' +
+        '</div>' +
+        '<div class="add-acc-card">' +
+          '<div class="add-acc-head"><span class="add-acc-ico off"><svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="8.4" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.4 19.4c.8-3.2 3.4-5 6.6-5s5.8 1.8 6.6 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>' +
+          '<div><b>离线账户</b><small>只填玩家名，适合离线游戏与本地测试</small></div></div>' +
+          '<div class="add-acc-actions"><input id="offlineNameInput" maxlength="16" placeholder="玩家名，最多 16 个字符" autocomplete="off" />' +
+          '<button class="btn primary sm pressable" id="offlineAddBtn">添加离线账户</button></div>' +
+        '</div>' +
+      '</div>');
+    $("#msLoginBtn", body).addEventListener("click", () => startMicrosoftLogin(false));
+    $("#msLegacyBtn", body).addEventListener("click", () => startMicrosoftLogin(true));
+    $("#addYggBtn", body).addEventListener("click", openYggModal);
+    const offInput = $("#offlineNameInput", body);
+    const doOffline = () => {
+      if (addOfflineAccount(offInput)) { closeTopOverlay(); }
+    };
+    $("#offlineAddBtn", body).addEventListener("click", doOffline);
+    offInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doOffline(); });
+  }
+  function addOfflineAccount(inputEl) {
+    const input = (inputEl && inputEl.value != null ? inputEl : null) || $("#offlineNameInput") || $("#accountNameInput");
+    if (!input) return false;
     let name = String(input.value || "").trim();
-    if (!name) { toast("请输入玩家名"); return; }
-    if (name.length > 16) { toast("玩家名最多 16 个字符"); return; }
-    if (/[\s\u0000-\u001f]/.test(name)) { toast("玩家名不能包含空格或控制字符"); return; }
+    if (!name) { toast("请输入玩家名"); return false; }
+    if (name.length > 16) { toast("玩家名最多 16 个字符"); return false; }
+    if (/[\s\u0000-\u001f]/.test(name)) { toast("玩家名不能包含空格或控制字符"); return false; }
     if (state.accounts.some((a) => a.type === "offline" && String(a.name).toLowerCase() === name.toLowerCase())) {
-      toast("这个离线账户已经存在"); return;
+      toast("这个离线账户已经存在"); return false;
     }
     const acc = makeOfflineAccount(name);
     state.accounts.push(acc);
     state.selectedAccountId = acc.id;
     saveState();
     input.value = "";
-    renderHome(); renderAccounts(); renderSettings();
+    renderHome(); renderAccounts(); renderSettings(); renderGameSettings();
     toast("已添加离线账户：" + name);
+    return true;
   }
   function selectAccount(id) {
     const acc = state.accounts.find((a) => a.id === id);
     if (!acc) return;
     state.selectedAccountId = id;
     saveState();
-    renderHome(); renderAccounts(); renderSettings();
+    renderHome(); renderAccounts(); renderSettings(); renderGameSettings();
     toast("已切换到 " + acc.name);
   }
   function confirmDeleteAccount(id) {
@@ -1215,7 +1326,7 @@
       }
       saveState();
       closeTopOverlay();
-      renderHome(); renderAccounts(); renderSettings();
+      renderHome(); renderAccounts(); renderSettings(); renderGameSettings();
       toast("已删除账户：" + acc.name);
     });
   }
@@ -1260,6 +1371,15 @@
 
   function typeLabel(type) {
     return type === "release" ? "正式版" : type === "snapshot" ? "快照" : type === "old_beta" ? "旧测试版" : type === "old_alpha" ? "旧 Alpha" : (type || "版本");
+  }
+  const APRIL_FOOLS_IDS = ["15w14a", "1.RV-Pre1", "3D Shareware v1.34", "20w14infinite", "22w13oneblockatatime", "23w13a_or_b", "24w14potato", "25w14craftmine"];
+  function isAprilFools(id) {
+    const s = String(id || "");
+    if (APRIL_FOOLS_IDS.indexOf(s) !== -1) return true;
+    return /infinite|oneblock|potato|craftmine|shareware|a_or_b|rv-pre/i.test(s);
+  }
+  function versionFilterLabel(filter) {
+    return filter === "release" ? "正式版" : filter === "snapshot" ? "快照版" : filter === "april_fools" ? "愚人节版" : filter === "ancient" ? "远古版" : "全部版本";
   }
   function typeClass(type) {
     if (type === "snapshot") return "snapshot";
@@ -1319,10 +1439,14 @@
     const hint = $("#versionHint");
     if (!list || !hint) return;
     if (versionLoading && !versionsAll.length) return;
+    const titleEl = $("#versionFrameTitle");
+    if (titleEl) titleEl.textContent = versionFilterLabel(versionFilter);
     const query = versionQuery.trim().toLowerCase();
     const items = versionsAll.filter((v) => {
       if (versionFilter === "release" && v.type !== "release") return false;
-      if (versionFilter === "snapshot" && v.type !== "snapshot") return false;
+      if (versionFilter === "snapshot" && (v.type !== "snapshot" || isAprilFools(v.id))) return false;
+      if (versionFilter === "april_fools" && !isAprilFools(v.id)) return false;
+      if (versionFilter === "ancient" && !(v.type === "old_beta" || v.type === "old_alpha")) return false;
       if (query && v.id.toLowerCase().indexOf(query) === -1) return false;
       return true;
     });
@@ -1335,15 +1459,15 @@
       return;
     }
     const selectedId = state.selectedVersion ? state.selectedVersion.id : "";
-    list.innerHTML = items.slice(0, 160).map((v) => {
+    list.innerHTML = items.slice(0, 200).map((v) => {
       const cls = typeClass(v.type);
       const isSelected = v.id === selectedId;
-      return '<button class="v-item pressable ' + cls + (isSelected ? " selected" : "") + '" data-version-id="' + escapeHtml(v.id) + '">' +
-        '<div class="v-ico">' + escapeHtml(v.id.slice(0, 1).toUpperCase()) + '</div>' +
-        '<div class="v-main"><b>' + escapeHtml(v.id) + '</b><small>' +
-        escapeHtml(typeLabel(v.type) + " · " + (v.releaseTime ? v.releaseTime.slice(0, 10) : "未知日期")) + '</small></div>' +
-        '<div class="v-side"><span class="v-badge ' + cls + '">' + escapeHtml(typeLabel(v.type)) + '</span>' +
-        (isSelected ? '<span class="v-check">已选择' + (state.selectedVersion.loader && state.selectedVersion.loader !== "vanilla" ? " · " + loaderName(state.selectedVersion.loader) : "") + '</span>' : '') +
+      const tag = isAprilFools(v.id) ? "愚人节" : typeLabel(v.type);
+      return '<button class="row-item pressable' + (isSelected ? " selected" : "") + '" data-version-id="' + escapeHtml(v.id) + '">' +
+        '<div class="row-ico ' + cls + '">' + escapeHtml(v.id.slice(0, 1).toUpperCase()) + '</div>' +
+        '<div class="row-main"><b>' + escapeHtml(v.id) + '</b><small>' +
+        escapeHtml(tag + " · " + (v.releaseTime ? v.releaseTime.slice(0, 10) : "未知日期")) + '</small></div>' +
+        '<div class="row-side">' + (isSelected ? '<span class="v-check">已选择' + (state.selectedVersion.loader && state.selectedVersion.loader !== "vanilla" ? " · " + loaderName(state.selectedVersion.loader) : "") + '</span>' : '<span class="v-badge ' + cls + '">' + escapeHtml(tag) + '</span>') +
         '</div></button>';
     }).join("");
   }
@@ -1366,9 +1490,14 @@
       id: version.id, type: version.type, releaseTime: version.releaseTime || "",
       url: version.url || "", loader: loader, loaderVersion: loaderVersion || ""
     };
+    state.gameMeta = state.gameMeta || {};
+    if (!state.gameMeta[version.id]) {
+      state.gameMeta[version.id] = { desc: "", created: Date.now() };
+    }
     saveState();
     renderHome();
     renderVersions();
+    renderGameSettings();
     if ((loader === "fabric" || loader === "quilt") && !loaderVersion) {
       const lv = await fetchLoaderVersion(version.id, loader);
       const cur = state.selectedVersion;
@@ -1377,6 +1506,7 @@
         saveState();
         renderHome();
         renderVersions();
+        renderGameSettings();
       }
     }
     return state.selectedVersion;
@@ -1404,7 +1534,7 @@
       const assetIndex = detail.assetIndex && detail.assetIndex.id ? detail.assetIndex.id : (detail.assets || "-");
       const chosen = same && cur && cur.id === detail.id;
       body.innerHTML =
-        '<div class="detail-hero"><div class="v-ico">' + escapeHtml(String(detail.id).slice(0, 1).toUpperCase()) + '</div>' +
+        '<div class="detail-hero"><div class="row-ico">' + escapeHtml(String(detail.id).slice(0, 1).toUpperCase()) + '</div>' +
         '<div><h4>' + escapeHtml(detail.id) + '</h4><p>' + escapeHtml(typeLabel(detail.type)) + ' · ' + escapeHtml(detail.releaseTime ? detail.releaseTime.slice(0, 10) : "") + '</p></div></div>' +
         '<div class="detail-chips"><span class="detail-chip">Java ' + escapeHtml(javaMajor) + '</span><span class="detail-chip">' + libraries + ' 个依赖库</span><span class="detail-chip">资源索引 ' + escapeHtml(assetIndex) + '</span></div>' +
         '<div class="info-grid">' +
@@ -1522,6 +1652,9 @@
    * 资源（Modrinth）
    * ============================================================ */
   let resourceType = "mod";
+  function resourceTypeLabel(type) {
+    return type === "modpack" ? "整合包" : type === "resourcepack" ? "资源包" : type === "shader" ? "光影包" : type === "datapack" ? "数据包" : "模组";
+  }
   let resourceQuery = "";
   let resourceLoading = false;
   let resourceItems = [];
@@ -1532,6 +1665,8 @@
     resourceLoading = true;
     const list = $("#resourceList");
     const hint = $("#resourceHint");
+    const rt = $("#resourceFrameTitle");
+    if (rt) rt.textContent = resourceTypeLabel(resourceType);
     if (hint) hint.textContent = "正在从 Modrinth 搜索…";
     if (list) list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     const params = new URLSearchParams();
@@ -1713,13 +1848,13 @@
     { k: ["下载", "速度", "慢", "源", "镜像"], a: "下载慢可以在桌面版「设置 → 下载」把下载源切到 BMCLAPI，并发调到 64 左右；在 Cube APP 里资源文件通过系统下载管理器保存到 Downloads/CubeAPP 目录。" },
     { k: ["正版", "微软", "microsoft", "xbox", "oauth", "两步验证", "验证码", "拥有"], a: "微软正版登录：账户页 →「登录正版」，在打开的微软页面输入账号密码（支持两步验证）。Cube APP 会用 OAuth 2.0 换取令牌，再经 Xbox Live → XSTS → Minecraft 校验是否拥有 Java 版，成功后自动读取皮肤与档案。\n若提示没有 Xbox 档案，先在 xbox.com 登录一次；令牌过期时点账户旁的刷新按钮会自动续期。" },
     { k: ["外置", "第三方", "yggdrasil", "authlib", "littleskin", "皮肤站", "外置登录"], a: "第三方认证（外置登录）使用 Yggdrasil 协议，适用于 LittleSkin 等皮肤站或自建皮肤站：账户页 →「外置登录」→ 填写认证服务器地址（如 https://littleskin.cn/api/yggdrasil）、邮箱和密码。\n登录后会自动读取可用角色、UUID 与皮肤；进入服务器时该服务器需要配置 authlib-injector 才能识别外置账户。" },
-    { k: ["启动", "运行", "pojav", "fcl", "java版", "玩", "进不去", "打不开", "运行器", "初始化"], a: "Cube APP 1.1.1 点「启动游戏」后会显示初始化加载动画，并依次校验账户会话、版本信息与 Java 运行器，最后生成启动摘要。\n安卓上运行 Minecraft Java 版需要安装 PojavLauncher 或 Fold Craft Launcher 等自带 Java 运行时的启动器，检测到后会自动唤起它；未安装时可在「设置 → 运行环境」里下载。" },
+    { k: ["启动", "运行", "pojav", "fcl", "java版", "玩", "进不去", "打不开", "运行器", "初始化"], a: "Cube APP 1.1.2 点「启动游戏」后会显示初始化加载动画，并依次校验账户会话、版本信息与 Java 运行器，最后生成启动摘要。\n安卓上运行 Minecraft Java 版需要安装 PojavLauncher 或 Fold Craft Launcher 等自带 Java 运行时的启动器，检测到后会自动唤起它；未安装时可在「设置 → 运行环境」里下载。" },
     { k: ["皮肤", "披风", "skin", "cape", "头像"], a: "正版账户登录后会自动拉取当前皮肤并裁出首页头像；外置账户会从认证服务器的会话接口读取皮肤；离线账户会根据玩家名生成像素头像。桌面版还支持上传 64×64 自定义皮肤。" },
-    { k: ["账户", "账号", "离线", "登录", "切换"], a: "Cube APP 1.1.1 支持三类账户：微软正版、第三方外置登录（Yggdrasil）与离线账户。在「账户」页添加后点「使用」即可切换，首页头像、背景与启动摘要都会跟着变化。" },
+    { k: ["账户", "账号", "离线", "登录", "切换"], a: "Cube APP 1.1.2 支持三类账户：微软正版、第三方外置登录（Yggdrasil）与离线账户。在「账户」页添加后点「使用」即可切换，首页头像、背景与启动摘要都会跟着变化。" },
     { k: ["联机", "服务器", "多人", "好友", "局域网", "hypixel"], a: "在「联机」页保存服务器地址，可以直接查询在线人数、版本与 MOTD；推荐列表里有 Hypixel、CubeCraft 等。要临时开房间，可以用桌面版「多人游戏 → 创建房间」。" },
     { k: ["红石", "附魔", "末影龙", "末地", "下界", "末影人"], a: "附魔台周围放 15 个书架可以解锁 30 级附魔；去末地需要末影之眼找到要塞；去下界用 10 个黑曜石搭框架。遇到具体的红石电路问题，可以说说你想实现什么。" },
     { k: ["资源", "modrinth", "光影", "材质", "shader", "材质包", "数据包"], a: "在「资源」页可以搜索 Modrinth 上的模组、整合包、材质包、光影与数据包，点开项目能查看简介并下载最新文件。" },
-    { k: ["更新", "升级", "版本", "启动器", "1.3.8", "1.1.0"], a: "桌面端 Cube Launcher 最新版本是 1.3.8（Windows / Linux），发布在 GitHub Releases；本应用 Cube APP 当前版本 1.1.1，界面直接移植桌面端（任务栏置顶、去掉窗口控制），支持微软正版与第三方外置登录、版本与资源管理、联机查询与启动加载动画。" },
+    { k: ["更新", "升级", "版本", "启动器", "1.3.8", "1.1.0"], a: "桌面端 Cube Launcher 最新版本是 1.3.8（Windows / Linux），发布在 GitHub Releases；本应用 Cube APP 当前版本 1.1.2，界面直接移植桌面端（任务栏置顶、去掉窗口控制），支持微软正版与第三方外置登录、版本与资源管理、联机查询与启动加载动画。" },
     { k: ["你是谁", "cubi", "小库", "名字", "介绍", "能做什么", "帮助", "help"], a: "我是 Cubi，Cube Launcher 的助手。现在是离线对话，不需要配置模型。\n可以问我 Minecraft 的 Java、内存、Mod 排错、正版/外置登录、启动游戏、红石与开服，也可以让我报时、做算术或讲个笑话。" },
     { k: ["你好", "hi", "hello", "嗨", "在吗", "你好吗"], a: "在的，你好呀。今天想聊点什么？可以直接问 Minecraft 和启动器的问题，也可以随便聊聊。" },
     { k: ["谢谢", "thanks", "感谢"], a: "不客气，能帮上忙就好。还有问题随时说。" },
@@ -1857,6 +1992,116 @@
       else envEl.textContent = "浏览器预览环境，未连接安卓运行器";
     }
   }
+
+  /* ---------- 页内标签（全局设置 / 游戏设置 / 联机） ---------- */
+  let currentSettingsTab = "general";
+  let currentGsTab = "general";
+  let currentMpTab = "terracotta";
+  function setSettingsTab(name) {
+    currentSettingsTab = name || "general";
+    $$("#settingsTabs .p-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-st") === currentSettingsTab));
+    $$(".st-panel").forEach((p) => p.classList.toggle("active", p.getAttribute("data-st-panel") === currentSettingsTab));
+  }
+  function setGsTab(name) {
+    currentGsTab = name || "general";
+    $$("#gsTabs .p-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-gs") === currentGsTab));
+    $$(".gs-panel").forEach((p) => p.classList.toggle("active", p.getAttribute("data-gs-panel") === currentGsTab));
+  }
+  function setMpTab(name) {
+    currentMpTab = name || "terracotta";
+    $$("#mpTabs .p-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-mp") === currentMpTab));
+    $$(".mp-panel").forEach((p) => p.classList.toggle("active", p.getAttribute("data-mp-panel") === currentMpTab));
+  }
+  function activateSubTab(kind) {
+    if (kind === "settings") setSettingsTab(currentSettingsTab);
+    else if (kind === "gs") setGsTab(currentGsTab);
+    else if (kind === "mp") setMpTab(currentMpTab);
+  }
+
+  /* ---------- 游戏设置（桌面端 GameSettingsPageView） ---------- */
+  let gsLoaderChoice = null;
+  function renderGameSettings() {
+    const v = state.selectedVersion;
+    const s = state.settings || {};
+    const meta = v && state.gameMeta ? (state.gameMeta[v.id] || {}) : {};
+    const nameEl = $("#gsVersionName");
+    if (nameEl) nameEl.textContent = v ? versionDisplay(v) : "未选择游戏版本";
+    const descEl = $("#gsDesc");
+    if (descEl && document.activeElement !== descEl) descEl.value = meta.desc || "";
+    const createdEl = $("#gsCreated");
+    if (createdEl) {
+      if (v) {
+        const ts = Number(meta.created) || Date.parse(v.releaseTime || "") || Date.now();
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, "0");
+        createdEl.textContent = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      } else createdEl.textContent = "未选择版本";
+    }
+    const mem = Number(s.memory) || 4096;
+    const pre = $("#gsPrecheck");
+    if (pre) pre.setAttribute("aria-checked", s.precheck !== false ? "true" : "false");
+    const full = $("#gsFullscreen");
+    if (full) full.setAttribute("aria-checked", s.fullscreen === true ? "true" : "false");
+    const gsMemVal = $("#gsMemoryValue");
+    if (gsMemVal) gsMemVal.textContent = mem + " MB";
+    const gsMemRange = $("#gsMemoryRange");
+    if (gsMemRange && document.activeElement !== gsMemRange) gsMemRange.value = String(mem);
+    const javaMajor = v ? guessJava(v.id) : null;
+    const gsJavaNeed = $("#gsJavaNeed");
+    if (gsJavaNeed) gsJavaNeed.textContent = v ? ("Java " + javaMajor) : "—";
+    const gsJavaHint = $("#gsJavaHint");
+    if (gsJavaHint) gsJavaHint.textContent = v
+      ? ("《" + v.id + "》需要的 Java 大版本；手机端由运行器自带的 Java 运行时提供。")
+      : "选择版本后显示该版本要求的 Java 大版本。";
+    const env = readLauncherEnv();
+    const gsJavaEnv = $("#gsJavaEnv");
+    if (gsJavaEnv) {
+      if (env.pkg) gsJavaEnv.textContent = "已检测到 " + env.label + "（" + env.pkg + "），启动时自动唤起";
+      else if (deviceInfo.bridge) gsJavaEnv.textContent = "未检测到 PojavLauncher / FCL / Zalith Launcher，可先安装运行器";
+      else gsJavaEnv.textContent = "浏览器预览环境，未连接安卓运行器";
+    }
+    const chosen = gsLoaderChoice && v && gsLoaderChoice.versionId === v.id
+      ? gsLoaderChoice.loader
+      : ((v && v.loader) || s.defaultLoader || "vanilla");
+    const chipsEl = $("#gsLoaderChips");
+    if (chipsEl) {
+      chipsEl.innerHTML = LOADERS.map((l) =>
+        '<button class="seg-chip pressable' + (l.id === chosen ? " active" : "") + '" data-gs-loader="' + l.id + '">' + escapeHtml(l.name) + '</button>'
+      ).join("");
+    }
+    const hintEl = $("#gsLoaderHint");
+    if (hintEl) {
+      if (chosen === "vanilla") hintEl.textContent = "原版：不加载任何 Mod，直接使用官方版本。";
+      else if (chosen === "fabric" || chosen === "quilt") hintEl.textContent = loaderName(chosen) + "：应用后会查询该版本对应的最新加载器版本，并写入启动摘要。";
+      else hintEl.textContent = loaderName(chosen) + "：具体加载器版本由手机端运行器自动匹配。";
+    }
+    const sumEl = $("#gsSummary");
+    if (sumEl) {
+      if (!v) sumEl.textContent = "尚未选择版本。";
+      else {
+        const acc = selectedAccount() || { name: "Steve", type: "offline", uuid: offlineUuid("Steve") };
+        sumEl.textContent = buildLaunchSummary({ account: acc, version: v, javaMajor: javaMajor || 8, launcherPkg: env.pkg, launcherLabel: env.label });
+      }
+    }
+    activateSubTab("gs");
+  }
+  function applyGsLoader() {
+    const v = state.selectedVersion;
+    if (!v) { toast("先选择一个版本"); switchTab("versions"); return; }
+    const chosen = gsLoaderChoice && gsLoaderChoice.versionId === v.id ? gsLoaderChoice.loader : (v.loader || "vanilla");
+    selectVersion({ id: v.id, type: v.type, releaseTime: v.releaseTime, url: v.url }, chosen, "").then(() => {
+      gsLoaderChoice = null;
+      renderGameSettings();
+      toast("已应用加载器：" + loaderName(chosen));
+    });
+  }
+
+  /* ---------- 载入时同步 ---------- */
+  const _renderSettingsBase = renderSettings;
+  renderSettings = function () {
+    _renderSettingsBase();
+    renderGameSettings();
+  };
 
   /* ============================================================
    * 启动游戏：加载动画 + 启动前检查 + 唤起运行器
@@ -2261,29 +2506,45 @@
     $("#verPill").addEventListener("click", openVersionPicker);
     $("#launchBtn").addEventListener("click", launchGame);
     $("#homeAccountBtn").addEventListener("click", () => switchTab("accounts"));
+    const accountQuick = $("#accountQuick");
+    if (accountQuick) accountQuick.addEventListener("click", () => switchTab("accounts"));
     $("#homeLoaderBtn").addEventListener("click", openLoaderPicker);
-    const topTheme = $("#topThemeBtn");
-    if (topTheme) topTheme.addEventListener("click", () => {
+    $("#topThemeBtn").addEventListener("click", () => {
       state.themeMode = resolvedTheme() === "dark" ? "light" : "dark";
       saveState();
       applyTheme();
       toast(state.themeMode === "dark" ? "已切换为深色主题" : "已切换为浅色主题");
     });
-    const homeLocal = $("#homeLocalCard");
-    if (homeLocal) homeLocal.addEventListener("click", () => {
-      if (state.selectedVersion) openVersionDetail(state.selectedVersion, renderHome);
+    $("#homeLocalCard").addEventListener("click", () => {
+      if (state.selectedVersion) switchTab("gamesettings");
       else { switchTab("versions"); toast("先去「游戏下载」挑一个版本"); }
     });
-    const mercy = $("#mercyBell");
-    if (mercy) mercy.addEventListener("click", tapMercy);
+    $("#mercyBell").addEventListener("click", tapMercy);
 
-    // 版本
+    // 账户页
+    $("#openAddAccount").addEventListener("click", openAddAccount);
+    $("#accountChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-acc-select]");
+      if (btn) selectAccount(btn.getAttribute("data-acc-select"));
+    });
+    $("#accountDetails").addEventListener("click", (e) => {
+      const selectBtn = e.target.closest("[data-acc-select]");
+      if (selectBtn) { selectAccount(selectBtn.getAttribute("data-acc-select")); return; }
+      const refreshBtn = e.target.closest("[data-acc-refresh]");
+      if (refreshBtn) { refreshAccount(refreshBtn.getAttribute("data-acc-refresh")); return; }
+      const deleteBtn = e.target.closest("[data-acc-delete]");
+      if (deleteBtn) { confirmDeleteAccount(deleteBtn.getAttribute("data-acc-delete")); return; }
+      const copyBtn = e.target.closest("[data-acc-copy]");
+      if (copyBtn) { const txt = copyBtn.getAttribute("data-acc-copy"); if (txt) copyText(txt, "UUID 已复制"); }
+    });
+
+    // 游戏下载（版本）
     $("#versionSearch").addEventListener("input", (e) => { versionQuery = e.target.value || ""; renderVersions(); });
     $("#versionFilters").addEventListener("click", (e) => {
-      const chip = e.target.closest(".seg-chip");
-      if (!chip) return;
-      versionFilter = chip.getAttribute("data-filter");
-      $$("#versionFilters .seg-chip").forEach((c) => c.classList.toggle("active", c === chip));
+      const tab = e.target.closest(".p-tab");
+      if (!tab) return;
+      versionFilter = tab.getAttribute("data-filter");
+      $$("#versionFilters .p-tab").forEach((c) => c.classList.toggle("active", c === tab));
       renderVersions();
     });
     $("#versionRefresh").addEventListener("click", () => { loadVersions(true); toast("正在刷新版本清单"); });
@@ -2291,20 +2552,67 @@
       const item = e.target.closest("[data-version-id]");
       if (!item) return;
       const version = findVersionById(item.getAttribute("data-version-id"));
-      if (version) openVersionDetail(version, renderVersions);
+      if (version) openVersionDetail(version, () => { renderVersions(); renderGameSettings(); });
     });
 
-    // 资源
+    // 游戏设置
+    $("#gsTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".p-tab");
+      if (!tab) return;
+      setGsTab(tab.getAttribute("data-gs"));
+    });
+    $("#gsPickVersion").addEventListener("click", openVersionPicker);
+    $("#gsSaveDesc").addEventListener("click", () => {
+      const v = state.selectedVersion;
+      if (!v) { toast("先选择一个版本"); return; }
+      state.gameMeta = state.gameMeta || {};
+      state.gameMeta[v.id] = Object.assign({ created: Date.now() }, state.gameMeta[v.id] || {}, { desc: String($("#gsDesc").value || "").slice(0, 300) });
+      saveState();
+      toast("游戏描述已保存");
+    });
+    $("#gsPrecheck").addEventListener("click", () => {
+      state.settings.precheck = !(state.settings.precheck !== false);
+      saveState();
+      renderSettings();
+      toast(state.settings.precheck ? "已开启启动前文件检查" : "已关闭启动前文件检查");
+    });
+    $("#gsFullscreen").addEventListener("click", () => {
+      state.settings.fullscreen = state.settings.fullscreen !== true;
+      saveState();
+      renderGameSettings();
+      toast(state.settings.fullscreen ? "已开启全屏启动（写入启动摘要）" : "已关闭全屏启动");
+    });
+    $("#gsMemoryRange").addEventListener("input", (e) => {
+      const val = parseInt(e.target.value, 10) || 4096;
+      state.settings.memory = val;
+      saveState();
+      renderSettings();
+      renderGameSettings();
+    });
+    $("#gsJavaEnv").closest(".set-row").addEventListener("click", (e) => { if (e.target.closest("#gsOpenGlobalJava")) return; });
+    $("#gsOpenGlobalJava").addEventListener("click", () => { currentSettingsTab = "java"; switchTab("settings"); });
+    $("#gsLoaderChips").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-gs-loader]");
+      if (!chip) return;
+      const v = state.selectedVersion;
+      gsLoaderChoice = { versionId: v ? v.id : "", loader: chip.getAttribute("data-gs-loader") };
+      renderGameSettings();
+    });
+    $("#gsLoaderApply").addEventListener("click", applyGsLoader);
+    $("#gsCopySummary").addEventListener("click", () => copyText($("#gsSummary").textContent || "", "启动摘要已复制"));
+    $("#gsGoDownload").addEventListener("click", () => switchTab("versions"));
+
+    // 资源中心
     $("#resourceSearch").addEventListener("input", (e) => {
       resourceQuery = e.target.value || "";
       if (resourceSearchTimer) clearTimeout(resourceSearchTimer);
       resourceSearchTimer = setTimeout(loadResources, 380);
     });
     $("#resourceTypes").addEventListener("click", (e) => {
-      const chip = e.target.closest(".seg-chip");
-      if (!chip) return;
-      resourceType = chip.getAttribute("data-type");
-      $$("#resourceTypes .seg-chip").forEach((c) => c.classList.toggle("active", c === chip));
+      const tab = e.target.closest(".p-tab");
+      if (!tab) return;
+      resourceType = tab.getAttribute("data-type");
+      $$("#resourceTypes .p-tab").forEach((c) => c.classList.toggle("active", c === tab));
       loadResources();
     });
     $("#resourceList").addEventListener("click", (e) => {
@@ -2314,6 +2622,45 @@
     });
 
     // 联机
+    $("#mpTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".p-tab");
+      if (!tab) return;
+      setMpTab(tab.getAttribute("data-mp"));
+    });
+    $("#tcCreateBtn").addEventListener("click", () => {
+      $("#tcCreatePane").classList.remove("hidden");
+      $("#tcJoinPane").classList.add("hidden");
+      $("#tcCreateBtn").classList.add("primary");
+      $("#tcCreateBtn").classList.remove("ghost");
+      $("#tcJoinBtn").classList.remove("primary");
+      $("#tcJoinBtn").classList.add("ghost");
+    });
+    $("#tcJoinBtn").addEventListener("click", () => {
+      $("#tcJoinPane").classList.remove("hidden");
+      $("#tcCreatePane").classList.add("hidden");
+      $("#tcJoinBtn").classList.add("primary");
+      $("#tcJoinBtn").classList.remove("ghost");
+      $("#tcCreateBtn").classList.remove("primary");
+      $("#tcCreateBtn").classList.add("ghost");
+    });
+    $("#tcCreateAction").addEventListener("click", () => {
+      $("#tcStatus").textContent = "陶瓦联机内核需要与游戏运行在同一台设备上并读取局域网端口。手机端的 PojavLauncher / FCL 无法自动注入陶瓦内核，请改在电脑端 Cube Launcher 使用「创建房间」，或让已开房间的朋友把代码发给你加入。";
+      toast("手机端暂不支持自动创建陶瓦房间");
+    });
+    $("#tcJoinAction").addEventListener("click", () => {
+      const code = String($("#tcRoomCode").value || "").trim();
+      if (!code) { $("#tcStatus").textContent = "请先输入房主提供的房间代码。"; return; }
+      $("#tcStatus").textContent = "已记录房间代码 " + code.slice(0, 64) + "。手机端运行器暂不支持自动加入陶瓦房间，请在电脑端 Cube Launcher 粘贴该代码加入，或在运行器的多人游戏里用红石联机 / 局域网直连。";
+      toast("已记录房间代码");
+    });
+    $("#tcPaste").addEventListener("click", () => {
+      const inp = $("#tcRoomCode");
+      inp.focus();
+      toast("请长按输入框粘贴房间代码");
+    });
+    $("#tcAttribLink").addEventListener("click", () => openExternal(TERRA_URL));
+    $("#rsOpen").addEventListener("click", () => openExternal("https://hongshi.site/"));
+    $("#rsCopy").addEventListener("click", () => copyText("https://hongshi.site/", "官网地址已复制"));
     $("#serverAddBtn").addEventListener("click", () => {
       if (addServer($("#serverNameInput").value, $("#serverAddrInput").value)) {
         $("#serverNameInput").value = "";
@@ -2340,21 +2687,7 @@
       if (!chip) return;
       if (addServer(chip.getAttribute("data-suggest-name"), chip.getAttribute("data-suggest-addr"))) toast("已添加推荐服务器");
     });
-
-    // 账户
-    $("#msLoginBtn").addEventListener("click", () => startMicrosoftLogin(false));
-    $("#msLegacyBtn").addEventListener("click", () => startMicrosoftLogin(true));
-    $("#yggOpenBtn").addEventListener("click", openYggModal);
-    $("#accountAddBtn").addEventListener("click", addOfflineAccount);
-    $("#accountNameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") addOfflineAccount(); });
-    $("#accountList").addEventListener("click", (e) => {
-      const selectBtn = e.target.closest("[data-acc-select]");
-      if (selectBtn) { selectAccount(selectBtn.getAttribute("data-acc-select")); return; }
-      const refreshBtn = e.target.closest("[data-acc-refresh]");
-      if (refreshBtn) { refreshAccount(refreshBtn.getAttribute("data-acc-refresh")); return; }
-      const deleteBtn = e.target.closest("[data-acc-delete]");
-      if (deleteBtn) confirmDeleteAccount(deleteBtn.getAttribute("data-acc-delete"));
-    });
+    $("#serverAddrInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#serverAddBtn").click(); });
 
     // Cubi
     $("#chatSend").addEventListener("click", sendChat);
@@ -2364,11 +2697,16 @@
     });
     chatInput.addEventListener("input", () => {
       chatInput.style.height = "auto";
-      chatInput.style.height = Math.min(110, chatInput.scrollHeight) + "px";
+      chatInput.style.height = Math.min(108, chatInput.scrollHeight) + "px";
     });
     $("#chatClear").addEventListener("click", () => { initChat(); toast("对话已清空"); });
 
-    // 设置
+    // 全局设置
+    $("#settingsTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".p-tab");
+      if (!tab) return;
+      setSettingsTab(tab.getAttribute("data-st"));
+    });
     $("#themeSeg").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg");
       if (!btn) return;
@@ -2396,9 +2734,9 @@
     $("#memoryRange").addEventListener("input", (e) => {
       const val = parseInt(e.target.value, 10) || 4096;
       state.settings.memory = val;
-      const label = $("#memoryValue");
-      if (label) label.textContent = val + " MB";
       saveState();
+      renderSettings();
+      renderGameSettings();
     });
     $("#precheckSwitch").addEventListener("click", () => {
       state.settings.precheck = !(state.settings.precheck !== false);
@@ -2416,7 +2754,7 @@
     $("#dlFcl").addEventListener("click", () => openExternal(FCL_URL));
     $("#meClearData").addEventListener("click", () => {
       const body = openModal("清空本地数据",
-        '<p style="color:var(--text-2);line-height:1.75">会清空本机保存的账户（含正版与外置令牌）、服务器、已选版本、主题设置与缓存的版本清单，操作无法撤销。</p>' +
+        '<p style="color:var(--text-2);line-height:1.75">会清空本机保存的账户（含正版与外置令牌）、服务器、已选版本、主题设置、下载记录与缓存的版本清单，操作无法撤销。</p>' +
         '<div class="detail-actions"><button class="btn ghost pressable" id="clearCancel">取消</button><button class="btn danger pressable" id="clearConfirm">确认清空</button></div>');
       $("#clearCancel", body).addEventListener("click", closeTopOverlay);
       $("#clearConfirm", body).addEventListener("click", () => {
@@ -2434,15 +2772,28 @@
     $("#meGithub").addEventListener("click", () => openExternal(GITHUB_URL));
     $("#meReleases").addEventListener("click", () => openExternal(RELEASES_URL));
     $("#meShare").addEventListener("click", () => {
-      const text = "Cube APP 1.1.1（桌面端界面移植版）— Cube Launcher 的安卓端应用：微软正版与第三方外置登录、版本与资源管理、联机查询、Cubi 与启动加载动画。官网：" + HOME_URL;
+      const text = "Cube APP 1.1.2（桌面端界面 1:1 移植版）— Cube Launcher 的安卓端应用：微软正版与第三方外置登录、版本与资源管理、联机查询、Cubi 与启动加载动画。官网：" + HOME_URL;
       if (Bridge && Bridge.shareText) Bridge.shareText(text);
       else if (navigator.share) navigator.share({ text: text }).catch(() => {});
       else copyText(text);
     });
 
+    // 下载任务
+    $("#tasksClear").addEventListener("click", () => {
+      state.tasks = [];
+      saveState();
+      renderTasks();
+      toast("下载记录已清空");
+    });
+    $("#taskList").addEventListener("click", (e) => {
+      const item = e.target.closest("[data-task-url]");
+      if (!item) return;
+      const url = item.getAttribute("data-task-url");
+      if (url) openExternal(url);
+    });
+
     // 启动浮层关闭
     $("#loClose").addEventListener("click", closeLaunchOverlay);
-    // 物理返回关闭弹层或启动浮层
     window.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       const ov = $("#launchOverlay");
@@ -2470,6 +2821,9 @@
     renderAccounts();
     renderSettings();
     renderVersions();
+    renderTasks();
+    renderGameSettings();
+    setMpTab("terracotta");
     switchTab("home");
     setTimeout(() => { if (!versionsAll.length) loadVersions(false); }, 700);
   }

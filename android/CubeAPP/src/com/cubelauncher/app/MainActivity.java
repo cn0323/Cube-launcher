@@ -40,7 +40,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final int REQUEST_STORAGE = 4201;
     private static final int REQUEST_MS_LOGIN = 4202;
-    private static final String APP_VERSION = "1.1.1";
+    private static final String APP_VERSION = "1.1.2";
     private static final String[] JAVA_LAUNCHER_PACKAGES = {
             "net.kdt.pojavlaunch", "com.tungsten.fcl", "com.zalithlauncher", "org.levimc"
     };

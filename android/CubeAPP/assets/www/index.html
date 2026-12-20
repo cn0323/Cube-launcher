@@ -3,58 +3,58 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#eef0f4" id="themeMeta" />
+<meta name="theme-color" content="#EEEEF0" id="themeMeta" />
 <title>Cube APP</title>
 <link rel="icon" href="icon.png" />
-<link rel="stylesheet" href="app.css?v=1.1.1" />
+<link rel="stylesheet" href="app.css?v=1.1.2" />
 </head>
 <body>
 <div class="app" id="app">
-  <!-- 动态模糊背景 -->
-  <div class="backdrop" id="backdrop" aria-hidden="true">
-    <div class="bd-base"></div>
-    <div class="bd-glow g1" id="bdGlow1"></div>
-    <div class="bd-glow g2" id="bdGlow2"></div>
-    <div class="bd-glow g3"></div>
-    <div class="bd-grain"></div>
-  </div>
-
-  <!-- 顶部任务栏：桌面端悬浮导航条移植版（移到顶部，去掉了最小化/最大化/关闭） -->
+  <!-- 顶部悬浮导航：桌面端左侧悬浮 Dock 横移而来（去掉最小化/最大化/关闭） -->
   <header class="topbar" id="topbar">
     <nav class="dock" id="navCapsule" aria-label="主导航">
       <button class="nav-btn pressable" id="accountQuick" data-tab="accounts" aria-label="账户">
         <span class="dock-avatar"><span class="mini-face" id="topFace"></span></span>
-        <span>账户</span>
+        <span class="nav-label">账户</span>
       </button>
       <button class="nav-btn pressable active" data-tab="home" aria-label="主页">
-        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4.4 10.7 12 4.2l7.6 6.5v8.4a1 1 0 0 1-1 1h-4.1v-5.7H9.5v5.7H5.4a1 1 0 0 1-1-1v-8.4Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
-        <span>主页</span>
+        <svg viewBox="0 0 24 24" width="21" height="21"><path d="M4.4 10.7 12 4.2l7.6 6.5v8.4a1 1 0 0 1-1 1h-4.1v-5.7H9.5v5.7H5.4a1 1 0 0 1-1-1v-8.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span class="nav-label">主页</span>
       </button>
       <button class="nav-btn pressable" data-tab="cubi" aria-label="Cubi">
-        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5.2 5.3h13.6a1.8 1.8 0 0 1 1.8 1.8v7.8a1.8 1.8 0 0 1-1.8 1.8h-6.4L8 20v-3.3H5.2a1.8 1.8 0 0 1-1.8-1.8V7.1a1.8 1.8 0 0 1 1.8-1.8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m9.3 10.2.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z" fill="currentColor"/><path d="M14.6 10.1v3.8M12.7 12h3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span>Cubi</span>
+        <svg viewBox="0 0 24 24" width="21" height="21"><path d="M5.2 5.3h13.6a1.8 1.8 0 0 1 1.8 1.8v7.8a1.8 1.8 0 0 1-1.8 1.8h-6.4L8 20v-3.3H5.2a1.8 1.8 0 0 1-1.8-1.8V7.1a1.8 1.8 0 0 1 1.8-1.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9.3 10.2.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z" fill="currentColor"/><path d="M14.6 10.1v3.8M12.7 12h3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span class="nav-label">Cubi</span>
       </button>
       <button class="nav-btn pressable" data-tab="servers" aria-label="联机">
-        <svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="4.4" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.6" y="13.2" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10.4 7.6h4.2a2 2 0 0 1 2 2v3.6M13.6 16.4h-4.2a2 2 0 0 1-2-2V10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-        <span>联机</span>
+        <svg viewBox="0 0 24 24" width="21" height="21"><rect x="4" y="4.4" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.6" y="13.2" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 7.6h4.2a2 2 0 0 1 2 2v3.6M13.6 16.4h-4.2a2 2 0 0 1-2-2V10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="nav-label">联机</span>
       </button>
       <button class="nav-btn pressable" data-tab="versions" aria-label="游戏下载">
-        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v10.2M8.2 10.6 12 14.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.6v1.6a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-        <span>游戏下载</span>
+        <svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 4v10.2M8.2 10.6 12 14.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.6v1.6a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="nav-label">游戏下载</span>
+      </button>
+      <button class="nav-btn pressable" data-tab="gamesettings" aria-label="游戏设置">
+        <svg viewBox="0 0 24 24" width="21" height="21"><path d="M7.7 8.2h8.6a3.5 3.5 0 0 1 3.4 2.7l.8 4.1a2.3 2.3 0 0 1-4.1 2l-1.5-1.6H9.1l-1.5 1.6a2.3 2.3 0 0 1-4.1-2l.8-4.1a3.5 3.5 0 0 1 3.4-2.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.3 10.9v2.5M7 12.1h2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15.1" cy="11.2" r=".9" fill="currentColor"/><circle cx="16.8" cy="13" r=".9" fill="currentColor"/></svg>
+        <span class="nav-label">游戏设置</span>
       </button>
       <button class="nav-btn pressable" data-tab="resources" aria-label="资源中心">
-        <svg viewBox="0 0 24 24" width="20" height="20"><rect x="4.2" y="4.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.6" y="4.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="4.2" y="13.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.6" y="13.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
-        <span>资源中心</span>
+        <svg viewBox="0 0 24 24" width="21" height="21"><rect x="4.2" y="4.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.6" y="4.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.2" y="13.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.6" y="13.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="nav-label">资源中心</span>
       </button>
       <button class="nav-btn pressable" data-tab="settings" aria-label="全局设置">
-        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m19.2 13.4 1.6 1a.8.8 0 0 1 .2 1.1l-1.5 2.6a.8.8 0 0 1-1 .3l-1.8-.7a7 7 0 0 1-1.9 1.1l-.3 1.9a.8.8 0 0 1-.8.7h-3a.8.8 0 0 1-.8-.7l-.3-1.9a7 7 0 0 1-1.9-1.1l-1.8.7a.8.8 0 0 1-1-.3L3 15.5a.8.8 0 0 1 .2-1.1l1.6-1a7 7 0 0 1 0-2.8l-1.6-1a.8.8 0 0 1-.2-1.1l1.5-2.6a.8.8 0 0 1 1-.3l1.8.7a7 7 0 0 1 1.9-1.1l.3-1.9a.8.8 0 0 1 .8-.7h3a.8.8 0 0 1 .8.7l.3 1.9a7 7 0 0 1 1.9 1.1l1.8-.7a.8.8 0 0 1 1 .3l1.5 2.6a.8.8 0 0 1-.2 1.1l-1.6 1a7 7 0 0 1 0 2.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-        <span>全局设置</span>
+        <svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m19.2 13.4 1.6 1a.8.8 0 0 1 .2 1.1l-1.5 2.6a.8.8 0 0 1-1 .3l-1.8-.7a7 7 0 0 1-1.9 1.1l-.3 1.9a.8.8 0 0 1-.8.7h-3a.8.8 0 0 1-.8-.7l-.3-1.9a7 7 0 0 1-1.9-1.1l-1.8.7a.8.8 0 0 1-1-.3L3 15.5a.8.8 0 0 1 .2-1.1l1.6-1a7 7 0 0 1 0-2.8l-1.6-1a.8.8 0 0 1-.2-1.1l1.5-2.6a.8.8 0 0 1 1-.3l1.8.7a7 7 0 0 1 1.9-1.1l.3-1.9a.8.8 0 0 1 .8-.7h3a.8.8 0 0 1 .8.7l.3 1.9a7 7 0 0 1 1.9 1.1l1.8-.7a.8.8 0 0 1 1 .3l1.5 2.6a.8.8 0 0 1-.2 1.1l-1.6 1a7 7 0 0 1 0 2.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span class="nav-label">全局设置</span>
+      </button>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <button class="nav-btn pressable" data-tab="tasks" aria-label="下载">
+        <svg viewBox="0 0 24 24" width="21" height="21"><path d="M4.4 13.4h4l1.4 2.2h4.4l1.4-2.2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.4 13.4 6.6 5.8h10.8l2.2 7.6v3.8a1.6 1.6 0 0 1-1.6 1.6H6a1.6 1.6 0 0 1-1.6-1.6v-3.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span class="nav-label">下载</span>
       </button>
     </nav>
   </header>
 
   <main id="main">
-    <!-- 首页（桌面端主页移植：头像 / 启动游戏 / 版本 / 本地游戏卡片 / 小木鱼） -->
+    <!-- ================= 主页 ================= -->
     <section class="view active" id="view-home">
       <div class="home-page">
         <div class="home-util">
@@ -74,19 +74,18 @@
             <img id="homeFace" alt="角色头像" draggable="false" />
           </button>
           <div class="home-name" id="homeName">Steve</div>
-          <div class="home-type" id="homeType">离线账户</div>
-          <button class="launch-btn pressable" id="launchBtn" style="--i:3">
+          <button class="launch-btn pressable" id="launchBtn">
             <span id="launchBtnText">启动游戏</span>
           </button>
           <div class="home-version">
             <button class="ver-name pressable" id="verPill"><span id="verText">未选择游戏版本</span></button>
-            <button class="ver-settings pressable" id="homeLoaderBtn"><span>游戏设置</span><svg viewBox="0 0 24 24" width="13" height="13"><path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="ver-settings pressable" id="homeLoaderBtn"><span>游戏设置 &gt;</span></button>
           </div>
         </div>
 
         <button class="home-local pressable" id="homeLocalCard" aria-label="本地游戏">
           <span id="homeLocalText">还没有本地游戏。</span>
-          <svg viewBox="0 0 24 24" width="15" height="15"><path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14"><path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
 
         <div class="mercy" id="mercyBell" role="button" aria-label="小木鱼">
@@ -121,144 +120,41 @@
       </div>
     </section>
 
-    <!-- 版本 -->
-    <section class="view" id="view-versions">
-      <div class="page">
-        <header class="page-head"><div><h2>游戏下载</h2><p>Minecraft Java 版官方清单 · 选择版本与加载器</p></div></header>
-        <div class="search-row">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" width="17" height="17"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <input id="versionSearch" type="search" placeholder="搜索版本号，例如 1.20.1" autocomplete="off" />
-          </div>
-          <button class="icon-btn pressable" id="versionRefresh" aria-label="刷新版本列表">
-            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
-        <div class="chip-scroll" id="versionFilters">
-          <button class="seg-chip active pressable" data-filter="release">正式版</button>
-          <button class="seg-chip pressable" data-filter="snapshot">快照</button>
-          <button class="seg-chip pressable" data-filter="all">全部</button>
-        </div>
-        <p class="list-hint" id="versionHint">正在读取 Mojang 版本清单…</p>
-        <div class="list" id="versionList"></div>
-      </div>
-    </section>
-
-    <!-- 资源 -->
-    <section class="view" id="view-resources">
-      <div class="page">
-        <header class="page-head"><div><h2>资源中心</h2><p>Mod、整合包、材质包、光影与数据包 · 数据来自 Modrinth</p></div></header>
-        <div class="search-row">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" width="17" height="17"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <input id="resourceSearch" type="search" placeholder="搜索 Mod、整合包、材质包、光影…" autocomplete="off" />
-          </div>
-        </div>
-        <div class="chip-scroll" id="resourceTypes">
-          <button class="seg-chip active pressable" data-type="mod">模组</button>
-          <button class="seg-chip pressable" data-type="modpack">整合包</button>
-          <button class="seg-chip pressable" data-type="resourcepack">材质包</button>
-          <button class="seg-chip pressable" data-type="shader">光影</button>
-          <button class="seg-chip pressable" data-type="datapack">数据包</button>
-        </div>
-        <p class="list-hint" id="resourceHint">点开可查看详情并下载文件，下载目录为手机 Downloads/CubeAPP。</p>
-        <div class="list" id="resourceList"></div>
-      </div>
-    </section>
-
-    <!-- 联机 -->
-    <section class="view" id="view-servers">
-      <div class="page">
-        <header class="page-head"><div><h2>联机</h2><p>保存服务器并查询在线人数与版本</p></div></header>
-        <div class="card add-server">
-          <div class="field-grid">
-            <input id="serverNameInput" maxlength="24" placeholder="服务器名称（可选）" autocomplete="off" />
-            <input id="serverAddrInput" placeholder="地址，例如 mc.example.com 或 1.2.3.4:25565" autocomplete="off" />
-          </div>
-          <div class="card-actions">
-            <button class="btn primary pressable" id="serverAddBtn">保存服务器</button>
-            <button class="btn ghost pressable" id="serverRefreshAll">刷新状态</button>
-          </div>
-          <p class="field-hint">状态来自 api.mcsrvstat.us 公共接口，部分服务器可能查不到。</p>
-        </div>
-        <div class="section-head"><h3>已保存</h3><span class="tag" id="serverCount">0 个</span></div>
-        <div class="list" id="serverList"></div>
-        <div class="section-head"><h3>推荐试试</h3></div>
-        <div class="chip-wrap" id="serverSuggestions"></div>
-      </div>
-    </section>
-
-    <!-- 账户 -->
+    <!-- ================= 账户 ================= -->
     <section class="view" id="view-accounts">
       <div class="page">
-        <header class="page-head"><div><h2>账户</h2><p>微软正版、第三方外置登录（Yggdrasil）与离线账户</p></div></header>
-
-        <div class="provider-grid">
-          <div class="provider-card ms">
-            <div class="provider-row">
-              <div class="provider-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="3" width="8.2" height="8.2" fill="#f25022"/><rect x="12.8" y="3" width="8.2" height="8.2" fill="#7fba00"/><rect x="3" y="12.8" width="8.2" height="8.2" fill="#00a4ef"/><rect x="12.8" y="12.8" width="8.2" height="8.2" fill="#ffb900"/></svg>
-              </div>
-              <div class="provider-main">
-                <b>微软正版账户</b>
-                <small>OAuth 2.0 登录 · 自动获取皮肤与档案</small>
-              </div>
-              <button class="btn primary pressable" id="msLoginBtn">登录正版</button>
-            </div>
-            <div class="provider-foot">
-              <span class="provider-note" id="msStatusText">支持正版 Microsoft 账户，登录后自动校验 Java 版游戏所有权。</span>
-              <button class="mini-link pressable" id="msLegacyBtn" type="button">旧版登录入口</button>
-            </div>
+        <header class="page-head">
+          <div class="ph-row">
+            <h2>账户</h2>
+            <button class="btn ghost sm pressable" id="openAddAccount">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <span>添加账户</span>
+            </button>
           </div>
-
-          <div class="provider-card ygg">
-            <div class="provider-row">
-              <div class="provider-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3.2 4.4 7.4v9.2l7.6 4.2 7.6-4.2V7.4L12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 9.4h7.6M12 9.4v6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              </div>
-              <div class="provider-main">
-                <b>第三方认证服务器</b>
-                <small>authlib-injector / Yggdrasil · 如 LittleSkin</small>
-              </div>
-              <button class="btn ghost pressable" id="yggOpenBtn">外置登录</button>
-            </div>
-            <div class="provider-foot">
-              <span class="provider-note">连接皮肤站等第三方 Yggdrasil 认证服务器，支持角色切换与皮肤读取。</span>
-            </div>
-          </div>
-
-          <div class="provider-card off">
-            <div class="provider-row">
-              <div class="provider-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="8.4" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.4c.8-3.2 3.5-5 7-5s6.2 1.8 7 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              </div>
-              <div class="provider-main">
-                <b>离线账户</b>
-                <small>输入玩家名即可，生成对应 UUID 与像素头像</small>
-              </div>
-              <div class="inline-add">
-                <input id="accountNameInput" maxlength="16" placeholder="玩家名" autocomplete="off" />
-                <button class="btn primary pressable" id="accountAddBtn">添加</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-head"><h3>我的账户</h3><span class="tag" id="accountCount">0 个</span></div>
-        <div class="list" id="accountList"></div>
-        <p class="field-hint accounts-foot">正版账户令牌仅保存在本机，用于启动前校验；第三方认证直接连接你填写的认证服务器。</p>
+          <div class="acc-chips" id="accountChips"></div>
+          <div class="ph-divider"></div>
+        </header>
+        <div class="acc-details" id="accountDetails"></div>
       </div>
     </section>
 
-    <!-- Cubi -->
+    <!-- ================= Cubi ================= -->
     <section class="view view-chat" id="view-cubi">
-      <div class="chat-shell">
-        <div class="chat-top">
-          <div class="chat-brand">
-            <span class="cubi-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <div><b>Cubi</b><small>离线知识模式 · 无需模型</small></div>
+      <div class="cubi-shell">
+        <div class="cubi-head">
+          <div class="cubi-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5.2 5.3h13.6a1.8 1.8 0 0 1 1.8 1.8v7.8a1.8 1.8 0 0 1-1.8 1.8h-6.4L8 20v-3.3H5.2a1.8 1.8 0 0 1-1.8-1.8V7.1a1.8 1.8 0 0 1 1.8-1.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9.3 10.2.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z" fill="currentColor"/><path d="M14.6 10.1v3.8M12.7 12h3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           </div>
-          <button class="text-btn pressable" id="chatClear">清空对话</button>
+          <div class="cubi-title">
+            <b>Cubi</b>
+            <small>离线知识库模式，可先配置在线模型</small>
+          </div>
+          <div class="cubi-tools">
+            <span class="cubi-status"><i></i>离线知识库</span>
+            <button class="icon-inline pressable" id="chatClear" aria-label="清空对话">
+              <svg viewBox="0 0 24 24" width="17" height="17"><path d="M5 7h14M9.5 7V5.2h5V7M7 7l.8 12.2h8.4L17 7M10 10.5v5.5M14 10.5v5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
         </div>
         <div class="chat-scroll" id="chatScroll">
           <div class="chat-list" id="chatList"></div>
@@ -267,46 +163,284 @@
         <div class="chat-composer">
           <textarea id="chatInput" rows="1" placeholder="问 Cubi：1.20.1 用哪个 Java？"></textarea>
           <button class="send-btn pressable" id="chatSend" aria-label="发送">
-            <svg viewBox="0 0 24 24" width="19" height="19"><path d="m4 12 15-7-4.6 15-2.6-6.2L4 12Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 设置 -->
-    <section class="view" id="view-settings">
+    <!-- ================= 联机 ================= -->
+    <section class="view" id="view-servers">
       <div class="page">
-        <header class="page-head"><div><h2>全局设置</h2><p>外观、启动、运行环境与关于</p></div></header>
-
-        <div class="profile-card">
-          <img class="profile-icon" src="icon.png" alt="Cube APP 图标" />
-          <div class="profile-info">
-            <h3>Cube APP</h3>
-            <p>版本 <span id="appVersionText">1.1.1</span> · <span id="deviceName">Android</span></p>
+        <header class="page-head">
+          <div class="ph-row"><h2>联机</h2></div>
+          <div class="p-tabs" id="mpTabs">
+            <button class="p-tab active pressable" data-mp="terracotta">陶瓦联机</button>
+            <button class="p-tab pressable" data-mp="redstone">红石联机</button>
+            <button class="p-tab pressable" data-mp="servers">服务器查询</button>
           </div>
-          <span class="tag">GPL-3.0</span>
-        </div>
+          <div class="ph-divider"></div>
+        </header>
 
-        <div class="section-head"><h3>外观</h3></div>
-        <div class="card setting-card">
-          <div class="setting-row">
-            <div><b>主题</b><small>跟随系统或手动选择深浅色</small></div>
-            <div class="seg-group" id="themeSeg">
-              <button class="seg pressable" data-theme-mode="auto">自动</button>
-              <button class="seg pressable" data-theme-mode="light">浅色</button>
-              <button class="seg pressable" data-theme-mode="dark">深色</button>
+        <!-- 陶瓦联机 -->
+        <div class="mp-panel active" data-mp-panel="terracotta">
+          <div class="frame">
+            <div class="frame-head"><h3>陶瓦联机</h3></div>
+            <div class="frame-body">
+              <div class="mode-row">
+                <button class="btn sm primary pressable" id="tcCreateBtn">创建房间</button>
+                <button class="btn sm ghost pressable" id="tcJoinBtn">加入房间</button>
+              </div>
+              <div id="tcCreatePane">
+                <div class="group-title">创建房间</div>
+                <p class="desc-line">第一步：进入要联机的游戏世界。</p>
+                <p class="desc-line">第二步：在游戏菜单中点击“创建局域网世界”。</p>
+                <p class="desc-line">第三步：返回启动器，点击“创建房间”。</p>
+                <button class="btn primary pressable" id="tcCreateAction">创建房间</button>
+              </div>
+              <div id="tcJoinPane" class="hidden">
+                <div class="group-title">加入房间</div>
+                <p class="desc-line">第一步：输入由房主提供的房间代码。</p>
+                <p class="desc-line">第二步：点击“加入房间”。</p>
+                <div class="group-title">输入房间代码</div>
+                <div class="inline-add">
+                  <input id="tcRoomCode" maxlength="64" placeholder="请输入房间代码" autocomplete="off" />
+                  <button class="btn ghost pressable" id="tcPaste">粘贴</button>
+                  <button class="btn primary pressable" id="tcJoinAction">加入房间</button>
+                </div>
+              </div>
+              <p class="field-hint" id="tcStatus"></p>
             </div>
           </div>
-          <div class="setting-row">
-            <div><b>强调色</b><small>导航、按钮与高亮颜色</small></div>
-            <div class="swatches" id="accentSwatches"></div>
+          <p class="mp-attrib">联机功能由 <button class="link-btn pressable" id="tcAttribLink">Terracotta | 陶瓦联机</button> 驱动。</p>
+        </div>
+
+        <!-- 红石联机 -->
+        <div class="mp-panel" data-mp-panel="redstone">
+          <div class="group-title">红石联机</div>
+          <p class="desc-line">红石联机是第三方联机服务，不用装模组：它把本机的联机端口通过中继映射成一个公网地址，朋友把这个地址填进“直接连接”就能进你的世界。</p>
+          <div class="group-title">使用步骤</div>
+          <p class="desc-line">1. 进入世界后按 Esc →「对局域网开放」，记下游戏给出的端口号（例如 25565）。</p>
+          <p class="desc-line">2. 从红石联机官网下载并运行内核（hongshic），让它连接这个端口。</p>
+          <p class="desc-line">3. 内核会打印一个形如 1.2.3.4:34575 的地址，把它发给要一起玩的朋友。</p>
+          <p class="desc-line">4. 朋友在游戏里选择「直接连接」，粘贴该地址即可加入。</p>
+          <div class="group-title">红石联机官网</div>
+          <p class="desc-line">下载内核、查看使用说明与常见问题都在官网。红石联机是独立第三方服务，与本启动器无隶属关系。</p>
+          <div class="btn-row">
+            <button class="btn primary pressable" id="rsOpen">打开红石联机官网</button>
+            <button class="btn ghost pressable" id="rsCopy">复制官网地址</button>
+          </div>
+          <div class="ro-field" style="margin-top:12px"><code>https://hongshi.site/</code></div>
+        </div>
+
+        <!-- 服务器查询 -->
+        <div class="mp-panel" data-mp-panel="servers">
+          <div class="group-title">保存服务器</div>
+          <div class="group-card">
+            <div class="field-grid">
+              <input id="serverNameInput" maxlength="24" placeholder="服务器名称（可选）" autocomplete="off" />
+              <input id="serverAddrInput" placeholder="地址，例如 mc.example.com 或 1.2.3.4:25565" autocomplete="off" />
+            </div>
+            <div class="btn-row" style="margin-top:10px">
+              <button class="btn primary pressable" id="serverAddBtn">保存服务器</button>
+              <button class="btn ghost pressable" id="serverRefreshAll">刷新状态</button>
+            </div>
+            <p class="field-hint">状态来自 api.mcsrvstat.us 公共接口，部分服务器可能查不到。</p>
+          </div>
+          <div class="group-title row"><span>已保存</span><small id="serverCount">0 个</small></div>
+          <div class="group-card list-card" id="serverList"></div>
+          <div class="group-title">推荐试试</div>
+          <div class="chip-wrap" id="serverSuggestions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 游戏下载 ================= -->
+    <section class="view" id="view-versions">
+      <div class="page">
+        <header class="page-head">
+          <div class="ph-row"><h2>游戏下载</h2></div>
+          <div class="p-tabs" id="versionFilters">
+            <button class="p-tab active pressable" data-filter="release">正式版</button>
+            <button class="p-tab pressable" data-filter="snapshot">快照版</button>
+            <button class="p-tab pressable" data-filter="april_fools">愚人节版</button>
+            <button class="p-tab pressable" data-filter="ancient">远古版</button>
+            <button class="p-tab pressable" data-filter="all">全部</button>
+          </div>
+          <div class="ph-divider"></div>
+        </header>
+        <div class="frame">
+          <div class="frame-head">
+            <h3 id="versionFrameTitle">正式版</h3>
+            <div class="frame-tools">
+              <div class="search-in">
+                <svg viewBox="0 0 24 24" width="15" height="15"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <input id="versionSearch" type="search" placeholder="搜索版本号" autocomplete="off" />
+              </div>
+              <button class="icon-inline pressable" id="versionRefresh" aria-label="刷新版本列表">
+                <svg viewBox="0 0 24 24" width="17" height="17"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="list-hint" id="versionHint">正在读取 Mojang 版本清单…</p>
+          <div class="list" id="versionList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 游戏设置 ================= -->
+    <section class="view" id="view-gamesettings">
+      <div class="page">
+        <header class="page-head">
+          <div class="ph-row"><h2>游戏设置</h2></div>
+          <div class="p-tabs" id="gsTabs">
+            <button class="p-tab active pressable" data-gs="general">通用</button>
+            <button class="p-tab pressable" data-gs="launch">启动与内存</button>
+            <button class="p-tab pressable" data-gs="java">Java</button>
+            <button class="p-tab pressable" data-gs="loader">加载器</button>
+            <button class="p-tab pressable" data-gs="export">导出</button>
+          </div>
+          <div class="ph-divider"></div>
+        </header>
+
+        <div class="gs-panel active" data-gs-panel="general">
+          <div class="group-title">游戏名称</div>
+          <div class="group-card">
+            <div class="ro-field">
+              <span id="gsVersionName">未选择游戏版本</span>
+              <button class="icon-inline pressable" id="gsPickVersion" aria-label="选择版本">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="group-title">描述</div>
+          <div class="group-card">
+            <textarea class="gs-textarea" id="gsDesc" rows="3" placeholder="还没有描述，写点备注方便区分这个游戏。"></textarea>
+            <button class="btn ghost sm pressable" id="gsSaveDesc" style="margin-top:10px">保存描述</button>
+          </div>
+          <div class="group-title">游戏目录</div>
+          <div class="group-card">
+            <div class="ro-field"><code>/storage/emulated/0/CubeAPP</code></div>
+            <p class="field-hint">安卓端由 PojavLauncher / FCL 等运行器管理游戏文件，Cube APP 负责账户、版本与启动前检查。</p>
+          </div>
+          <div class="group-title">创建时间</div>
+          <div class="group-card">
+            <div class="ro-field"><span id="gsCreated">未选择版本</span></div>
           </div>
         </div>
 
-        <div class="section-head"><h3>启动</h3></div>
-        <div class="card setting-card">
-          <div class="setting-row column">
-            <div><b>默认加载器</b><small>新选择的版本会默认使用这个加载器</small></div>
+        <div class="gs-panel" data-gs-panel="launch">
+          <div class="group-title">启动设置</div>
+          <div class="group-card">
+            <div class="set-row">
+              <div><b>启动前检查文件完整性</b><small>启动游戏前校验账户、版本与运行环境</small></div>
+              <button class="switch pressable" id="gsPrecheck" role="switch" aria-checked="true"><i></i></button>
+            </div>
+            <div class="set-row">
+              <div><b>全屏启动</b><small>写入启动摘要，供运行器参考</small></div>
+              <button class="switch pressable" id="gsFullscreen" role="switch" aria-checked="false"><i></i></button>
+            </div>
+            <div class="set-row column">
+              <div class="row-between"><div><b>内存分配</b><small>写入启动摘要，供运行器参考</small></div><span class="value-pill" id="gsMemoryValue">4096 MB</span></div>
+              <input class="range" id="gsMemoryRange" type="range" min="1024" max="8192" step="512" value="4096" />
+            </div>
+          </div>
+        </div>
+
+        <div class="gs-panel" data-gs-panel="java">
+          <div class="group-title">Java</div>
+          <div class="group-card">
+            <div class="set-row">
+              <div><b>所需 Java 版本</b><small id="gsJavaHint">选择版本后显示该版本要求的 Java 大版本。</small></div>
+              <span class="value-pill" id="gsJavaNeed">—</span>
+            </div>
+          </div>
+          <div class="group-title">运行环境</div>
+          <div class="group-card">
+            <div class="set-row">
+              <div><b>Java 版运行器</b><small id="gsJavaEnv">正在检测已安装的 PojavLauncher / FCL / Zalith…</small></div>
+            </div>
+            <button class="btn ghost sm pressable" id="gsOpenGlobalJava">前往全局设置 · Java</button>
+          </div>
+        </div>
+
+        <div class="gs-panel" data-gs-panel="loader">
+          <div class="group-title">加载器</div>
+          <div class="group-card">
+            <div class="chip-wrap" id="gsLoaderChips"></div>
+            <p class="field-hint" id="gsLoaderHint">原版：不加载任何 Mod，直接使用官方版本。</p>
+            <button class="btn primary sm pressable" id="gsLoaderApply" style="margin-top:10px">应用加载器</button>
+          </div>
+        </div>
+
+        <div class="gs-panel" data-gs-panel="export">
+          <div class="group-title">导出设置</div>
+          <div class="group-card">
+            <p class="desc-line">生成当前版本的启动摘要，包含账户类型、UUID、版本、加载器、Java 与内存分配，便于在运行器中手动添加同一账户与版本。</p>
+            <pre class="gs-summary" id="gsSummary">尚未选择版本。</pre>
+            <div class="btn-row">
+              <button class="btn primary pressable" id="gsCopySummary">复制启动摘要</button>
+              <button class="btn ghost pressable" id="gsGoDownload">打开游戏下载</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 资源中心 ================= -->
+    <section class="view" id="view-resources">
+      <div class="page">
+        <header class="page-head">
+          <div class="ph-row"><h2>资源中心</h2></div>
+          <div class="p-tabs" id="resourceTypes">
+            <button class="p-tab active pressable" data-type="mod">模组</button>
+            <button class="p-tab pressable" data-type="modpack">整合包</button>
+            <button class="p-tab pressable" data-type="resourcepack">资源包</button>
+            <button class="p-tab pressable" data-type="shader">光影包</button>
+            <button class="p-tab pressable" data-type="datapack">数据包</button>
+          </div>
+          <div class="ph-divider"></div>
+        </header>
+        <div class="frame">
+          <div class="frame-head">
+            <h3 id="resourceFrameTitle">模组</h3>
+            <div class="frame-tools">
+              <div class="search-in">
+                <svg viewBox="0 0 24 24" width="15" height="15"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <input id="resourceSearch" type="search" placeholder="搜索 Mod / 资源包…" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+          <p class="list-hint" id="resourceHint">点开可查看详情并下载文件，下载目录为手机 Downloads/CubeAPP。</p>
+          <div class="list" id="resourceList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 全局设置 ================= -->
+    <section class="view" id="view-settings">
+      <div class="page">
+        <header class="page-head">
+          <div class="ph-row"><h2>全局设置</h2></div>
+          <div class="p-tabs" id="settingsTabs">
+            <button class="p-tab active pressable" data-st="general">通用</button>
+            <button class="p-tab pressable" data-st="download">下载</button>
+            <button class="p-tab pressable" data-st="launch">启动与内存</button>
+            <button class="p-tab pressable" data-st="java">Java</button>
+            <button class="p-tab pressable" data-st="theme">主题</button>
+            <button class="p-tab pressable" data-st="about">关于</button>
+          </div>
+          <div class="ph-divider"></div>
+        </header>
+
+        <div class="st-panel active" data-st-panel="general">
+          <div class="group-title">Minecraft 目录</div>
+          <div class="group-card">
+            <div class="ro-field"><code>/storage/emulated/0/CubeAPP</code></div>
+            <p class="field-hint">安卓端游戏文件由运行器管理，下载的资源会保存到系统下载目录 Downloads/CubeAPP。</p>
+          </div>
+          <div class="group-title">默认加载器</div>
+          <div class="group-card">
             <div class="chip-wrap" id="defaultLoaderChips">
               <button class="seg-chip pressable" data-loader="vanilla">原版</button>
               <button class="seg-chip pressable" data-loader="fabric">Fabric</button>
@@ -314,40 +448,119 @@
               <button class="seg-chip pressable" data-loader="neoforge">NeoForge</button>
               <button class="seg-chip pressable" data-loader="quilt">Quilt</button>
             </div>
-          </div>
-          <div class="setting-row column">
-            <div class="row-between"><div><b>内存分配</b><small>写入启动摘要，供运行器参考</small></div><span class="value-pill" id="memoryValue">4096 MB</span></div>
-            <input class="range" id="memoryRange" type="range" min="1024" max="8192" step="512" value="4096" />
-          </div>
-          <div class="setting-row">
-            <div><b>启动前检查</b><small>启动游戏前校验账户、版本与运行环境</small></div>
-            <button class="switch pressable" id="precheckSwitch" role="switch" aria-checked="true"><i></i></button>
+            <p class="field-hint">新选择的版本会默认使用这个加载器。</p>
           </div>
         </div>
 
-        <div class="section-head"><h3>运行环境</h3></div>
-        <div class="card setting-card">
-          <div class="setting-row">
-            <div><b>Java 版运行器</b><small id="launcherEnvText">正在检测已安装的 PojavLauncher / FCL / Zalith…</small></div>
-            <button class="btn ghost pressable" id="detectLauncherBtn">重新检测</button>
+        <div class="st-panel" data-st-panel="download">
+          <div class="group-title">下载设置</div>
+          <div class="group-card">
+            <div class="set-row">
+              <div><b>游戏下载源</b><small>版本清单来自 Mojang 官方 piston-meta 与 Fabric / Quilt 官方接口</small></div>
+              <span class="value-pill">官方源优先</span>
+            </div>
+            <div class="set-row">
+              <div><b>文件保存位置</b><small>Mod、整合包、资源包、光影与数据包下载后保存在系统下载目录</small></div>
+              <span class="value-pill">Downloads/CubeAPP</span>
+            </div>
           </div>
-          <button class="list-row pressable" id="dlPojav"><span>下载 PojavLauncher</span><small>GitHub Releases ›</small></button>
-          <button class="list-row pressable" id="dlFcl"><span>下载 Fold Craft Launcher</span><small>GitHub Releases ›</small></button>
         </div>
 
-        <div class="section-head"><h3>数据</h3></div>
-        <div class="card setting-card">
-          <button class="list-row pressable" id="meClearData"><span>清空本地数据</span><small>账户、服务器、版本与设置 ›</small></button>
+        <div class="st-panel" data-st-panel="launch">
+          <div class="group-title">启动与内存</div>
+          <div class="group-card">
+            <div class="set-row column">
+              <div class="row-between"><div><b>内存分配</b><small>写入启动摘要，供运行器参考</small></div><span class="value-pill" id="memoryValue">4096 MB</span></div>
+              <input class="range" id="memoryRange" type="range" min="1024" max="8192" step="512" value="4096" />
+            </div>
+            <div class="set-row">
+              <div><b>启动前检查</b><small>启动游戏前校验账户、版本与运行环境</small></div>
+              <button class="switch pressable" id="precheckSwitch" role="switch" aria-checked="true"><i></i></button>
+            </div>
+          </div>
         </div>
 
-        <div class="section-head"><h3>关于</h3></div>
-        <div class="card setting-card">
-          <button class="list-row pressable" id="meWebsite"><span>访问官网</span><small>cn0323.github.io/Cube-launcher ›</small></button>
-          <button class="list-row pressable" id="meGithub"><span>GitHub 仓库</span><small>Cube-launcher ›</small></button>
-          <button class="list-row pressable" id="meReleases"><span>检查桌面端更新</span><small>查看 GitHub Releases ›</small></button>
-          <button class="list-row pressable" id="meShare"><span>分享 Cube APP</span><small>告诉朋友 ›</small></button>
+        <div class="st-panel" data-st-panel="java">
+          <div class="group-title">Java</div>
+          <div class="group-card">
+            <div class="set-row">
+              <div><b>Java 版运行器</b><small id="launcherEnvText">正在检测已安装的 PojavLauncher / FCL / Zalith…</small></div>
+              <button class="btn ghost sm pressable" id="detectLauncherBtn">重新检测</button>
+            </div>
+            <div class="btn-row" style="margin-top:10px">
+              <button class="btn ghost sm pressable" id="dlPojav">下载 PojavLauncher</button>
+              <button class="btn ghost sm pressable" id="dlFcl">下载 Fold Craft Launcher</button>
+            </div>
+          </div>
         </div>
-        <p class="footnote">Cube APP 与 Mojang Studios 无隶属关系，Minecraft 是 Mojang Studios 的商标。<br />手机端运行 Minecraft Java 版需要设备已安装 PojavLauncher / Fold Craft Launcher 等自带 Java 运行时的启动器，Cube APP 会完成账户、版本与启动前检查并自动唤起它。</p>
+
+        <div class="st-panel" data-st-panel="theme">
+          <div class="group-title">启动器外观</div>
+          <div class="group-card">
+            <div class="set-row">
+              <div><b>外观设置</b><small>跟随系统或手动选择深浅色</small></div>
+              <div class="seg-group" id="themeSeg">
+                <button class="seg pressable" data-theme-mode="auto">跟随系统</button>
+                <button class="seg pressable" data-theme-mode="light">浅色</button>
+                <button class="seg pressable" data-theme-mode="dark">深色</button>
+              </div>
+            </div>
+          </div>
+          <div class="group-title">强调色</div>
+          <div class="group-card">
+            <div class="set-row">
+              <div><b>启动器强调色</b><small>导航、按钮与高亮颜色</small></div>
+              <div class="swatches" id="accentSwatches"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-panel" data-st-panel="about">
+          <div class="group-title">启动器版本</div>
+          <div class="group-card">
+            <div class="about-row">
+              <img class="about-icon" src="icon.png" alt="Cube APP 图标" />
+              <div class="about-main">
+                <b>Cube APP</b>
+                <small>版本 <span id="appVersionText">1.1.2</span> · <span id="deviceName">Android</span></small>
+              </div>
+              <span class="value-pill">GPL-3.0</span>
+            </div>
+            <div class="btn-col" style="margin-top:12px">
+              <button class="btn ghost sm pressable" id="meWebsite">访问官网</button>
+              <button class="btn ghost sm pressable" id="meGithub">GitHub 仓库</button>
+              <button class="btn ghost sm pressable" id="meReleases">检查桌面端更新</button>
+              <button class="btn ghost sm pressable" id="meShare">分享 Cube APP</button>
+            </div>
+          </div>
+          <div class="group-title">数据</div>
+          <div class="group-card">
+            <div class="set-row">
+              <div><b>清空本地数据</b><small>账户、服务器、版本与设置</small></div>
+              <button class="btn danger sm pressable" id="meClearData">清空</button>
+            </div>
+          </div>
+          <p class="footnote">Cube APP 与 Mojang Studios 无隶属关系，Minecraft 是 Mojang Studios 的商标。<br />手机端运行 Minecraft Java 版需要设备已安装 PojavLauncher / Fold Craft Launcher 等自带 Java 运行时的启动器，Cube APP 会完成账户、版本与启动前检查并自动唤起它。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 下载 ================= -->
+    <section class="view" id="view-tasks">
+      <div class="page">
+        <header class="page-head">
+          <div class="ph-row"><h2>下载</h2></div>
+          <div class="ph-divider"></div>
+        </header>
+        <div class="frame">
+          <div class="frame-head">
+            <h3>下载</h3>
+            <div class="frame-tools">
+              <button class="btn ghost sm pressable" id="tasksClear">清空记录</button>
+            </div>
+          </div>
+          <div id="taskList" class="list"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -355,8 +568,7 @@
   <!-- 通用弹层 -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal" id="modal" role="dialog" aria-modal="true">
-      <div class="modal-grab"></div>
-      <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn pressable" id="modalClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="17" height="17"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
+      <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-inline pressable" id="modalClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
       <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
@@ -371,7 +583,7 @@
         <span class="petal p1"></span><span class="petal p2"></span><span class="petal p3"></span><span class="petal p4"></span>
         <svg class="arc" viewBox="0 0 76 76" width="76" height="76"><path d="M43.4 17.7 A21 21 0 0 1 43.4 58.3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" /></svg>
       </div>
-      <div class="lo-face" id="loFaceWrap"><img id="loFace" alt="" draggable="false" /></div>
+      <div class="lo-face hidden" id="loFaceWrap"><img id="loFace" alt="" draggable="false" /></div>
       <h2 class="lo-title" id="loTitle">正在初始化...</h2>
       <p class="lo-sub" id="loSub">正在准备启动环境</p>
       <div class="lo-steps" id="loSteps"></div>
@@ -381,6 +593,6 @@
 
   <div class="toast" id="toast"></div>
 </div>
-<script src="app.js?v=1.1.1"></script>
+<script src="app.js?v=1.1.2"></script>
 </body>
 </html>
