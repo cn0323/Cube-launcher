@@ -5,6 +5,7 @@
  */
 
 using System.Windows;
+using System.Windows.Media;
 using Launcher.Domain.Models;
 
 namespace Launcher.App.Services;
@@ -45,6 +46,8 @@ internal sealed class ThemeResourceLayerManager
     private ResourceDictionary? imageBlurLayer;
     private ResourceDictionary? liquidGlassLayer;
     private string? liquidGlassLayerSource;
+    private ResourceDictionary? festivalLayer;
+    private string? festivalLayerId;
 
     public ThemeResourceLayerManager()
         : this(source => new ResourceDictionary { Source = new Uri(source, UriKind.Absolute) })
@@ -81,6 +84,7 @@ internal sealed class ThemeResourceLayerManager
                 dictionaries[accentIndex] = nextAccentLayer;
             accentLayer = nextAccentLayer;
             RefreshLiquidGlassLayer(dictionaries, theme, liquidGlassEnabled);
+            RefreshFestivalLayer(dictionaries);
             return;
         }
 
@@ -106,6 +110,70 @@ internal sealed class ThemeResourceLayerManager
         }
 
         RefreshLiquidGlassLayer(dictionaries, theme, liquidGlassEnabled);
+        RefreshFestivalLayer(dictionaries);
+    }
+
+    /// <summary>
+    /// 设置节日主题覆盖层。传入 null 会移除节日层。
+    /// 节日层覆盖强调色，让启动器在节日期间整体染上节日色彩。
+    /// </summary>
+    public void SetFestival(ResourceDictionary applicationResources, FestivalInfo? festival)
+    {
+        ArgumentNullException.ThrowIfNull(applicationResources);
+        var dictionaries = applicationResources.MergedDictionaries;
+        var nextId = festival?.Id;
+        if (string.Equals(festivalLayerId, nextId, StringComparison.Ordinal))
+            return;
+
+        // 无论切换还是移除，先摘掉旧层。
+        if (festivalLayer is not null)
+            dictionaries.Remove(festivalLayer);
+
+        festivalLayerId = nextId;
+        festivalLayer = festival is null ? null : CreateFestivalDictionary(festival);
+        if (festivalLayer is not null)
+            dictionaries.Add(festivalLayer);
+    }
+
+    private static ResourceDictionary CreateFestivalDictionary(FestivalInfo festival)
+    {
+        var color = ParseHex(festival.AccentHex);
+        var dict = new ResourceDictionary();
+        dict["Brush.Festival.Accent"] = new SolidColorBrush(color);
+        dict["Brush.Festival.Accent.Soft"] = new SolidColorBrush(Color.FromArgb(0x33, color.R, color.G, color.B));
+        dict["Brush.Accent.Primary"] = new SolidColorBrush(color);
+        dict["Brush.Accent.Hover"] = new SolidColorBrush(AdjustLightness(color, 1.12));
+        dict["Brush.Accent.Pressed"] = new SolidColorBrush(AdjustLightness(color, 0.86));
+        dict["Brush.Accent.Border"] = new SolidColorBrush(Color.FromArgb(0x66, color.R, color.G, color.B));
+        return dict;
+    }
+
+    private static Color ParseHex(string hex)
+    {
+        var text = hex.TrimStart('#');
+        if (text.Length == 6)
+            text = "FF" + text;
+        if (text.Length != 8 || !byte.TryParse(text[..2], System.Globalization.NumberStyles.HexNumber, null, out var a)
+            || !byte.TryParse(text[2..4], System.Globalization.NumberStyles.HexNumber, null, out var r)
+            || !byte.TryParse(text[4..6], System.Globalization.NumberStyles.HexNumber, null, out var g)
+            || !byte.TryParse(text[6..8], System.Globalization.NumberStyles.HexNumber, null, out var b))
+            return Color.FromRgb(0x21, 0x96, 0xF3);
+        return Color.FromArgb(a, r, g, b);
+    }
+
+    private static Color AdjustLightness(Color color, double factor)
+    {
+        byte Clamp(double v) => (byte)Math.Clamp((int)Math.Round(v), 0, 255);
+        return Color.FromArgb(color.A, Clamp(color.R * factor), Clamp(color.G * factor), Clamp(color.B * factor));
+    }
+
+    private void RefreshFestivalLayer(ICollection<ResourceDictionary> dictionaries)
+    {
+        if (festivalLayer is null)
+            return;
+        // 每次主题重排后都把节日层挪到最后，确保覆盖强调色。
+        dictionaries.Remove(festivalLayer);
+        dictionaries.Add(festivalLayer);
     }
 
     /// <summary>

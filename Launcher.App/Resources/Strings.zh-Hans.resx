@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -1569,4 +1569,40 @@
   <data name="Home_MercyBellReached" xml:space="preserve"><value>目标达成</value></data>
   <data name="Home_GreetingFormat" xml:space="preserve"><value>你好，{0}</value></data>
   <data name="Home_GreetingGuest" xml:space="preserve"><value>你好</value></data>
+  <data name="Download_BedrockCategory" xml:space="preserve"><value>基岩版/Rust版</value></data>
+  <data name="Download_BedrockSectionTitle" xml:space="preserve"><value>基岩版与 Rust 版</value></data>
+  <data name="Download_BedrockSectionDescription" xml:space="preserve"><value>选择适合你的版本，一键前往官网或下载页。这些客户端由各自的社区与官方团队维护。</value></data>
+  <data name="Download_BedrockNotice" xml:space="preserve"><value>提示：Cube Launcher 不内置这些游戏，也不捆绑任何游戏文件。Horizon 与 Cinnabar 为非官方开源项目，需自备正版 Minecraft；启动器仅提供引导跳转。</value></data>
+  <data name="Download_BedrockHorizonDesc" xml:space="preserve"><value>用 Rust 从零重写的 Java 版 26.3，读取原版存档、连接 Java 服务器，帧率更高。</value></data>
+  <data name="Download_BedrockCinnabarDesc" xml:space="preserve"><value>用 Rust 重写的基岩版客户端，可连真实基岩服务器、Realms 与好友世界，启动更快。</value></data>
+  <data name="Download_BedrockOfficialDesc" xml:space="preserve"><value>Mojang 官方基岩版（C++），Windows 通过微软商店安装，支持跨平台联机。</value></data>
+  <data name="Download_BedrockRequiresJava" xml:space="preserve"><value>需要：正版 Java 版账号（用于获取游戏文件）</value></data>
+  <data name="Download_BedrockRequiresBedrock" xml:space="preserve"><value>需要：正版 Minecraft（首次启动下载官方资源包）</value></data>
+  <data name="Download_BedrockRequiresAccount" xml:space="preserve"><value>需要：微软账号（可通过商店购买）</value></data>
+  <data name="Download_BedrockOpenOfficial" xml:space="preserve"><value>访问官网</value></data>
+  <data name="Download_BedrockOpenDownload" xml:space="preserve"><value>前往下载</value></data>
+  <data name="Status_OpenExternalLinkFailed" xml:space="preserve"><value>无法打开链接，请检查默认浏览器设置。</value></data>
+  <data name="Festival_MenuTitle" xml:space="preserve"><value>节日菜单</value></data>
+  <data name="Festival_ActivePrefix" xml:space="preserve"><value>今日节日</value></data>
+  <data name="Festival_NoFestival" xml:space="preserve"><value>当前没有节日，节日菜单会在节日期间自动出现。</value></data>
+  <data name="Festival_ChristmasName" xml:space="preserve"><value>圣诞节</value></data>
+  <data name="Festival_ChristmasGreeting" xml:space="preserve"><value>🎄 圣诞快乐！愿你的方块世界充满温暖与惊喜。</value></data>
+  <data name="Festival_NewYearName" xml:space="preserve"><value>元旦</value></data>
+  <data name="Festival_NewYearGreeting" xml:space="preserve"><value>🎉 新年快乐！新的一年，继续探索无限世界。</value></data>
+  <data name="Festival_SpringFestivalName" xml:space="preserve"><value>春节</value></data>
+  <data name="Festival_SpringFestivalGreeting" xml:space="preserve"><value>🧧 春节快乐！祝你新年大吉，心想事成。</value></data>
+  <data name="Festival_HalloweenName" xml:space="preserve"><value>万圣节</value></data>
+  <data name="Festival_HalloweenGreeting" xml:space="preserve"><value>🎃 万圣节快乐！小心夜晚的怪物出没。</value></data>
+  <data name="Festival_AprilFoolsName" xml:space="preserve"><value>愚人节</value></data>
+  <data name="Festival_AprilFoolsGreeting" xml:space="preserve"><value>🃏 愚人节快乐！今天的世界有点不一样。</value></data>
+  <data name="Festival_ChildrensDayName" xml:space="preserve"><value>儿童节</value></data>
+  <data name="Festival_ChildrensDayGreeting" xml:space="preserve"><value>🎈 儿童节快乐！保持好奇，尽情创造。</value></data>
+  <data name="Festival_MidAutumnName" xml:space="preserve"><value>中秋节</value></data>
+  <data name="Festival_MidAutumnGreeting" xml:space="preserve"><value>🌕 中秋快乐！但愿人长久，千里共婵娟。</value></data>
+  <data name="Festival_NationalDayName" xml:space="preserve"><value>国庆节</value></data>
+  <data name="Festival_NationalDayGreeting" xml:space="preserve"><value>🇨🇳 国庆快乐！祝祖国繁荣昌盛。</value></data>
+  <data name="Festival_ValentinesName" xml:space="preserve"><value>情人节</value></data>
+  <data name="Festival_ValentinesGreeting" xml:space="preserve"><value>❤️ 情人节快乐！和你喜欢的人一起建造美好世界。</value></data>
+  <data name="Festival_LaborDayName" xml:space="preserve"><value>劳动节</value></data>
+  <data name="Festival_LaborDayGreeting" xml:space="preserve"><value>🔨 劳动节快乐！辛苦了，好好休息一下。</value></data>
 </root>

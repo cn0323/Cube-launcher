@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Cube Launcher
  * Copyright (C) 2026 重念
  *
@@ -28,6 +28,9 @@ public static class Strings
 
     private static string Get(string name) => ResourceManager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
     private static string Get(string name, CultureInfo culture) => ResourceManager.GetString(name, culture) ?? name;
+
+    /// <summary>按资源键名动态取值，供节日菜单等数据驱动的场景使用。</summary>
+    public static string ForKey(string key) => Get(key);
 
     public static string App_Title => Get(nameof(App_Title));
     public static string MicrosoftLogin_BrowserCompletionHeading => Get(nameof(MicrosoftLogin_BrowserCompletionHeading));
@@ -1605,4 +1608,40 @@ public static class Strings
     public static string Onboarding_ThemeDarkDescription => Get(nameof(Onboarding_ThemeDarkDescription));
     public static string Onboarding_ThemeSystem => Get(nameof(Onboarding_ThemeSystem));
     public static string Onboarding_ThemeSystemDescription => Get(nameof(Onboarding_ThemeSystemDescription));
+    public static string Download_BedrockCategory => Get(nameof(Download_BedrockCategory));
+    public static string Download_BedrockSectionTitle => Get(nameof(Download_BedrockSectionTitle));
+    public static string Download_BedrockSectionDescription => Get(nameof(Download_BedrockSectionDescription));
+    public static string Download_BedrockNotice => Get(nameof(Download_BedrockNotice));
+    public static string Download_BedrockHorizonDesc => Get(nameof(Download_BedrockHorizonDesc));
+    public static string Download_BedrockCinnabarDesc => Get(nameof(Download_BedrockCinnabarDesc));
+    public static string Download_BedrockOfficialDesc => Get(nameof(Download_BedrockOfficialDesc));
+    public static string Download_BedrockRequiresJava => Get(nameof(Download_BedrockRequiresJava));
+    public static string Download_BedrockRequiresBedrock => Get(nameof(Download_BedrockRequiresBedrock));
+    public static string Download_BedrockRequiresAccount => Get(nameof(Download_BedrockRequiresAccount));
+    public static string Download_BedrockOpenOfficial => Get(nameof(Download_BedrockOpenOfficial));
+    public static string Download_BedrockOpenDownload => Get(nameof(Download_BedrockOpenDownload));
+    public static string Status_OpenExternalLinkFailed => Get(nameof(Status_OpenExternalLinkFailed));
+    public static string Festival_MenuTitle => Get(nameof(Festival_MenuTitle));
+    public static string Festival_ActivePrefix => Get(nameof(Festival_ActivePrefix));
+    public static string Festival_NoFestival => Get(nameof(Festival_NoFestival));
+    public static string Festival_ChristmasName => Get(nameof(Festival_ChristmasName));
+    public static string Festival_ChristmasGreeting => Get(nameof(Festival_ChristmasGreeting));
+    public static string Festival_NewYearName => Get(nameof(Festival_NewYearName));
+    public static string Festival_NewYearGreeting => Get(nameof(Festival_NewYearGreeting));
+    public static string Festival_SpringFestivalName => Get(nameof(Festival_SpringFestivalName));
+    public static string Festival_SpringFestivalGreeting => Get(nameof(Festival_SpringFestivalGreeting));
+    public static string Festival_HalloweenName => Get(nameof(Festival_HalloweenName));
+    public static string Festival_HalloweenGreeting => Get(nameof(Festival_HalloweenGreeting));
+    public static string Festival_AprilFoolsName => Get(nameof(Festival_AprilFoolsName));
+    public static string Festival_AprilFoolsGreeting => Get(nameof(Festival_AprilFoolsGreeting));
+    public static string Festival_ChildrensDayName => Get(nameof(Festival_ChildrensDayName));
+    public static string Festival_ChildrensDayGreeting => Get(nameof(Festival_ChildrensDayGreeting));
+    public static string Festival_MidAutumnName => Get(nameof(Festival_MidAutumnName));
+    public static string Festival_MidAutumnGreeting => Get(nameof(Festival_MidAutumnGreeting));
+    public static string Festival_NationalDayName => Get(nameof(Festival_NationalDayName));
+    public static string Festival_NationalDayGreeting => Get(nameof(Festival_NationalDayGreeting));
+    public static string Festival_ValentinesName => Get(nameof(Festival_ValentinesName));
+    public static string Festival_ValentinesGreeting => Get(nameof(Festival_ValentinesGreeting));
+    public static string Festival_LaborDayName => Get(nameof(Festival_LaborDayName));
+    public static string Festival_LaborDayGreeting => Get(nameof(Festival_LaborDayGreeting));
 }

@@ -346,6 +346,9 @@ public partial class App : System.Windows.Application
                 mainViewModel.Settings.LauncherBackgroundEffect,
                 mainViewModel.Settings.EnableImageBackgroundControlBlur);
             themeService.ApplyLiquidGlass(mainViewModel.Settings.EnableLiquidGlass);
+            // 节日期间自动叠加节日主题（含节日菜单入口）。
+            themeService.ApplyFestival(FestivalService.GetCurrentFestival());
+            mainViewModel.RefreshFestivalState();
             var mainWindow = serviceProvider.GetRequiredService<MainWindow>();
             serviceProvider.GetRequiredService<MainWindowPlacementService>()
                 .Restore(mainWindow, mainViewModel.Settings);

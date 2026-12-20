@@ -89,9 +89,11 @@ public sealed class InfoSettingsUpdateMarkdownTests
         public EffectiveTheme EffectiveTheme => EffectiveTheme.Dark;
         public string BackgroundEffect => string.Empty;
         public bool IsLiquidGlassEnabled => false;
+        public FestivalInfo? CurrentFestival => null;
         public event EventHandler<EffectiveThemeChangedEventArgs>? EffectiveThemeChanged { add { } remove { } }
         public event EventHandler<BackgroundEffectChangedEventArgs>? BackgroundEffectChanged { add { } remove { } }
         public event EventHandler<LiquidGlassChangedEventArgs>? LiquidGlassChanged { add { } remove { } }
+        public void ApplyFestival(FestivalInfo? festival) { }
         public void ApplyPreference(string? theme, bool followSystem, int backgroundOpacityPercent) { }
         public void ApplyAccent(string? accentColor) { }
         public void ApplyBackgroundOpacity(int opacityPercent) { }

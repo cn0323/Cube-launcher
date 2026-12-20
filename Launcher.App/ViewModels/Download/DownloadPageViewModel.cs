@@ -42,6 +42,9 @@ public sealed partial class DownloadPageViewModel : ObservableObject, IDisposabl
     private CancellationTokenSource? optionsNavigationCancellation;
 
     [ObservableProperty]
+    private bool isBedrockCategorySelected;
+
+    [ObservableProperty]
     private DownloadPageStep currentStep = DownloadPageStep.VersionList;
 
     [ObservableProperty]
@@ -101,7 +104,8 @@ public sealed partial class DownloadPageViewModel : ObservableObject, IDisposabl
         IModrinthService? modrinthService = null,
         ILogger<DownloadLocalImportDialogViewModel>? localImportLogger = null,
         ILogger<DownloadInstallViewModel>? installLogger = null,
-        ILogger<DownloadPageViewModel>? logger = null)
+        ILogger<DownloadPageViewModel>? logger = null,
+        IExternalLinkService? externalLinkService = null)
     {
         this.floatingMessageService = floatingMessageService;
         this.downloadTasksPage = downloadTasksPage;
@@ -135,9 +139,13 @@ public sealed partial class DownloadPageViewModel : ObservableObject, IDisposabl
             existingFilePathValidator,
             localImportLogger);
 
+        BedrockEdition = new BedrockEditionViewModel(
+            externalLinkService ?? new ExternalLinkService(),
+            floatingMessageService);
         VersionList.VersionSelected += VersionList_VersionSelected;
         VersionList.LocalImportRequested += VersionList_LocalImportRequested;
         VersionList.CategoryContentRefreshRequested += VersionList_CategoryContentRefreshRequested;
+        VersionList.BedrockCategorySelectionChanged += VersionList_BedrockCategorySelectionChanged;
         VersionList.PropertyChanged += VersionList_PropertyChanged;
         InstanceOptions.InstallAvailabilityChanged += InstanceOptions_InstallAvailabilityChanged;
         InstallState.InstanceInstalled += InstallState_InstanceInstalled;
@@ -148,6 +156,8 @@ public sealed partial class DownloadPageViewModel : ObservableObject, IDisposabl
     public event EventHandler<GameInstance>? InstanceInstalled;
 
     public DownloadVersionListViewModel VersionList { get; }
+
+    public BedrockEditionViewModel BedrockEdition { get; }
 
     public DownloadInstanceOptionsViewModel InstanceOptions { get; }
 
@@ -161,7 +171,7 @@ public sealed partial class DownloadPageViewModel : ObservableObject, IDisposabl
 
     public bool IsInstanceOptionsStep => CurrentStep is DownloadPageStep.InstanceOptions;
 
-    public bool IsDownloadContentVisible => IsInstanceOptionsStep || VersionList.HasVisibleVersions;
+    public bool IsDownloadContentVisible => IsInstanceOptionsStep || IsBedrockCategorySelected || VersionList.HasVisibleVersions;
 
     public bool CanInstallSelectedVersion => InstanceOptions.CanInstall;
 

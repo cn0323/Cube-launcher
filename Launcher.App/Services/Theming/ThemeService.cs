@@ -69,6 +69,8 @@ public sealed class ThemeService : IThemeService, IDisposable
 
     public bool IsLiquidGlassEnabled => isLiquidGlassEnabled;
 
+    public FestivalInfo? CurrentFestival { get; private set; }
+
     public event EventHandler<EffectiveThemeChangedEventArgs>? EffectiveThemeChanged;
 
     public event EventHandler<BackgroundEffectChangedEventArgs>? BackgroundEffectChanged;
@@ -150,6 +152,15 @@ public sealed class ThemeService : IThemeService, IDisposable
 
         if (changed)
             LiquidGlassChanged?.Invoke(this, new LiquidGlassChangedEventArgs(enabled));
+    }
+
+    public void ApplyFestival(FestivalInfo? festival)
+    {
+        CurrentFestival = festival;
+        var application = global::System.Windows.Application.Current;
+        if (application is null)
+            return;
+        uiDispatcher.Invoke(() => resourceLayerManager.SetFestival(application.Resources, festival));
     }
 
     public void Dispose()

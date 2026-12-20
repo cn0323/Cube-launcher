@@ -64,6 +64,18 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool isMenuExpanded;
 
+    /// <summary>当前节日（节日期间非空），驱动节日菜单入口与主题。</summary>
+    public FestivalInfo? CurrentFestival => themeService.CurrentFestival;
+
+    public bool HasFestival => CurrentFestival is not null;
+
+    [ObservableProperty]
+    private bool isFestivalMenuOpen;
+
+    public string FestivalMenuTitle => Strings.Festival_MenuTitle;
+
+    public string FestivalNoFestivalText => Strings.Festival_NoFestival;
+
     /// <summary>
     /// 当前是否为浅色主题。标题栏的切换按钮据此显示太阳或月亮图标。
     /// </summary>
@@ -252,6 +264,26 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void UpdateThemeToggleState() =>
         IsLightTheme = themeService.EffectiveTheme == global::Launcher.App.Services.EffectiveTheme.Light;
+
+    /// <summary>节日主题在启动后应用，这里统一通知 Shell 刷新节日入口状态。</summary>
+    public void RefreshFestivalState()
+    {
+        OnPropertyChanged(nameof(CurrentFestival));
+        OnPropertyChanged(nameof(HasFestival));
+        IsFestivalMenuOpen = false;
+    }
+
+    [RelayCommand]
+    private void ToggleFestivalMenu()
+    {
+        IsFestivalMenuOpen = !IsFestivalMenuOpen;
+    }
+
+    [RelayCommand]
+    private void CloseFestivalMenu()
+    {
+        IsFestivalMenuOpen = false;
+    }
 
     [RelayCommand]
     public async Task InitializeAsync()

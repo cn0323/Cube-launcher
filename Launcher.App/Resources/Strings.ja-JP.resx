@@ -4136,4 +4136,40 @@
   <data name="Onboarding_ThemeDarkDescription" xml:space="preserve"><value>夜でも目が疲れにくい</value></data>
   <data name="Onboarding_ThemeSystem" xml:space="preserve"><value>システムに従う</value></data>
   <data name="Onboarding_ThemeSystemDescription" xml:space="preserve"><value>Windows の設定に合わせる</value></data>
+  <data name="Download_BedrockCategory" xml:space="preserve"><value>Bedrock / Rust版</value></data>
+  <data name="Download_BedrockSectionTitle" xml:space="preserve"><value>Bedrock / Rust エディション</value></data>
+  <data name="Download_BedrockSectionDescription" xml:space="preserve"><value>自分に合うエディションを選び、公式サイトやダウンロードページへ移動できます。</value></data>
+  <data name="Download_BedrockNotice" xml:space="preserve"><value>注意：Cube Launcher はこれらのゲームを内蔵しません。Horizon と Cinnabar は非公式のオープンソースプロジェクトで、正規版の Minecraft が必要です。</value></data>
+  <data name="Download_BedrockHorizonDesc" xml:space="preserve"><value>Rust で一から書き直した Java 版 26.3。純正ワールドを読み込み、Java サーバーに接続でき、高フレームレートで動作。</value></data>
+  <data name="Download_BedrockCinnabarDesc" xml:space="preserve"><value>Rust で書き直した Bedrock 版クライアント。実際の Bedrock サーバーや Realms、友人のワールドに高速に接続できます。</value></data>
+  <data name="Download_BedrockOfficialDesc" xml:space="preserve"><value>Mojang 公式の Bedrock 版（C++）。Windows では Microsoft Store からインストールし、クロスプラットフォームで遊べます。</value></data>
+  <data name="Download_BedrockRequiresJava" xml:space="preserve"><value>必要：正規版 Java Edition アカウント</value></data>
+  <data name="Download_BedrockRequiresBedrock" xml:space="preserve"><value>必要：正規版の Minecraft</value></data>
+  <data name="Download_BedrockRequiresAccount" xml:space="preserve"><value>必要：Microsoft アカウント</value></data>
+  <data name="Download_BedrockOpenOfficial" xml:space="preserve"><value>公式サイトへ</value></data>
+  <data name="Download_BedrockOpenDownload" xml:space="preserve"><value>ダウンロードへ</value></data>
+  <data name="Status_OpenExternalLinkFailed" xml:space="preserve"><value>リンクを開けませんでした。既定のブラウザ設定を確認してください。</value></data>
+  <data name="Festival_MenuTitle" xml:space="preserve"><value>フェスティバルメニュー</value></data>
+  <data name="Festival_ActivePrefix" xml:space="preserve"><value>本日のイベント</value></data>
+  <data name="Festival_NoFestival" xml:space="preserve"><value>本日はイベントがありません。祝日期間中は自動的に表示されます。</value></data>
+  <data name="Festival_ChristmasName" xml:space="preserve"><value>クリスマス</value></data>
+  <data name="Festival_ChristmasGreeting" xml:space="preserve"><value>🎄 メリークリスマス！あなたのブロックの世界が温かさと驚きに溢れますように。</value></data>
+  <data name="Festival_NewYearName" xml:space="preserve"><value>元日</value></data>
+  <data name="Festival_NewYearGreeting" xml:space="preserve"><value>🎉 ハッピーニューイヤー！新しい年も無限の世界を探検しましょう。</value></data>
+  <data name="Festival_SpringFestivalName" xml:space="preserve"><value>春節</value></data>
+  <data name="Festival_SpringFestivalGreeting" xml:space="preserve"><value>🧧 春節おめでとう！幸運と幸福をお祈りします。</value></data>
+  <data name="Festival_HalloweenName" xml:space="preserve"><value>ハロウィン</value></data>
+  <data name="Festival_HalloweenGreeting" xml:space="preserve"><value>🎃 ハッピーハロウィン！夜のモンスターにご注意を。</value></data>
+  <data name="Festival_AprilFoolsName" xml:space="preserve"><value>エイプリルフール</value></data>
+  <data name="Festival_AprilFoolsGreeting" xml:space="preserve"><value>🃏 エイプリルフール！今日の世界は少し違います。</value></data>
+  <data name="Festival_ChildrensDayName" xml:space="preserve"><value>こどもの日</value></data>
+  <data name="Festival_ChildrensDayGreeting" xml:space="preserve"><value>🎈 こどもの日おめでとう！好奇心を持って創造しましょう。</value></data>
+  <data name="Festival_MidAutumnName" xml:space="preserve"><value>中秋節</value></data>
+  <data name="Festival_MidAutumnGreeting" xml:space="preserve"><value>🌕 中秋節おめでとう！遠く離れても同じ月を眺めましょう。</value></data>
+  <data name="Festival_NationalDayName" xml:space="preserve"><value>国慶節</value></data>
+  <data name="Festival_NationalDayGreeting" xml:space="preserve"><value>🇨🇳 国慶節おめでとう！祖国の繁栄をお祈りします。</value></data>
+  <data name="Festival_ValentinesName" xml:space="preserve"><value>バレンタインデー</value></data>
+  <data name="Festival_ValentinesGreeting" xml:space="preserve"><value>❤️ ハッピーバレンタイン！大切な人と素敵な世界を築きましょう。</value></data>
+  <data name="Festival_LaborDayName" xml:space="preserve"><value>労働者の日</value></data>
+  <data name="Festival_LaborDayGreeting" xml:space="preserve"><value>🔨 労働者の日おめでとう！よく働きました、ゆっくり休みましょう。</value></data>
 </root>

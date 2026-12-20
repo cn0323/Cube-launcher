@@ -27,6 +27,8 @@ public interface IThemeService
 
     bool IsLiquidGlassEnabled { get; }
 
+    FestivalInfo? CurrentFestival { get; }
+
     event EventHandler<EffectiveThemeChangedEventArgs>? EffectiveThemeChanged;
 
     event EventHandler<BackgroundEffectChangedEventArgs>? BackgroundEffectChanged;
@@ -45,4 +47,6 @@ public interface IThemeService
     void ApplyBackgroundEffect(string? backgroundEffect, bool enableImageControlBlur);
 
     void ApplyLiquidGlass(bool enabled);
+
+    void ApplyFestival(FestivalInfo? festival);
 }

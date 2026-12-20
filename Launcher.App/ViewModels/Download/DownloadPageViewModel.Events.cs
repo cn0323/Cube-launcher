@@ -37,6 +37,14 @@ private void VersionList_VersionSelected(DownloadMinecraftVersionItem version)
         _ = OpenInstanceOptionsAsync(version);
     }
 
+    private void VersionList_BedrockCategorySelectionChanged(bool isBedrock)
+    {
+        IsBedrockCategorySelected = isBedrock;
+        // 切到基岩版时退出可能残留的实例选项步骤，确认列表可见。
+        if (isBedrock && IsInstanceOptionsStep)
+            CurrentStep = DownloadPageStep.VersionList;
+    }
+
     private async Task OpenInstanceOptionsAsync(DownloadMinecraftVersionItem version)
     {
         // 版本切换会触发 Loader 查询，先取消上一次导航，防止旧结果晚到覆盖当前页。

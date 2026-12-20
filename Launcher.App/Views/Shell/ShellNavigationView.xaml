@@ -254,5 +254,81 @@
                 </Grid>
             </Grid>
         </Border>
+
+        <!-- 节日菜单：节日期间在左上角显示节日徽章，点击弹出祝福卡片。 -->
+        <Grid x:Name="FestivalBadgeHost"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Margin="22,18,0,0"
+              Visibility="Collapsed">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasFestival}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Button x:Name="FestivalBadgeButton"
+                    Command="{Binding ToggleFestivalMenuCommand}"
+                    Cursor="Hand"
+                    ToolTip="{Binding FestivalMenuTitle}"
+                    Padding="10,6">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="16"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{DynamicResource Brush.Accent.Primary}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" Color="#000000" Opacity="0.28" ShadowDepth="3" />
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding CurrentFestival.Emoji}" FontSize="15" Margin="0,0,5,0" />
+                                <TextBlock Text="{Binding CurrentFestival.Name}" FontSize="12" FontWeight="SemiBold" Foreground="White" />
+                            </StackPanel>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <Popup x:Name="FestivalMenuPopup"
+                   Placement="Bottom"
+                   PlacementTarget="{Binding ElementName=FestivalBadgeButton}"
+                   HorizontalOffset="0"
+                   VerticalOffset="8"
+                   AllowsTransparency="True"
+                   StaysOpen="False"
+                   PopupAnimation="Fade"
+                   IsOpen="{Binding IsFestivalMenuOpen, Mode=TwoWay}">
+                <Border CornerRadius="16"
+                        Padding="20"
+                        MinWidth="260"
+                        MaxWidth="320"
+                        Background="{DynamicResource Brush.Surface.Popup}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
+                        BorderThickness="1">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="30" Color="#000000" Opacity="0.35" ShadowDepth="8" />
+                    </Border.Effect>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="{Binding CurrentFestival.Emoji}" FontSize="24" Margin="0,0,8,0" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding FestivalMenuTitle}" FontSize="11"
+                                           Foreground="{DynamicResource Brush.Text.Subtle}" />
+                                <TextBlock Text="{Binding CurrentFestival.Name}" FontSize="17" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Brush.Text.Primary}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Rectangle Height="1" Fill="{DynamicResource Brush.Card.Border}" Margin="0,0,0,12" />
+                        <TextBlock Text="{Binding CurrentFestival.Greeting}"
+                                   FontSize="13" LineHeight="21" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Text.Secondary}" />
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </Grid>
     </Grid>
 </UserControl>

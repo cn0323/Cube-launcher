@@ -169,9 +169,11 @@ public sealed class CustomAccentColorTests
         public EffectiveTheme EffectiveTheme => EffectiveTheme.Dark;
         public string BackgroundEffect => string.Empty;
         public bool IsLiquidGlassEnabled { get; private set; }
+        public FestivalInfo? CurrentFestival => null;
         public event EventHandler<EffectiveThemeChangedEventArgs>? EffectiveThemeChanged { add { } remove { } }
         public event EventHandler<BackgroundEffectChangedEventArgs>? BackgroundEffectChanged { add { } remove { } }
         public event EventHandler<LiquidGlassChangedEventArgs>? LiquidGlassChanged { add { } remove { } }
+        public void ApplyFestival(FestivalInfo? festival) { }
         public void ApplyAccent(string? accentColor) => Accent = accentColor;
         public void ApplyPreference(string? theme, bool followSystem, int backgroundOpacityPercent) { }
         public void ApplyBackgroundOpacity(int opacityPercent) { }

@@ -4136,4 +4136,40 @@ The current game folder will be backed up first.</value>
   <data name="Onboarding_ThemeDarkDescription" xml:space="preserve"><value>Easier on the eyes at night</value></data>
   <data name="Onboarding_ThemeSystem" xml:space="preserve"><value>Follow system</value></data>
   <data name="Onboarding_ThemeSystemDescription" xml:space="preserve"><value>Matches whatever Windows uses</value></data>
+  <data name="Download_BedrockCategory" xml:space="preserve"><value>Bedrock / Rust</value></data>
+  <data name="Download_BedrockSectionTitle" xml:space="preserve"><value>Bedrock &amp; Rust Editions</value></data>
+  <data name="Download_BedrockSectionDescription" xml:space="preserve"><value>Pick the edition that fits you and jump to its official site or download page. Each client is maintained by its own community or official team.</value></data>
+  <data name="Download_BedrockNotice" xml:space="preserve"><value>Note: Cube Launcher does not bundle or run these games. Horizon and Cinnabar are unofficial open-source projects and require your own copy of Minecraft; the launcher only provides links.</value></data>
+  <data name="Download_BedrockHorizonDesc" xml:space="preserve"><value>Minecraft Java 26.3 rewritten from scratch in Rust. Opens vanilla worlds, joins Java servers, and runs at higher frame rates.</value></data>
+  <data name="Download_BedrockCinnabarDesc" xml:space="preserve"><value>A Bedrock Edition client rewritten in Rust. Joins real Bedrock servers, Realms and friends' worlds with faster startup.</value></data>
+  <data name="Download_BedrockOfficialDesc" xml:space="preserve"><value>Mojang's official Bedrock Edition (C++). Install from the Microsoft Store on Windows with cross-platform multiplayer.</value></data>
+  <data name="Download_BedrockRequiresJava" xml:space="preserve"><value>Requires: a licensed Java Edition account</value></data>
+  <data name="Download_BedrockRequiresBedrock" xml:space="preserve"><value>Requires: a licensed copy of Minecraft</value></data>
+  <data name="Download_BedrockRequiresAccount" xml:space="preserve"><value>Requires: a Microsoft account</value></data>
+  <data name="Download_BedrockOpenOfficial" xml:space="preserve"><value>Visit website</value></data>
+  <data name="Download_BedrockOpenDownload" xml:space="preserve"><value>Go to download</value></data>
+  <data name="Status_OpenExternalLinkFailed" xml:space="preserve"><value>Could not open the link. Please check your default browser settings.</value></data>
+  <data name="Festival_MenuTitle" xml:space="preserve"><value>Festival Menu</value></data>
+  <data name="Festival_ActivePrefix" xml:space="preserve"><value>Today's festival</value></data>
+  <data name="Festival_NoFestival" xml:space="preserve"><value>No festival today. The festival menu appears automatically during holidays.</value></data>
+  <data name="Festival_ChristmasName" xml:space="preserve"><value>Christmas</value></data>
+  <data name="Festival_ChristmasGreeting" xml:space="preserve"><value>🎄 Merry Christmas! May your blocky world be full of warmth and surprises.</value></data>
+  <data name="Festival_NewYearName" xml:space="preserve"><value>New Year's Day</value></data>
+  <data name="Festival_NewYearGreeting" xml:space="preserve"><value>🎉 Happy New Year! Keep exploring infinite worlds in the year ahead.</value></data>
+  <data name="Festival_SpringFestivalName" xml:space="preserve"><value>Spring Festival</value></data>
+  <data name="Festival_SpringFestivalGreeting" xml:space="preserve"><value>🧧 Happy Spring Festival! Wishing you luck and happiness.</value></data>
+  <data name="Festival_HalloweenName" xml:space="preserve"><value>Halloween</value></data>
+  <data name="Festival_HalloweenGreeting" xml:space="preserve"><value>🎃 Happy Halloween! Watch out for monsters at night.</value></data>
+  <data name="Festival_AprilFoolsName" xml:space="preserve"><value>April Fools' Day</value></data>
+  <data name="Festival_AprilFoolsGreeting" xml:space="preserve"><value>🃏 Happy April Fools' Day! The world is a little different today.</value></data>
+  <data name="Festival_ChildrensDayName" xml:space="preserve"><value>Children's Day</value></data>
+  <data name="Festival_ChildrensDayGreeting" xml:space="preserve"><value>🎈 Happy Children's Day! Stay curious and keep creating.</value></data>
+  <data name="Festival_MidAutumnName" xml:space="preserve"><value>Mid-Autumn Festival</value></data>
+  <data name="Festival_MidAutumnGreeting" xml:space="preserve"><value>🌕 Happy Mid-Autumn Festival! May we share the same moon near and far.</value></data>
+  <data name="Festival_NationalDayName" xml:space="preserve"><value>National Day</value></data>
+  <data name="Festival_NationalDayGreeting" xml:space="preserve"><value>🇨🇳 Happy National Day! Wishing prosperity to the homeland.</value></data>
+  <data name="Festival_ValentinesName" xml:space="preserve"><value>Valentine's Day</value></data>
+  <data name="Festival_ValentinesGreeting" xml:space="preserve"><value>❤️ Happy Valentine's Day! Build a wonderful world with someone you love.</value></data>
+  <data name="Festival_LaborDayName" xml:space="preserve"><value>Labor Day</value></data>
+  <data name="Festival_LaborDayGreeting" xml:space="preserve"><value>🔨 Happy Labor Day! You've worked hard, take a good rest.</value></data>
 </root>

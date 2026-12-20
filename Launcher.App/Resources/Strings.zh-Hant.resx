@@ -4136,4 +4136,40 @@
   <data name="Onboarding_ThemeDarkDescription" xml:space="preserve"><value>晚上用，眼睛舒服</value></data>
   <data name="Onboarding_ThemeSystem" xml:space="preserve"><value>跟隨系統</value></data>
   <data name="Onboarding_ThemeSystemDescription" xml:space="preserve"><value>系統切什麼就用什麼</value></data>
+  <data name="Download_BedrockCategory" xml:space="preserve"><value>基岩版/Rust版</value></data>
+  <data name="Download_BedrockSectionTitle" xml:space="preserve"><value>基岩版與 Rust 版</value></data>
+  <data name="Download_BedrockSectionDescription" xml:space="preserve"><value>選擇適合你的版本，一鍵前往官網或下載頁。這些用戶端由各自的社群與官方團隊維護。</value></data>
+  <data name="Download_BedrockNotice" xml:space="preserve"><value>提示：Cube Launcher 不內建這些遊戲，也不捆綁任何遊戲檔案。Horizon 與 Cinnabar 為非官方開源專案，需自備正版 Minecraft；啟動器僅提供引導跳轉。</value></data>
+  <data name="Download_BedrockHorizonDesc" xml:space="preserve"><value>用 Rust 從零重寫的 Java 版 26.3，讀取原版存檔、連線 Java 伺服器，幀率更高。</value></data>
+  <data name="Download_BedrockCinnabarDesc" xml:space="preserve"><value>用 Rust 重寫的基岩版用戶端，可連線真實基岩伺服器、Realms 與好友世界，啟動更快。</value></data>
+  <data name="Download_BedrockOfficialDesc" xml:space="preserve"><value>Mojang 官方基岩版（C++），Windows 透過微軟商店安裝，支援跨平台連線。</value></data>
+  <data name="Download_BedrockRequiresJava" xml:space="preserve"><value>需要：正版 Java 版帳號（用於取得遊戲檔案）</value></data>
+  <data name="Download_BedrockRequiresBedrock" xml:space="preserve"><value>需要：正版 Minecraft（首次啟動下載官方資源包）</value></data>
+  <data name="Download_BedrockRequiresAccount" xml:space="preserve"><value>需要：微軟帳號（可透過商店購買）</value></data>
+  <data name="Download_BedrockOpenOfficial" xml:space="preserve"><value>造訪官網</value></data>
+  <data name="Download_BedrockOpenDownload" xml:space="preserve"><value>前往下載</value></data>
+  <data name="Status_OpenExternalLinkFailed" xml:space="preserve"><value>無法開啟連結，請檢查預設瀏覽器設定。</value></data>
+  <data name="Festival_MenuTitle" xml:space="preserve"><value>節日選單</value></data>
+  <data name="Festival_ActivePrefix" xml:space="preserve"><value>今日節日</value></data>
+  <data name="Festival_NoFestival" xml:space="preserve"><value>目前沒有節日，節日選單會在節日期間自動出現。</value></data>
+  <data name="Festival_ChristmasName" xml:space="preserve"><value>聖誕節</value></data>
+  <data name="Festival_ChristmasGreeting" xml:space="preserve"><value>🎄 聖誕快樂！願你的方塊世界充滿溫暖與驚喜。</value></data>
+  <data name="Festival_NewYearName" xml:space="preserve"><value>元旦</value></data>
+  <data name="Festival_NewYearGreeting" xml:space="preserve"><value>🎉 新年快樂！新的一年，繼續探索無限世界。</value></data>
+  <data name="Festival_SpringFestivalName" xml:space="preserve"><value>春節</value></data>
+  <data name="Festival_SpringFestivalGreeting" xml:space="preserve"><value>🧧 春節快樂！祝你新年大吉，心想事成。</value></data>
+  <data name="Festival_HalloweenName" xml:space="preserve"><value>萬聖節</value></data>
+  <data name="Festival_HalloweenGreeting" xml:space="preserve"><value>🎃 萬聖節快樂！小心夜晚的怪物出沒。</value></data>
+  <data name="Festival_AprilFoolsName" xml:space="preserve"><value>愚人節</value></data>
+  <data name="Festival_AprilFoolsGreeting" xml:space="preserve"><value>🃏 愚人節快樂！今天的世界有點不一樣。</value></data>
+  <data name="Festival_ChildrensDayName" xml:space="preserve"><value>兒童節</value></data>
+  <data name="Festival_ChildrensDayGreeting" xml:space="preserve"><value>🎈 兒童節快樂！保持好奇，盡情創造。</value></data>
+  <data name="Festival_MidAutumnName" xml:space="preserve"><value>中秋節</value></data>
+  <data name="Festival_MidAutumnGreeting" xml:space="preserve"><value>🌕 中秋快樂！但願人長久，千里共嬋娟。</value></data>
+  <data name="Festival_NationalDayName" xml:space="preserve"><value>國慶節</value></data>
+  <data name="Festival_NationalDayGreeting" xml:space="preserve"><value>🇨🇳 國慶快樂！祝祖國繁榮昌盛。</value></data>
+  <data name="Festival_ValentinesName" xml:space="preserve"><value>情人節</value></data>
+  <data name="Festival_ValentinesGreeting" xml:space="preserve"><value>❤️ 情人節快樂！和你喜歡的人一起建造美好世界。</value></data>
+  <data name="Festival_LaborDayName" xml:space="preserve"><value>勞動節</value></data>
+  <data name="Festival_LaborDayGreeting" xml:space="preserve"><value>🔨 勞動節快樂！辛苦了，好好休息一下。</value></data>
 </root>

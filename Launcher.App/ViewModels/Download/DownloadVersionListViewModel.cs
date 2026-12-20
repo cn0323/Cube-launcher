@@ -34,6 +34,7 @@ public sealed partial class DownloadVersionListViewModel : ObservableObject, IDi
 {
     // 全量目录只加载一次，visibleVersions 是分类过滤后的快照，ObservableCollection 保持 UI 稳定。
     public const string LocalImportCategoryId = "local_import";
+    public const string BedrockCategoryId = "bedrock_edition";
     private readonly IGameVersionService gameVersionService;
     private readonly IUiDispatcher uiDispatcher;
     private CancellationTokenSource? loadCancellation;
@@ -78,6 +79,12 @@ public sealed partial class DownloadVersionListViewModel : ObservableObject, IDi
         VersionCategories.Add(new DownloadVersionCategory("april_fools", Strings.Download_AprilFoolsCategory, string.Empty, "instance_download_page/winking-face-with-open-eyes"));
         VersionCategories.Add(new DownloadVersionCategory("ancient", Strings.Download_AncientCategory, string.Empty, "instance_download_page/time"));
         VersionCategories.Add(new DownloadVersionCategory(
+            BedrockCategoryId,
+            Strings.Download_BedrockCategory,
+            string.Empty,
+            "instance_download_page/bedrock",
+            isEnabled: true));
+        VersionCategories.Add(new DownloadVersionCategory(
             LocalImportCategoryId,
             Strings.Download_LocalImportCategory,
             string.Empty,
@@ -92,6 +99,9 @@ public sealed partial class DownloadVersionListViewModel : ObservableObject, IDi
 
     public event Action? CategoryContentRefreshRequested;
 
+    /// <summary>基岩版/Rust 版分类被选中或取消时触发，参数为是否处于该分类。</summary>
+    public event Action<bool>? BedrockCategorySelectionChanged;
+
     public ObservableCollection<DownloadVersionCategory> VersionCategories { get; } = [];
 
     public List<DownloadMinecraftVersionItem> AllVersions { get; } = [];
@@ -103,6 +113,10 @@ public sealed partial class DownloadVersionListViewModel : ObservableObject, IDi
     public bool HasVersionLoadError => !string.IsNullOrWhiteSpace(VersionLoadError);
 
     public bool HasVersionEmptyMessage => !string.IsNullOrWhiteSpace(VersionEmptyMessage);
+
+    public bool IsBedrockCategorySelected =>
+        SelectedVersionCategory is not null
+        && string.Equals(SelectedVersionCategory.Id, BedrockCategoryId, StringComparison.Ordinal);
 
     public void ApplyDownloadSourcePreference(DownloadSourcePreference preference)
     {
@@ -192,8 +206,14 @@ public sealed partial class DownloadVersionListViewModel : ObservableObject, IDi
             return;
         }
 
+        var wasBedrock = IsBedrockCategorySelected;
         var refreshCurrentCategory = ReferenceEquals(SelectedVersionCategory, category);
         SelectVersionCategoryCore(category, deferRefresh: false);
+
+        // 基岩版分类展示独立的来源卡片，不走 Mojang 版本列表过滤。
+        var isBedrock = string.Equals(category.Id, BedrockCategoryId, StringComparison.Ordinal);
+        if (isBedrock != wasBedrock)
+            BedrockCategorySelectionChanged?.Invoke(isBedrock);
         if (refreshCurrentCategory)
         {
             RefreshCurrentCategoryContent();
@@ -225,6 +245,11 @@ public sealed partial class DownloadVersionListViewModel : ObservableObject, IDi
     partial void OnVersionEmptyMessageChanged(string value)
     {
         OnPropertyChanged(nameof(HasVersionEmptyMessage));
+    }
+
+    partial void OnSelectedVersionCategoryChanged(DownloadVersionCategory? value)
+    {
+        OnPropertyChanged(nameof(IsBedrockCategorySelected));
     }
 
     partial void OnSelectedMinecraftVersionChanged(DownloadMinecraftVersionItem? value)
