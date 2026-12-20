@@ -51,6 +51,35 @@ public sealed class DownloadViewModelTests
     }
 
     [Fact]
+    public async Task BedrockCategorySelectionRaisesEventAndTogglesState()
+    {
+        using var viewModel = new DownloadVersionListViewModel(
+            new StubGameVersionService([new MinecraftVersionInfo("1.21", "release", false)]),
+            ImmediateUiDispatcher.Instance);
+
+        await viewModel.EnsureVersionsLoadedAsync();
+
+        var bedrock = Assert.Single(viewModel.VersionCategories,
+            c => c.Id == DownloadVersionListViewModel.BedrockCategoryId);
+
+        var seen = new List<bool>();
+        viewModel.BedrockCategorySelectionChanged += isBedrock => seen.Add(isBedrock);
+
+        Assert.False(viewModel.IsBedrockCategorySelected);
+
+        viewModel.SelectVersionCategoryCommand.Execute(bedrock);
+
+        Assert.True(viewModel.IsBedrockCategorySelected);
+        Assert.True(seen[^1]);
+
+        var release = Assert.Single(viewModel.VersionCategories, c => c.Id == "release");
+        viewModel.SelectVersionCategoryCommand.Execute(release);
+
+        Assert.False(viewModel.IsBedrockCategorySelected);
+        Assert.False(seen[^1]);
+    }
+
+    [Fact]
     public async Task PendingVersionLoadShowsLoadingAndConcurrentEnsuresShareRequest()
     {
         var result = new TaskCompletionSource<IReadOnlyList<MinecraftVersionInfo>>(

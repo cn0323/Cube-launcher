@@ -49,6 +49,15 @@ internal static class DownloadVersionFilter
         }
 
         var categoryId = MinecraftVersionIconResolver.NormalizeVersionType(category.Id);
+
+        // 基岩版/Rust 版由独立的 BedrockStep 卡片展示，不参与 Mojang 版本过滤。
+        // 这里返回空且不给出占位文案，避免"该分类稍后实现。"浮层盖住卡片。
+        if (string.Equals(category.Id, DownloadVersionListViewModel.BedrockCategoryId, StringComparison.Ordinal)
+            || string.Equals(categoryId, DownloadVersionListViewModel.BedrockCategoryId, StringComparison.Ordinal))
+        {
+            return Empty(shouldClearSelectedVersion: true);
+        }
+
         if (!ListFilterUtilities.IsKnownMinecraftCategory(categoryId))
         {
             return new DownloadVersionFilterResult(

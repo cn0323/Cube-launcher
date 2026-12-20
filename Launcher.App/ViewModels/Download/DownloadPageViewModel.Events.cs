@@ -43,6 +43,13 @@ private void VersionList_VersionSelected(DownloadMinecraftVersionItem version)
         // 切到基岩版时退出可能残留的实例选项步骤，确认列表可见。
         if (isBedrock && IsInstanceOptionsStep)
             CurrentStep = DownloadPageStep.VersionList;
+
+        // 计算属性不随 ObservableProperty 自动生成通知，需手动刷新，
+        // 否则搜索框/空消息浮层/标题在切换基岩版分类时不会更新。
+        OnPropertyChanged(nameof(IsVersionListStep));
+        OnPropertyChanged(nameof(IsDownloadContentVisible));
+        OnPropertyChanged(nameof(PageTitle));
+        OnPropertyChanged(nameof(PageTitleIconSource));
     }
 
     private async Task OpenInstanceOptionsAsync(DownloadMinecraftVersionItem version)

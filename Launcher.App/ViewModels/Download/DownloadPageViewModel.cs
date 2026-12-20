@@ -167,7 +167,8 @@ public sealed partial class DownloadPageViewModel : ObservableObject, IDisposabl
 
     public DownloadLocalImportDialogViewModel LocalImportDialog { get; }
 
-    public bool IsVersionListStep => CurrentStep is DownloadPageStep.VersionList;
+    // 基岩版/Rust 版分类展示独立卡片，不属于版本列表步骤：隐藏搜索框与空消息浮层。
+    public bool IsVersionListStep => CurrentStep is DownloadPageStep.VersionList && !IsBedrockCategorySelected;
 
     public bool IsInstanceOptionsStep => CurrentStep is DownloadPageStep.InstanceOptions;
 
