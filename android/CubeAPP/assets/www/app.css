@@ -1,5 +1,5 @@
 /* ============================================================
- * Cube APP 1.1.2 — 桌面端界面 1:1 移植
+ * Cube APP 1.1.3 — 桌面端界面 1:1 移植
  * 配色、圆角、卡片、按钮与导航对齐桌面端 Light.xaml / Dark.xaml
  * 桌面端左侧悬浮 Dock 横移到手机顶部，去掉最小化 / 最大化 / 关闭
  * ============================================================ */
@@ -842,4 +842,71 @@ html[data-theme="dark"] .hu-theme .ico-moon { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* ============================================================
+ * 1.1.3 桌面端各页 1:1 结构补充
+ * ============================================================ */
+.p-tabs { flex-wrap: wrap; overflow-x: visible; gap: 4px 6px; }
+.seg-group.wrap { flex-wrap: wrap; }
+.seg-group.small .seg { height: 24px; padding: 0 9px; font-size: 11px; }
+.group-title.inner { margin: 12px 0 4px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.group-title.row .seg-group { margin: 0; }
+.ro-field small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 1px; word-break: break-all; }
+.dir-ico { display: inline-flex; align-items: center; color: var(--muted); margin-right: 6px; flex: none; }
+.set-row > .btn-row { flex: 0 1 auto; justify-content: flex-end; }
+.unit-input { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.unit-input input {
+  width: 88px; height: 32px; padding: 0 9px; border-radius: 7px;
+  border: 1px solid var(--field-border); background: var(--field); color: var(--text);
+  font-size: 12.5px; outline: none;
+}
+.unit-input input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.unit-input span { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.unit-input .btn { flex: none; }
+.ok-text { color: var(--ok); }
+.err-text { color: var(--danger); }
+
+/* 游戏下载：本地导入 */
+.drop-zone {
+  margin: 8px 14px 16px; padding: 28px 16px; border-radius: 12px;
+  border: 1.5px dashed var(--line-2); background: var(--field);
+  display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center;
+  color: var(--muted);
+}
+.drop-zone b { font-size: 14px; color: var(--text); font-weight: 640; }
+.drop-zone small { font-size: 11.5px; line-height: 1.6; }
+.drop-zone .field-hint { margin-top: 4px; }
+.drop-zone .field-hint b { font-size: 11.5px; font-weight: 600; color: var(--text); }
+
+/* 游戏下载列表日期 */
+.row-date { font-size: 10.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* 游戏设置 */
+.gs-row { cursor: pointer; }
+.gs-row + .gs-row { border-top: 1px solid var(--line); }
+.gs-row-actions { flex-direction: row; align-items: center; gap: 4px; }
+.gs-row .row-side .mini-btn { width: 28px; height: 28px; }
+.gs-inst-head { padding: 12px 14px 4px; }
+.gs-inst-head b { display: block; font-size: 18px; font-weight: 680; letter-spacing: -.01em; }
+.gs-inst-head small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+#gsDetailFrame .frame-head { justify-content: flex-start; }
+#gsDetailFrame .frame-head h3 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#gsBack { flex: none; }
+
+/* 下载任务页（桌面端 InstallPageView） */
+.task-item { padding: 12px 9px; align-items: flex-start; }
+.task-item .task-ico { margin-top: 1px; }
+.task-main b { cursor: pointer; }
+.task-progress { height: 4px; border-radius: 999px; background: var(--field); margin-top: 7px; overflow: hidden; }
+.task-progress i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.task-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 10.5px; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .p-tab { height: 32px; padding: 0 13px; font-size: 12.5px; }
+  .group-title { margin-top: 14px; }
+  .set-row { gap: 9px; }
+  .set-row > .btn-row { justify-content: flex-start; }
+  .seg-group .seg { padding: 0 10px; font-size: 11.5px; }
+  .unit-input input { width: 76px; }
 }

@@ -12,7 +12,7 @@
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  const APP_VERSION = "1.1.2";
+  const APP_VERSION = "1.1.3";
   const HOME_URL = "https://cn0323.github.io/Cube-launcher/";
   const GITHUB_URL = "https://github.com/cn0323/Cube-launcher";
   const RELEASES_URL = "https://github.com/cn0323/Cube-launcher/releases";
@@ -202,7 +202,15 @@
       mercyCount: 0,
       tasks: [],
       gameMeta: {},
-      settings: { defaultLoader: "vanilla", memory: 4096, precheck: true, fullscreen: false }
+      settings: {
+        defaultLoader: "vanilla", memory: 4096, precheck: true, fullscreen: false,
+        autoRepair: false, minimize: false, autoJoin: false, memoryMode: "auto",
+        downloadSource: "official", maxThreads: 16, speedLimit: 0, language: "zh-CN",
+        autoGameLanguage: false, followSystem: true, updateChannel: "release",
+        bgEffect: "none", bgOpacity: 100, bgVolume: 0, liquidGlass: false,
+        diagnosticLog: false, javaSelect: "auto", autoGameLang: false,
+        ai: { preset: "DeepSeek", endpoint: "", apiKey: "", model: "" }
+      }
     };
   }
 
@@ -373,17 +381,21 @@
     if (!list) return;
     const tasks = Array.isArray(state.tasks) ? state.tasks : [];
     if (!tasks.length) {
-      list.innerHTML = '<div class="empty-state"><b>还没有下载任务</b>在资源中心下载 Mod、整合包、资源包、光影或数据包后，记录会出现在这里。</div>';
+      list.innerHTML = '<div class="empty-state"><b>当前没有下载内容</b></div>';
       return;
     }
     list.innerHTML = tasks.map((t) => {
       const d = new Date(Number(t.time) || Date.now());
       const pad = (n) => String(n).padStart(2, "0");
       const when = (d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
-      return '<button class="task-item pressable" data-task-url="' + escapeHtml(t.url || "") + '">' +
-        '<span class="task-ico"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 4v10.2M8.2 10.6 12 14.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.6v1.6a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>' +
-        '<span class="task-main"><b>' + escapeHtml(t.title || "下载") + '</b><small>' + escapeHtml((t.filename || "") + " · " + when) + '</small></span>' +
-        '<span class="task-state">' + escapeHtml(t.state || "已完成") + '</span></button>';
+      return '<div class="task-item">' +
+        '<div class="task-ico"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 4v10.2M8.2 10.6 12 14.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.6v1.6a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>' +
+        '<div class="task-main"><b data-task-url="' + escapeHtml(t.url || "") + '">' + escapeHtml(t.title || "下载") + '</b>' +
+        '<small>' + escapeHtml((t.filename || "") + " · " + when) + '</small>' +
+        '<div class="task-progress"><i style="width:100%"></i></div>' +
+        '<div class="task-meta"><span>' + escapeHtml(t.state || "已完成") + '</span><span>100%</span></div></div>' +
+        '<button class="mini-btn pressable" data-task-remove="' + escapeHtml(t.id || "") + '" aria-label="移除记录">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>';
     }).join("");
   }
   function downloadFile(url, filename, title) {
@@ -486,7 +498,11 @@
     renderSwatches();
   }
   function renderThemeSeg() {
-    $$("#themeSeg .seg").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === state.themeMode));
+    const mode = state.themeMode || "auto";
+    const shown = mode === "auto" ? resolvedTheme() : mode;
+    $$("#themeSeg .seg").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === shown));
+    const fs = $("#followSystemSwitch");
+    if (fs) fs.setAttribute("aria-checked", mode === "auto" ? "true" : "false");
   }
   function renderSwatches() {
     const box = $("#accentSwatches");
@@ -531,7 +547,7 @@
     if (tab === "home") renderHome();
     if (tab === "versions") { renderVersions(); if (!versionsAll.length) loadVersions(false); }
     if (tab === "resources") { if (!loadedTabs.resources) { loadedTabs.resources = true; loadResources(); } else renderResources(); }
-    if (tab === "servers") { renderServers(); renderServerSuggestions(); }
+    if (tab === "servers") { setMpTab(currentMpTab); }
     if (tab === "accounts") renderAccounts();
     if (tab === "cubi") scrollChatToEnd();
     if (tab === "settings") { renderSettings(); activateSubTab("settings"); }
@@ -1438,9 +1454,29 @@
     const list = $("#versionList");
     const hint = $("#versionHint");
     if (!list || !hint) return;
-    if (versionLoading && !versionsAll.length) return;
+    const isLocal = versionFilter === "local_import";
+    const localPanel = $("#localImportPanel");
+    const searchWrap = $("#versionSearchWrap");
+    const refreshBtn = $("#versionRefresh");
+    if (localPanel) localPanel.classList.toggle("hidden", !isLocal);
+    if (searchWrap) searchWrap.classList.toggle("hidden", isLocal);
+    if (refreshBtn) refreshBtn.classList.toggle("hidden", isLocal);
     const titleEl = $("#versionFrameTitle");
-    if (titleEl) titleEl.textContent = versionFilterLabel(versionFilter);
+    if (titleEl) titleEl.textContent = isLocal ? "本地导入" : versionFilterLabel(versionFilter);
+    if (isLocal) {
+      list.innerHTML = "";
+      list.classList.add("hidden");
+      hint.classList.add("hidden");
+      return;
+    }
+    list.classList.remove("hidden");
+    if (versionLoading && !versionsAll.length) {
+      hint.textContent = "正在获取 Minecraft 版本列表...";
+      hint.classList.remove("hidden");
+      list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      return;
+    }
+    hint.classList.add("hidden");
     const query = versionQuery.trim().toLowerCase();
     const items = versionsAll.filter((v) => {
       if (versionFilter === "release" && v.type !== "release") return false;
@@ -1450,27 +1486,21 @@
       if (query && v.id.toLowerCase().indexOf(query) === -1) return false;
       return true;
     });
-    hint.textContent = versionsAll.length
-      ? ("共 " + versionsAll.length + " 个版本，当前显示 " + items.length + " 个。点开可查看详情、选择加载器并下载文件。")
-      : "正在读取 Mojang 版本清单…";
     if (!items.length) {
-      if (!versionsAll.length) { list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'; return; }
-      list.innerHTML = '<div class="empty-state"><b>没有匹配的版本</b>换个关键词或筛选条件试试。</div>';
+      list.innerHTML = '<div class="empty-state"><b>' + (versionsAll.length ? "没有找到匹配的版本" : "还没有可下载的版本") + '</b></div>';
       return;
     }
     const selectedId = state.selectedVersion ? state.selectedVersion.id : "";
     list.innerHTML = items.slice(0, 200).map((v) => {
-      const cls = typeClass(v.type);
       const isSelected = v.id === selectedId;
-      const tag = isAprilFools(v.id) ? "愚人节" : typeLabel(v.type);
       return '<button class="row-item pressable' + (isSelected ? " selected" : "") + '" data-version-id="' + escapeHtml(v.id) + '">' +
-        '<div class="row-ico ' + cls + '">' + escapeHtml(v.id.slice(0, 1).toUpperCase()) + '</div>' +
-        '<div class="row-main"><b>' + escapeHtml(v.id) + '</b><small>' +
-        escapeHtml(tag + " · " + (v.releaseTime ? v.releaseTime.slice(0, 10) : "未知日期")) + '</small></div>' +
-        '<div class="row-side">' + (isSelected ? '<span class="v-check">已选择' + (state.selectedVersion.loader && state.selectedVersion.loader !== "vanilla" ? " · " + loaderName(state.selectedVersion.loader) : "") + '</span>' : '<span class="v-badge ' + cls + '">' + escapeHtml(tag) + '</span>') +
-        '</div></button>';
+        '<div class="row-ico ' + typeClass(v.type) + '">' + escapeHtml(v.id.slice(0, 1).toUpperCase()) + '</div>' +
+        '<div class="row-main"><b>' + escapeHtml(v.id) + '</b><small>' + escapeHtml(typeLabel(v.type)) + '</small></div>' +
+        '<div class="row-side">' + (isSelected ? '<span class="v-check">已选择</span>' : '') + '<span class="row-date">' + escapeHtml(v.releaseTime ? v.releaseTime.slice(0, 10) : "未知日期") + '</span></div>' +
+        '</button>';
     }).join("");
   }
+
   async function fetchLoaderVersion(gameId, loader) {
     try {
       let url = "";
@@ -1653,7 +1683,7 @@
    * ============================================================ */
   let resourceType = "mod";
   function resourceTypeLabel(type) {
-    return type === "modpack" ? "整合包" : type === "resourcepack" ? "资源包" : type === "shader" ? "光影包" : type === "datapack" ? "数据包" : "模组";
+    return type === "resourcepack" ? "资源包" : type === "datapack" ? "数据包" : type === "shader" ? "光影包" : type === "world" ? "世界" : type === "modpack" ? "整合包" : "模组";
   }
   let resourceQuery = "";
   let resourceLoading = false;
@@ -1667,7 +1697,7 @@
     const hint = $("#resourceHint");
     const rt = $("#resourceFrameTitle");
     if (rt) rt.textContent = resourceTypeLabel(resourceType);
-    if (hint) hint.textContent = "正在从 Modrinth 搜索…";
+    if (hint) { hint.textContent = "正在加载" + resourceTypeLabel(resourceType) + "…"; hint.classList.remove("hidden"); }
     if (list) list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     const params = new URLSearchParams();
     params.set("limit", "20");
@@ -1678,10 +1708,10 @@
     resourceLoading = false;
     if (r.ok && r.data) {
       resourceItems = r.data.hits || [];
-      if (hint) hint.textContent = resourceItems.length ? ("共找到 " + resourceItems.length + " 个结果，点开查看详情与下载文件（下载到 Downloads/CubeAPP）。") : "没有找到相关资源，换个关键词试试。";
+      if (hint) hint.classList.add("hidden");
       renderResources();
     } else {
-      if (hint) hint.textContent = "搜索失败：" + (r.error || (r.status ? "HTTP " + r.status : "网络错误"));
+      if (hint) { hint.textContent = "加载失败：" + (r.error || (r.status ? "HTTP " + r.status : "网络错误")); hint.classList.remove("hidden"); }
       if (list) list.innerHTML = '<div class="empty-state"><b>加载失败</b>检查网络后重试，或换一个关键词。</div>';
     }
   }
@@ -1690,7 +1720,7 @@
     if (!list) return;
     if (resourceLoading && !resourceItems.length) return;
     if (!resourceItems.length) {
-      list.innerHTML = '<div class="empty-state"><b>还没有结果</b>试试搜索「Sodium」「Iris」「Fabric API」。</div>';
+      list.innerHTML = '<div class="empty-state"><b>没有找到匹配的' + resourceTypeLabel(resourceType) + '</b></div>';
       return;
     }
     list.innerHTML = resourceItems.map((item) => {
@@ -1848,13 +1878,13 @@
     { k: ["下载", "速度", "慢", "源", "镜像"], a: "下载慢可以在桌面版「设置 → 下载」把下载源切到 BMCLAPI，并发调到 64 左右；在 Cube APP 里资源文件通过系统下载管理器保存到 Downloads/CubeAPP 目录。" },
     { k: ["正版", "微软", "microsoft", "xbox", "oauth", "两步验证", "验证码", "拥有"], a: "微软正版登录：账户页 →「登录正版」，在打开的微软页面输入账号密码（支持两步验证）。Cube APP 会用 OAuth 2.0 换取令牌，再经 Xbox Live → XSTS → Minecraft 校验是否拥有 Java 版，成功后自动读取皮肤与档案。\n若提示没有 Xbox 档案，先在 xbox.com 登录一次；令牌过期时点账户旁的刷新按钮会自动续期。" },
     { k: ["外置", "第三方", "yggdrasil", "authlib", "littleskin", "皮肤站", "外置登录"], a: "第三方认证（外置登录）使用 Yggdrasil 协议，适用于 LittleSkin 等皮肤站或自建皮肤站：账户页 →「外置登录」→ 填写认证服务器地址（如 https://littleskin.cn/api/yggdrasil）、邮箱和密码。\n登录后会自动读取可用角色、UUID 与皮肤；进入服务器时该服务器需要配置 authlib-injector 才能识别外置账户。" },
-    { k: ["启动", "运行", "pojav", "fcl", "java版", "玩", "进不去", "打不开", "运行器", "初始化"], a: "Cube APP 1.1.2 点「启动游戏」后会显示初始化加载动画，并依次校验账户会话、版本信息与 Java 运行器，最后生成启动摘要。\n安卓上运行 Minecraft Java 版需要安装 PojavLauncher 或 Fold Craft Launcher 等自带 Java 运行时的启动器，检测到后会自动唤起它；未安装时可在「设置 → 运行环境」里下载。" },
+    { k: ["启动", "运行", "pojav", "fcl", "java版", "玩", "进不去", "打不开", "运行器", "初始化"], a: "Cube APP 1.1.3 点「启动游戏」后会显示初始化加载动画，并依次校验账户会话、版本信息与 Java 运行器，最后生成启动摘要。\n安卓上运行 Minecraft Java 版需要安装 PojavLauncher 或 Fold Craft Launcher 等自带 Java 运行时的启动器，检测到后会自动唤起它；未安装时可在「设置 → 运行环境」里下载。" },
     { k: ["皮肤", "披风", "skin", "cape", "头像"], a: "正版账户登录后会自动拉取当前皮肤并裁出首页头像；外置账户会从认证服务器的会话接口读取皮肤；离线账户会根据玩家名生成像素头像。桌面版还支持上传 64×64 自定义皮肤。" },
-    { k: ["账户", "账号", "离线", "登录", "切换"], a: "Cube APP 1.1.2 支持三类账户：微软正版、第三方外置登录（Yggdrasil）与离线账户。在「账户」页添加后点「使用」即可切换，首页头像、背景与启动摘要都会跟着变化。" },
+    { k: ["账户", "账号", "离线", "登录", "切换"], a: "Cube APP 1.1.3 支持三类账户：微软正版、第三方外置登录（Yggdrasil）与离线账户。在「账户」页添加后点「使用」即可切换，首页头像、背景与启动摘要都会跟着变化。" },
     { k: ["联机", "服务器", "多人", "好友", "局域网", "hypixel"], a: "在「联机」页保存服务器地址，可以直接查询在线人数、版本与 MOTD；推荐列表里有 Hypixel、CubeCraft 等。要临时开房间，可以用桌面版「多人游戏 → 创建房间」。" },
     { k: ["红石", "附魔", "末影龙", "末地", "下界", "末影人"], a: "附魔台周围放 15 个书架可以解锁 30 级附魔；去末地需要末影之眼找到要塞；去下界用 10 个黑曜石搭框架。遇到具体的红石电路问题，可以说说你想实现什么。" },
     { k: ["资源", "modrinth", "光影", "材质", "shader", "材质包", "数据包"], a: "在「资源」页可以搜索 Modrinth 上的模组、整合包、材质包、光影与数据包，点开项目能查看简介并下载最新文件。" },
-    { k: ["更新", "升级", "版本", "启动器", "1.3.8", "1.1.0"], a: "桌面端 Cube Launcher 最新版本是 1.3.8（Windows / Linux），发布在 GitHub Releases；本应用 Cube APP 当前版本 1.1.2，界面直接移植桌面端（任务栏置顶、去掉窗口控制），支持微软正版与第三方外置登录、版本与资源管理、联机查询与启动加载动画。" },
+    { k: ["更新", "升级", "版本", "启动器", "1.3.8", "1.1.0"], a: "桌面端 Cube Launcher 最新版本是 1.3.8（Windows / Linux），发布在 GitHub Releases；本应用 Cube APP 当前版本 1.1.3，整个界面 1:1 还原桌面端（左侧 Dock 横移到顶部、去掉最小化/最大化/关闭），支持微软正版与第三方外置登录、版本与资源管理、联机与启动加载动画。" },
     { k: ["你是谁", "cubi", "小库", "名字", "介绍", "能做什么", "帮助", "help"], a: "我是 Cubi，Cube Launcher 的助手。现在是离线对话，不需要配置模型。\n可以问我 Minecraft 的 Java、内存、Mod 排错、正版/外置登录、启动游戏、红石与开服，也可以让我报时、做算术或讲个笑话。" },
     { k: ["你好", "hi", "hello", "嗨", "在吗", "你好吗"], a: "在的，你好呀。今天想聊点什么？可以直接问 Minecraft 和启动器的问题，也可以随便聊聊。" },
     { k: ["谢谢", "thanks", "感谢"], a: "不客气，能帮上忙就好。还有问题随时说。" },
@@ -1932,11 +1962,14 @@
     if (/[?？]$|吗$|怎么|如何|为什么/.test(text)) return CHAT_FALLBACKS[0];
     return CHAT_FALLBACKS[Math.abs(text.length + text.charCodeAt(0)) % CHAT_FALLBACKS.length];
   }
+  let chatBusy = false;
   function sendChat() {
     const input = $("#chatInput");
     if (!input) return;
     const text = String(input.value || "").trim();
     if (!text) return;
+    if (text.length > 2000) { toast("问题太长了，精简一下再发"); return; }
+    if (chatBusy) { toast("上一则还在回答，先等一下"); return; }
     input.value = "";
     input.style.height = "auto";
     pushChat("user", text);
@@ -1946,10 +1979,27 @@
     const list = $("#chatList");
     if (list) list.appendChild(typing);
     scrollChatToEnd();
-    setTimeout(() => {
-      try { typing.remove(); } catch (e) { /* ignore */ }
-      pushChat("bot", offlineReply(text));
-    }, 360);
+    const ai = (state.settings && state.settings.ai) || {};
+    if (!ai.endpoint || !ai.model) {
+      setTimeout(() => {
+        try { typing.remove(); } catch (e) { /* ignore */ }
+        pushChat("bot", offlineReply(text));
+      }, 360);
+      return;
+    }
+    chatBusy = true;
+    (async () => {
+      try {
+        const history = chatMessages.filter((m) => !m.typing).slice(-10).map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }));
+        const answer = await aiRequest(ai.endpoint, ai.apiKey, ai.model, [{ role: "system", content: "你是 Cube Launcher 的安卓端助手 Cubi，回答简洁准确，使用简体中文。" }].concat(history), 800);
+        try { typing.remove(); } catch (e) { /* ignore */ }
+        pushChat("bot", answer);
+      } catch (e) {
+        try { typing.remove(); } catch (e2) { /* ignore */ }
+        pushChat("bot", offlineReply(text));
+        toast("在线模型请求失败，已用离线知识库回答");
+      } finally { chatBusy = false; }
+    })();
   }
 
   /* ============================================================
@@ -1966,46 +2016,102 @@
     const pkg = String((info && info.javaLauncher) || "");
     return { pkg: pkg, label: PACKAGE_LABELS[pkg] || (pkg || "Java 运行器"), info: info };
   }
+  function setSegActive(sel, attr, val) {
+    $$(sel + " .seg").forEach((b) => b.classList.toggle("active", b.getAttribute(attr) === val));
+  }
+  function setSwitch(id, on) {
+    const el = $(id);
+    if (el) el.setAttribute("aria-checked", on ? "true" : "false");
+  }
   function renderSettings() {
     const deviceEl = $("#deviceName");
-    if (deviceEl) deviceEl.textContent = deviceInfo.model ? (deviceInfo.android && deviceInfo.android !== "-" ? deviceInfo.model + " · Android " + deviceInfo.android : deviceInfo.model) : "浏览器预览";
+    if (deviceEl) deviceEl.textContent = deviceInfo.model ? (deviceInfo.android && deviceInfo.android !== "-" ? deviceInfo.model + " · Android " + deviceInfo.android : deviceInfo.model) : "Android";
     const verEl = $("#appVersionText");
-    if (verEl) verEl.textContent = deviceInfo.version || APP_VERSION;
+    if (verEl) verEl.textContent = APP_VERSION;
+    const locEl = $("#installedLocation");
+    if (locEl) locEl.textContent = "Cube APP " + APP_VERSION + " · Android";
+    const s = state.settings || {};
     renderThemeSeg();
     renderSwatches();
-    const s = state.settings || {};
-    $$("#defaultLoaderChips .seg-chip").forEach((c) => c.classList.toggle("active", c.getAttribute("data-loader") === (s.defaultLoader || "vanilla")));
-    const range = $("#memoryRange");
-    const memVal = $("#memoryValue");
+    setSegActive("#defaultLoaderChips", "data-loader", s.defaultLoader || "vanilla");
+    // 下载
+    setSegActive("#downloadSourceSeg", "data-source", s.downloadSource || "official");
+    const mt = $("#maxThreadsRange"), mtv = $("#maxThreadsValue");
+    if (mt) mt.value = String(s.maxThreads || 16);
+    if (mtv) mtv.textContent = String(s.maxThreads || 16);
+    const sl = $("#speedLimitInput");
+    if (sl && document.activeElement !== sl) sl.value = String(s.speedLimit == null ? 0 : s.speedLimit);
+    // 语言
+    setSegActive("#langSeg", "data-lang", s.language || "zh-CN");
+    setSwitch("#autoGameLang", !!s.autoGameLanguage);
+    // 启动与内存
+    setSegActive("#memoryModeSeg", "data-mem-mode", s.memoryMode || "auto");
+    const range = $("#memoryRange"), memVal = $("#memoryValue");
     if (range) range.value = String(s.memory || 4096);
     if (memVal) memVal.textContent = (s.memory || 4096) + " MB";
-    const sw = $("#precheckSwitch");
-    if (sw) {
-      const on = s.precheck !== false;
-      sw.setAttribute("aria-checked", on ? "true" : "false");
+    setSwitch("#precheckSwitch", s.precheck !== false);
+    setSwitch("#autoRepairSwitch", !!s.autoRepair);
+    setSwitch("#fullscreenSwitch", !!s.fullscreen);
+    setSwitch("#minimizeSwitch", !!s.minimize);
+    const sysMem = $("#sysMemText");
+    if (sysMem) {
+      const total = navigator.deviceMemory ? Math.round(navigator.deviceMemory * 1024) : 0;
+      sysMem.textContent = total ? ("--/" + total + " MB") : "--";
     }
+    // Java
+    setSegActive("#javaSelectSeg", "data-java-select", s.javaSelect || "auto");
     const envEl = $("#launcherEnvText");
     if (envEl) {
       const env = readLauncherEnv();
-      if (env.pkg) envEl.textContent = "已检测到 " + env.label + "（" + env.pkg + "），启动时会自动唤起";
-      else if (deviceInfo.bridge) envEl.textContent = "未检测到 PojavLauncher / FCL / Zalith Launcher，可先安装";
+      if (env.pkg) envEl.textContent = env.label + "（" + env.pkg + "）";
+      else if (deviceInfo.bridge) envEl.textContent = "没有找到本机 Java。";
       else envEl.textContent = "浏览器预览环境，未连接安卓运行器";
     }
+    // 主题 / 背景
+    setSwitch("#followSystemSwitch", (state.themeMode || "auto") === "auto");
+    setSegActive("#bgEffectSeg", "data-bg", s.bgEffect || "none");
+    const bo = $("#bgOpacityRange"), bov = $("#bgOpacityValue");
+    if (bo) bo.value = String(s.bgOpacity == null ? 100 : s.bgOpacity);
+    if (bov) bov.textContent = (s.bgOpacity == null ? 100 : s.bgOpacity) + "%";
+    const bv = $("#bgVolumeRange"), bvv = $("#bgVolumeValue");
+    if (bv) bv.value = String(s.bgVolume || 0);
+    if (bvv) bvv.textContent = (s.bgVolume || 0) + "%";
+    setSwitch("#liquidGlassSwitch", !!s.liquidGlass);
+    const diag = $("#diagLogSwitch");
+    if (diag) diag.setAttribute("aria-checked", s.diagnosticLog ? "true" : "false");
+    setSegActive("#updateChannelSeg", "data-channel", s.updateChannel || "release");
+    // Cubi 状态
+    const ai = s.ai || {};
+    const status = $(".cubi-status");
+    const sub = $(".cubi-title small");
+    if (status && sub) {
+      if (ai.endpoint && ai.model) {
+        status.innerHTML = "<i></i>在线 · " + escapeHtml(ai.model);
+        sub.textContent = "在线模型已连接，问什么都可以";
+      } else {
+        status.innerHTML = "<i></i>离线知识库";
+        sub.textContent = "离线知识库模式，可先配置在线模型";
+      }
+    }
+  }
+  function openFeedbackDialog() {
+    const body = openModal("建议与反馈",
+      '<p class="desc-line" style="margin-bottom:14px">在 GitHub 仓库提交反馈，描述越具体越容易处理。</p>' +
+      '<div class="btn-col">' +
+      '<a class="btn primary pressable" style="text-decoration:none" href="https://github.com/cn0323/Cube-launcher/issues/new?labels=enhancement" target="_blank" rel="noopener">新功能建议</a>' +
+      '<a class="btn ghost pressable" style="text-decoration:none" href="https://github.com/cn0323/Cube-launcher/issues/new?labels=bug" target="_blank" rel="noopener">Bug 反馈</a>' +
+      '</div>');
+    $$("a.btn", body).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openExternal(a.getAttribute("href")); }));
   }
 
   /* ---------- 页内标签（全局设置 / 游戏设置 / 联机） ---------- */
   let currentSettingsTab = "general";
-  let currentGsTab = "general";
   let currentMpTab = "terracotta";
   function setSettingsTab(name) {
-    currentSettingsTab = name || "general";
+    if (name === "feedback" || !name) { if (name === "feedback") openFeedbackDialog(); return; }
+    currentSettingsTab = name;
     $$("#settingsTabs .p-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-st") === currentSettingsTab));
     $$(".st-panel").forEach((p) => p.classList.toggle("active", p.getAttribute("data-st-panel") === currentSettingsTab));
-  }
-  function setGsTab(name) {
-    currentGsTab = name || "general";
-    $$("#gsTabs .p-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-gs") === currentGsTab));
-    $$(".gs-panel").forEach((p) => p.classList.toggle("active", p.getAttribute("data-gs-panel") === currentGsTab));
   }
   function setMpTab(name) {
     currentMpTab = name || "terracotta";
@@ -2014,94 +2120,133 @@
   }
   function activateSubTab(kind) {
     if (kind === "settings") setSettingsTab(currentSettingsTab);
-    else if (kind === "gs") setGsTab(currentGsTab);
     else if (kind === "mp") setMpTab(currentMpTab);
   }
 
-  /* ---------- 游戏设置（桌面端 GameSettingsPageView） ---------- */
-  let gsLoaderChoice = null;
-  function renderGameSettings() {
+  /* ---------- 游戏设置（桌面端 GameSettingsPageView：实例列表 + 详情九标签） ---------- */
+  let gsStep = "list";
+  let gsCategory = "all";
+  let gsSection = "general";
+  let gsSearch = "";
+  let gsExportType = "curseforge";
+  const GS_CATS = [["all", "全部"], ["mod_loader", "模组加载器"], ["release", "正式版"], ["snapshot", "快照版"], ["april_fools", "愚人节版"], ["ancient", "远古版"], ["local_import", "本地导入"]];
+  const GS_SECS = [["general", "通用"], ["launch", "启动与内存"], ["java", "Java"], ["mod_management", "模组"], ["saves", "存档"], ["resource_packs", "资源包"], ["shaders", "光影"], ["backup", "备份"], ["export", "导出"]];
+  function gsCatLabel(id) { const f = GS_CATS.find((c) => c[0] === id); return f ? f[1] : "全部"; }
+  function gsInstanceSubtitle(v) {
+    if (!v) return "";
+    return "Minecraft " + v.id + " · " + (v.loader && v.loader !== "vanilla" ? loaderName(v.loader) : typeLabel(v.type));
+  }
+  function gsInstances() {
     const v = state.selectedVersion;
-    const s = state.settings || {};
+    if (!v) return [];
+    return [{ id: v.id, name: versionDisplay(v), subtitle: gsInstanceSubtitle(v), date: v.releaseTime ? v.releaseTime.slice(0, 10) : "", version: v }];
+  }
+  function gsMatchesCategory(v, cat) {
+    if (!v) return false;
+    if (cat === "all") return true;
+    if (cat === "local_import") return false;
+    if (cat === "mod_loader") return !!(v.loader && v.loader !== "vanilla");
+    if (cat === "release") return v.type === "release";
+    if (cat === "snapshot") return v.type === "snapshot" && !isAprilFools(v.id);
+    if (cat === "april_fools") return isAprilFools(v.id);
+    if (cat === "ancient") return v.type === "old_beta" || v.type === "old_alpha";
+    return true;
+  }
+  function renderGameSettings() {
+    const view = $("#view-gamesettings");
+    if (!view) return;
+    const v = state.selectedVersion;
+    if (gsStep === "detail" && !v) gsStep = "list";
+    $$("#gsCats .p-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-gs-cat") === gsCategory));
+    $$("#gsSecs .p-tab").forEach((t) => t.classList.toggle("active", t.getAttribute("data-gs-sec") === gsSection));
+    const cats = $("#gsCats"), secs = $("#gsSecs");
+    if (cats) cats.classList.toggle("hidden", gsStep !== "list");
+    if (secs) secs.classList.toggle("hidden", gsStep !== "detail");
+    const dirBtn = $("#gsSwitchDir");
+    if (dirBtn) dirBtn.classList.toggle("hidden", gsStep !== "list");
+    const listFrame = $("#gsListFrame"), detailFrame = $("#gsDetailFrame");
+    if (listFrame) listFrame.classList.toggle("hidden", gsStep !== "list");
+    if (detailFrame) detailFrame.classList.toggle("hidden", gsStep !== "detail");
+    $$(".gs-panel").forEach((p) => p.classList.toggle("active", p.getAttribute("data-gs-sec-panel") === gsSection));
+
+    if (gsStep === "list") {
+      const title = $("#gsListTitle");
+      if (title) title.textContent = gsCatLabel(gsCategory);
+      const box = $("#gsInstanceList");
+      if (!box) return;
+      const q = gsSearch.trim().toLowerCase();
+      const items = gsInstances().filter((it) => gsMatchesCategory(it.version, gsCategory) && (!q || it.name.toLowerCase().indexOf(q) !== -1 || it.version.id.toLowerCase().indexOf(q) !== -1));
+      if (!items.length) {
+        const msg = (state.selectedVersion && gsSearch.trim()) ? "没有找到匹配的游戏。" : (gsCategory === "local_import" ? "还没有已下载的游戏。" : "还没有已下载的游戏。");
+        box.innerHTML = '<div class="empty-state"><b>' + msg + '</b></div>';
+        return;
+      }
+      box.innerHTML = items.map((it) => {
+        return '<div class="row-item gs-row" data-gs-open="' + escapeHtml(it.id) + '">' +
+          '<div class="row-ico ' + typeClass(it.version.type) + '">' + escapeHtml(String(it.version.id).slice(0, 1).toUpperCase()) + '</div>' +
+          '<div class="row-main"><b>' + escapeHtml(it.name) + '</b><small>' + escapeHtml(it.subtitle) + '</small></div>' +
+          '<div class="row-side gs-row-actions">' +
+            '<button class="mini-btn pressable" data-gs-home="1" title="返回主页并选择此版本"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 4v10.2M8.2 10.6 12 14.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+            '<button class="mini-btn pressable" data-mobile-folder="游戏目录" title="打开文件夹位置"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M3.8 7.2a1.8 1.8 0 0 1 1.8-1.8h4l2 2h6.8a1.8 1.8 0 0 1 1.8 1.8v7.6a1.8 1.8 0 0 1-1.8 1.8H5.6a1.8 1.8 0 0 1-1.8-1.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
+            '<button class="mini-btn danger pressable" data-gs-delete="1" title="删除版本"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 7h14M9.5 7V5.2h5V7M7 7l.8 12.2h8.4L17 7M10 10.5v5.5M14 10.5v5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+          '</div></div>';
+      }).join("");
+      return;
+    }
+
+    // 详情步骤
     const meta = v && state.gameMeta ? (state.gameMeta[v.id] || {}) : {};
+    const frameTitle = $("#gsFrameTitle");
+    if (frameTitle) frameTitle.textContent = versionDisplay(v);
     const nameEl = $("#gsVersionName");
-    if (nameEl) nameEl.textContent = v ? versionDisplay(v) : "未选择游戏版本";
+    if (nameEl) nameEl.textContent = versionDisplay(v);
+    const subEl = $("#gsVersionSub");
+    if (subEl) subEl.textContent = gsInstanceSubtitle(v);
     const descEl = $("#gsDesc");
     if (descEl && document.activeElement !== descEl) descEl.value = meta.desc || "";
     const createdEl = $("#gsCreated");
     if (createdEl) {
-      if (v) {
-        const ts = Number(meta.created) || Date.parse(v.releaseTime || "") || Date.now();
-        const d = new Date(ts);
-        const pad = (n) => String(n).padStart(2, "0");
-        createdEl.textContent = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
-      } else createdEl.textContent = "未选择版本";
+      const ts = Number(meta.created) || Date.parse((v && v.releaseTime) || "") || Date.now();
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, "0");
+      createdEl.textContent = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
     }
+    const s = state.settings || {};
     const mem = Number(s.memory) || 4096;
-    const pre = $("#gsPrecheck");
-    if (pre) pre.setAttribute("aria-checked", s.precheck !== false ? "true" : "false");
-    const full = $("#gsFullscreen");
-    if (full) full.setAttribute("aria-checked", s.fullscreen === true ? "true" : "false");
     const gsMemVal = $("#gsMemoryValue");
     if (gsMemVal) gsMemVal.textContent = mem + " MB";
     const gsMemRange = $("#gsMemoryRange");
     if (gsMemRange && document.activeElement !== gsMemRange) gsMemRange.value = String(mem);
+    setSwitch("#gsPrecheck", s.precheck !== false);
+    setSwitch("#gsAutoRepair", !!s.autoRepair);
+    setSwitch("#gsFullscreen", !!s.fullscreen);
+    setSwitch("#gsMinimize", !!s.minimize);
+    setSwitch("#gsAutoJoin", !!s.autoJoin);
+    const jvm = $("#gsJvmArgs");
+    if (jvm && document.activeElement !== jvm) jvm.value = (s.jvmArgs || "");
+    const ga = $("#gsGameArgs");
+    if (ga && document.activeElement !== ga) ga.value = (s.gameArgs || "");
     const javaMajor = v ? guessJava(v.id) : null;
-    const gsJavaNeed = $("#gsJavaNeed");
-    if (gsJavaNeed) gsJavaNeed.textContent = v ? ("Java " + javaMajor) : "—";
-    const gsJavaHint = $("#gsJavaHint");
-    if (gsJavaHint) gsJavaHint.textContent = v
-      ? ("《" + v.id + "》需要的 Java 大版本；手机端由运行器自带的 Java 运行时提供。")
-      : "选择版本后显示该版本要求的 Java 大版本。";
+    const need = $("#gsJavaNeed");
+    if (need) need.textContent = v ? ("Java " + javaMajor) : "—";
+    const hint = $("#gsJavaHint");
+    if (hint) hint.textContent = v ? ("《" + v.id + "》需要 Java " + javaMajor + " 或更高。") : "选择版本后显示该版本要求的 Java 大版本。";
     const env = readLauncherEnv();
     const gsJavaEnv = $("#gsJavaEnv");
     if (gsJavaEnv) {
-      if (env.pkg) gsJavaEnv.textContent = "已检测到 " + env.label + "（" + env.pkg + "），启动时自动唤起";
-      else if (deviceInfo.bridge) gsJavaEnv.textContent = "未检测到 PojavLauncher / FCL / Zalith Launcher，可先安装运行器";
+      if (env.pkg) gsJavaEnv.textContent = env.label + "（" + env.pkg + "）";
+      else if (deviceInfo.bridge) gsJavaEnv.textContent = "没有找到本机 Java。";
       else gsJavaEnv.textContent = "浏览器预览环境，未连接安卓运行器";
     }
-    const chosen = gsLoaderChoice && v && gsLoaderChoice.versionId === v.id
-      ? gsLoaderChoice.loader
-      : ((v && v.loader) || s.defaultLoader || "vanilla");
-    const chipsEl = $("#gsLoaderChips");
-    if (chipsEl) {
-      chipsEl.innerHTML = LOADERS.map((l) =>
-        '<button class="seg-chip pressable' + (l.id === chosen ? " active" : "") + '" data-gs-loader="' + l.id + '">' + escapeHtml(l.name) + '</button>'
-      ).join("");
-    }
-    const hintEl = $("#gsLoaderHint");
-    if (hintEl) {
-      if (chosen === "vanilla") hintEl.textContent = "原版：不加载任何 Mod，直接使用官方版本。";
-      else if (chosen === "fabric" || chosen === "quilt") hintEl.textContent = loaderName(chosen) + "：应用后会查询该版本对应的最新加载器版本，并写入启动摘要。";
-      else hintEl.textContent = loaderName(chosen) + "：具体加载器版本由手机端运行器自动匹配。";
-    }
-    const sumEl = $("#gsSummary");
-    if (sumEl) {
-      if (!v) sumEl.textContent = "尚未选择版本。";
-      else {
-        const acc = selectedAccount() || { name: "Steve", type: "offline", uuid: offlineUuid("Steve") };
-        sumEl.textContent = buildLaunchSummary({ account: acc, version: v, javaMajor: javaMajor || 8, launcherPkg: env.pkg, launcherLabel: env.label });
-      }
-    }
-    activateSubTab("gs");
+    setSegActive("#gsJavaMode", "data-java-mode", s.javaSelect || "auto");
+    setSegActive("#gsExportType", "data-export-type", gsExportType);
   }
-  function applyGsLoader() {
-    const v = state.selectedVersion;
-    if (!v) { toast("先选择一个版本"); switchTab("versions"); return; }
-    const chosen = gsLoaderChoice && gsLoaderChoice.versionId === v.id ? gsLoaderChoice.loader : (v.loader || "vanilla");
-    selectVersion({ id: v.id, type: v.type, releaseTime: v.releaseTime, url: v.url }, chosen, "").then(() => {
-      gsLoaderChoice = null;
-      renderGameSettings();
-      toast("已应用加载器：" + loaderName(chosen));
-    });
-  }
-
-  /* ---------- 载入时同步 ---------- */
-  const _renderSettingsBase = renderSettings;
-  renderSettings = function () {
-    _renderSettingsBase();
+  function openGsDetail() {
+    if (!state.selectedVersion) { toast("还没有已下载的游戏，先到游戏下载选择版本"); return; }
+    gsStep = "detail"; gsSection = "general";
     renderGameSettings();
-  };
+  }
+  function backGsList() { gsStep = "list"; renderGameSettings(); }
 
   /* ============================================================
    * 启动游戏：加载动画 + 启动前检查 + 唤起运行器
@@ -2499,35 +2644,49 @@
    * 事件绑定
    * ============================================================ */
   function bindEvents() {
+    const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+    const toggleSwitch = (id, key, after) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("click", () => {
+        const next = el.getAttribute("aria-checked") !== "true";
+        state.settings[key] = next;
+        saveState();
+        el.setAttribute("aria-checked", next ? "true" : "false");
+        if (after) after(next);
+        renderSettings();
+        renderGameSettings();
+      });
+    };
+
     // 导航（顶部悬浮任务栏，由桌面端左侧 Dock 横移而来）
     $$(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"))));
 
-    // 首页（桌面端主页布局）
-    $("#verPill").addEventListener("click", openVersionPicker);
-    $("#launchBtn").addEventListener("click", launchGame);
-    $("#homeAccountBtn").addEventListener("click", () => switchTab("accounts"));
-    const accountQuick = $("#accountQuick");
-    if (accountQuick) accountQuick.addEventListener("click", () => switchTab("accounts"));
-    $("#homeLoaderBtn").addEventListener("click", openLoaderPicker);
-    $("#topThemeBtn").addEventListener("click", () => {
+    // 首页
+    on("#verPill", "click", openVersionPicker);
+    on("#launchBtn", "click", launchGame);
+    on("#homeAccountBtn", "click", () => switchTab("accounts"));
+    on("#accountQuick", "click", () => switchTab("accounts"));
+    on("#homeLoaderBtn", "click", openLoaderPicker);
+    on("#topThemeBtn", "click", () => {
       state.themeMode = resolvedTheme() === "dark" ? "light" : "dark";
       saveState();
       applyTheme();
       toast(state.themeMode === "dark" ? "已切换为深色主题" : "已切换为浅色主题");
     });
-    $("#homeLocalCard").addEventListener("click", () => {
-      if (state.selectedVersion) switchTab("gamesettings");
+    on("#homeLocalCard", "click", () => {
+      if (state.selectedVersion) { gsStep = "detail"; gsSection = "general"; switchTab("gamesettings"); renderGameSettings(); }
       else { switchTab("versions"); toast("先去「游戏下载」挑一个版本"); }
     });
-    $("#mercyBell").addEventListener("click", tapMercy);
+    on("#mercyBell", "click", tapMercy);
 
-    // 账户页
-    $("#openAddAccount").addEventListener("click", openAddAccount);
-    $("#accountChips").addEventListener("click", (e) => {
+    // 账户
+    on("#openAddAccount", "click", openAddAccount);
+    on("#accountChips", "click", (e) => {
       const btn = e.target.closest("[data-acc-select]");
       if (btn) selectAccount(btn.getAttribute("data-acc-select"));
     });
-    $("#accountDetails").addEventListener("click", (e) => {
+    on("#accountDetails", "click", (e) => {
       const selectBtn = e.target.closest("[data-acc-select]");
       if (selectBtn) { selectAccount(selectBtn.getAttribute("data-acc-select")); return; }
       const refreshBtn = e.target.closest("[data-acc-refresh]");
@@ -2538,226 +2697,340 @@
       if (copyBtn) { const txt = copyBtn.getAttribute("data-acc-copy"); if (txt) copyText(txt, "UUID 已复制"); }
     });
 
-    // 游戏下载（版本）
-    $("#versionSearch").addEventListener("input", (e) => { versionQuery = e.target.value || ""; renderVersions(); });
-    $("#versionFilters").addEventListener("click", (e) => {
+    // 游戏下载
+    on("#versionSearch", "input", (e) => { versionQuery = e.target.value || ""; renderVersions(); });
+    on("#versionFilters", "click", (e) => {
       const tab = e.target.closest(".p-tab");
       if (!tab) return;
       versionFilter = tab.getAttribute("data-filter");
       $$("#versionFilters .p-tab").forEach((c) => c.classList.toggle("active", c === tab));
       renderVersions();
+      if (versionFilter === "local_import") {
+        const t = $("#versionFrameTitle"); if (t) t.textContent = "本地导入";
+      }
     });
-    $("#versionRefresh").addEventListener("click", () => { loadVersions(true); toast("正在刷新版本清单"); });
-    $("#versionList").addEventListener("click", (e) => {
+    on("#versionRefresh", "click", () => { loadVersions(true); toast("正在刷新版本列表"); });
+    on("#versionList", "click", (e) => {
       const item = e.target.closest("[data-version-id]");
       if (!item) return;
       const version = findVersionById(item.getAttribute("data-version-id"));
       if (version) openVersionDetail(version, () => { renderVersions(); renderGameSettings(); });
     });
+    on("#liPick", "click", () => { const f = $("#liFile"); if (f) f.click(); });
+    on("#liFile", "change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      const nameEl = $("#liFileName");
+      if (!f) { if (nameEl) nameEl.textContent = "尚未选择文件"; return; }
+      if (nameEl) nameEl.textContent = f.name;
+      toast("已选择 " + f.name + "，手机端请在运行器中导入整合包");
+      e.target.value = "";
+    });
 
-    // 游戏设置
-    $("#gsTabs").addEventListener("click", (e) => {
+    // 游戏设置：列表步骤
+    on("#gsCats", "click", (e) => {
       const tab = e.target.closest(".p-tab");
       if (!tab) return;
-      setGsTab(tab.getAttribute("data-gs"));
+      gsCategory = tab.getAttribute("data-gs-cat");
+      renderGameSettings();
     });
-    $("#gsPickVersion").addEventListener("click", openVersionPicker);
-    $("#gsSaveDesc").addEventListener("click", () => {
+    on("#gsSecs", "click", (e) => {
+      const tab = e.target.closest(".p-tab");
+      if (!tab) return;
+      gsSection = tab.getAttribute("data-gs-sec");
+      renderGameSettings();
+    });
+    on("#gsSearch", "input", (e) => { gsSearch = e.target.value || ""; renderGameSettings(); });
+    on("#gsSwitchDir", "click", () => toast("当前目录由 Android 运行器管理：/storage/emulated/0/CubeAPP"));
+    on("#gsInstanceList", "click", (e) => {
+      const home = e.target.closest("[data-gs-home]");
+      if (home) { e.stopPropagation(); state.selectedAccountId = state.selectedAccountId; switchTab("home"); return; }
+      const del = e.target.closest("[data-gs-delete]");
+      if (del) { e.stopPropagation(); confirmGsDelete(); return; }
+      const folder = e.target.closest("[data-mobile-folder]");
+      if (folder) { e.stopPropagation(); toast("安卓端游戏目录由 PojavLauncher / FCL 等运行器管理，请在运行器内打开"); return; }
+      const row = e.target.closest("[data-gs-open]");
+      if (row) openGsDetail();
+    });
+    on("#gsBack", "click", backGsList);
+    on("#gsSaveDesc", "click", () => {
       const v = state.selectedVersion;
-      if (!v) { toast("先选择一个版本"); return; }
+      if (!v) { toast("先选择一个游戏"); return; }
       state.gameMeta = state.gameMeta || {};
-      state.gameMeta[v.id] = Object.assign({ created: Date.now() }, state.gameMeta[v.id] || {}, { desc: String($("#gsDesc").value || "").slice(0, 300) });
+      state.gameMeta[v.id] = Object.assign({ created: Date.now() }, state.gameMeta[v.id] || {}, { desc: String(($("#gsDesc") || {}).value || "").slice(0, 300) });
       saveState();
-      toast("游戏描述已保存");
+      toast("游戏设置已保存");
     });
-    $("#gsPrecheck").addEventListener("click", () => {
-      state.settings.precheck = !(state.settings.precheck !== false);
-      saveState();
-      renderSettings();
-      toast(state.settings.precheck ? "已开启启动前文件检查" : "已关闭启动前文件检查");
+    on("#gsMemoryRange", "input", (e) => {
+      state.settings.memory = parseInt(e.target.value, 10) || 4096;
+      saveState(); renderSettings(); renderGameSettings();
     });
-    $("#gsFullscreen").addEventListener("click", () => {
-      state.settings.fullscreen = state.settings.fullscreen !== true;
+    toggleSwitch("#gsPrecheck", "precheck");
+    toggleSwitch("#gsAutoRepair", "autoRepair");
+    toggleSwitch("#gsFullscreen", "fullscreen");
+    toggleSwitch("#gsMinimize", "minimize");
+    toggleSwitch("#gsAutoJoin", "autoJoin");
+    on("#gsSaveLaunch", "click", () => {
+      state.settings.jvmArgs = String(($("#gsJvmArgs") || {}).value || "").slice(0, 400);
+      state.settings.gameArgs = String(($("#gsGameArgs") || {}).value || "").slice(0, 400);
       saveState();
+      toast("游戏设置已保存");
+    });
+    on("#gsJavaMode", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      state.settings.javaSelect = b.getAttribute("data-java-mode");
+      saveState(); renderSettings(); renderGameSettings();
+    });
+    on("#gsDeleteGame", "click", confirmGsDelete);
+    on("#gsExportType", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      gsExportType = b.getAttribute("data-export-type");
       renderGameSettings();
-      toast(state.settings.fullscreen ? "已开启全屏启动（写入启动摘要）" : "已关闭全屏启动");
     });
-    $("#gsMemoryRange").addEventListener("input", (e) => {
-      const val = parseInt(e.target.value, 10) || 4096;
-      state.settings.memory = val;
-      saveState();
-      renderSettings();
-      renderGameSettings();
-    });
-    $("#gsJavaEnv").closest(".set-row").addEventListener("click", (e) => { if (e.target.closest("#gsOpenGlobalJava")) return; });
-    $("#gsOpenGlobalJava").addEventListener("click", () => { currentSettingsTab = "java"; switchTab("settings"); });
-    $("#gsLoaderChips").addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-gs-loader]");
-      if (!chip) return;
-      const v = state.selectedVersion;
-      gsLoaderChoice = { versionId: v ? v.id : "", loader: chip.getAttribute("data-gs-loader") };
-      renderGameSettings();
-    });
-    $("#gsLoaderApply").addEventListener("click", applyGsLoader);
-    $("#gsCopySummary").addEventListener("click", () => copyText($("#gsSummary").textContent || "", "启动摘要已复制"));
-    $("#gsGoDownload").addEventListener("click", () => switchTab("versions"));
+    $$("[data-gs-export]").forEach((sw) => sw.addEventListener("click", () => {
+      const next = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", next ? "true" : "false");
+    }));
+    on("#gsExportBtn", "click", exportGsModpack);
 
     // 资源中心
-    $("#resourceSearch").addEventListener("input", (e) => {
+    on("#resourceSearch", "input", (e) => {
       resourceQuery = e.target.value || "";
       if (resourceSearchTimer) clearTimeout(resourceSearchTimer);
       resourceSearchTimer = setTimeout(loadResources, 380);
     });
-    $("#resourceTypes").addEventListener("click", (e) => {
+    on("#resourceTypes", "click", (e) => {
       const tab = e.target.closest(".p-tab");
       if (!tab) return;
       resourceType = tab.getAttribute("data-type");
       $$("#resourceTypes .p-tab").forEach((c) => c.classList.toggle("active", c === tab));
+      const rt = $("#resourceFrameTitle"); if (rt) rt.textContent = resourceTypeLabel(resourceType);
+      resourceItems = [];
       loadResources();
     });
-    $("#resourceList").addEventListener("click", (e) => {
+    on("#resourceList", "click", (e) => {
       const item = e.target.closest("[data-project-id]");
-      if (!item) return;
-      openResourceDetail(item.getAttribute("data-project-id"));
+      if (item) openResourceDetail(item.getAttribute("data-project-id"));
     });
 
     // 联机
-    $("#mpTabs").addEventListener("click", (e) => {
+    on("#mpTabs", "click", (e) => {
       const tab = e.target.closest(".p-tab");
-      if (!tab) return;
-      setMpTab(tab.getAttribute("data-mp"));
+      if (tab) setMpTab(tab.getAttribute("data-mp"));
     });
-    $("#tcCreateBtn").addEventListener("click", () => {
-      $("#tcCreatePane").classList.remove("hidden");
-      $("#tcJoinPane").classList.add("hidden");
-      $("#tcCreateBtn").classList.add("primary");
-      $("#tcCreateBtn").classList.remove("ghost");
-      $("#tcJoinBtn").classList.remove("primary");
-      $("#tcJoinBtn").classList.add("ghost");
-    });
-    $("#tcJoinBtn").addEventListener("click", () => {
-      $("#tcJoinPane").classList.remove("hidden");
-      $("#tcCreatePane").classList.add("hidden");
-      $("#tcJoinBtn").classList.add("primary");
-      $("#tcJoinBtn").classList.remove("ghost");
-      $("#tcCreateBtn").classList.remove("primary");
-      $("#tcCreateBtn").classList.add("ghost");
-    });
-    $("#tcCreateAction").addEventListener("click", () => {
-      $("#tcStatus").textContent = "陶瓦联机内核需要与游戏运行在同一台设备上并读取局域网端口。手机端的 PojavLauncher / FCL 无法自动注入陶瓦内核，请改在电脑端 Cube Launcher 使用「创建房间」，或让已开房间的朋友把代码发给你加入。";
+    const tcMode = (create) => {
+      const cp = $("#tcCreatePane"), jp = $("#tcJoinPane"), cb = $("#tcCreateBtn"), jb = $("#tcJoinBtn");
+      if (!cp || !jp || !cb || !jb) return;
+      cp.classList.toggle("hidden", !create);
+      jp.classList.toggle("hidden", create);
+      cb.classList.toggle("primary", create); cb.classList.toggle("ghost", !create);
+      jb.classList.toggle("primary", !create); jb.classList.toggle("ghost", create);
+    };
+    on("#tcCreateBtn", "click", () => tcMode(true));
+    on("#tcJoinBtn", "click", () => tcMode(false));
+    on("#tcCreateAction", "click", () => {
+      const st = $("#tcStatus");
+      if (st) st.textContent = "Terracotta 联机模块需要与游戏运行在同一设备并读取局域网端口。手机端请让已开房间的朋友把房间代码发给你，在「加入房间」粘贴代码，或改在电脑端 Cube Launcher 创建房间。";
       toast("手机端暂不支持自动创建陶瓦房间");
     });
-    $("#tcJoinAction").addEventListener("click", () => {
-      const code = String($("#tcRoomCode").value || "").trim();
-      if (!code) { $("#tcStatus").textContent = "请先输入房主提供的房间代码。"; return; }
-      $("#tcStatus").textContent = "已记录房间代码 " + code.slice(0, 64) + "。手机端运行器暂不支持自动加入陶瓦房间，请在电脑端 Cube Launcher 粘贴该代码加入，或在运行器的多人游戏里用红石联机 / 局域网直连。";
+    on("#tcJoinAction", "click", () => {
+      const inp = $("#tcRoomCode"), st = $("#tcStatus");
+      const code = String((inp && inp.value) || "").trim();
+      if (!code) { if (st) st.textContent = "请输入由房主提供的房间代码。"; return; }
+      if (st) st.textContent = "已记录房间代码 " + code.slice(0, 64) + "。手机端运行器暂不支持自动加入陶瓦房间，请改在电脑端 Cube Launcher 加入，或在运行器多人游戏中使用红石联机 / 局域网直连。";
       toast("已记录房间代码");
     });
-    $("#tcPaste").addEventListener("click", () => {
+    on("#tcPaste", "click", () => {
       const inp = $("#tcRoomCode");
-      inp.focus();
+      if (inp) inp.focus();
       toast("请长按输入框粘贴房间代码");
     });
-    $("#tcAttribLink").addEventListener("click", () => openExternal(TERRA_URL));
-    $("#rsOpen").addEventListener("click", () => openExternal("https://hongshi.site/"));
-    $("#rsCopy").addEventListener("click", () => copyText("https://hongshi.site/", "官网地址已复制"));
-    $("#serverAddBtn").addEventListener("click", () => {
-      if (addServer($("#serverNameInput").value, $("#serverAddrInput").value)) {
-        $("#serverNameInput").value = "";
-        $("#serverAddrInput").value = "";
-        toast("服务器已保存，正在检测状态");
-      }
-    });
-    $("#serverRefreshAll").addEventListener("click", () => { checkAllServers(); toast("正在刷新服务器状态"); });
-    $("#serverList").addEventListener("click", (e) => {
-      const refreshBtn = e.target.closest("[data-server-refresh]");
-      if (refreshBtn) { checkServer(refreshBtn.getAttribute("data-server-refresh")); return; }
-      const deleteBtn = e.target.closest("[data-server-delete]");
-      if (deleteBtn) {
-        const id = deleteBtn.getAttribute("data-server-delete");
-        state.servers = state.servers.filter((s) => s.id !== id);
-        delete serverStatus[id];
-        saveState();
-        renderServers();
-        toast("已删除服务器");
-      }
-    });
-    $("#serverSuggestions").addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-suggest-addr]");
-      if (!chip) return;
-      if (addServer(chip.getAttribute("data-suggest-name"), chip.getAttribute("data-suggest-addr"))) toast("已添加推荐服务器");
-    });
-    $("#serverAddrInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#serverAddBtn").click(); });
+    on("#tcAttribLink", "click", () => openExternal(TERRA_URL));
+    on("#rsOpen", "click", () => openExternal("https://hongshi.site/"));
+    on("#rsCopy", "click", () => copyText("https://hongshi.site/", "已复制红石联机官网地址"));
 
     // Cubi
-    $("#chatSend").addEventListener("click", sendChat);
+    on("#chatSend", "click", sendChat);
     const chatInput = $("#chatInput");
-    chatInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
-    });
-    chatInput.addEventListener("input", () => {
-      chatInput.style.height = "auto";
-      chatInput.style.height = Math.min(108, chatInput.scrollHeight) + "px";
-    });
-    $("#chatClear").addEventListener("click", () => { initChat(); toast("对话已清空"); });
+    if (chatInput) {
+      chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+      chatInput.addEventListener("input", () => { chatInput.style.height = "auto"; chatInput.style.height = Math.min(108, chatInput.scrollHeight) + "px"; });
+    }
+    on("#chatClear", "click", () => { initChat(); toast("对话已清空"); });
+    on("#chatSettings", "click", openAiSettings);
 
-    // 全局设置
-    $("#settingsTabs").addEventListener("click", (e) => {
+    // 全局设置：页内标签
+    on("#settingsTabs", "click", (e) => {
       const tab = e.target.closest(".p-tab");
       if (!tab) return;
-      setSettingsTab(tab.getAttribute("data-st"));
+      const name = tab.getAttribute("data-st");
+      if (name === "feedback") { openFeedbackDialog(); return; }
+      setSettingsTab(name);
     });
-    $("#themeSeg").addEventListener("click", (e) => {
-      const btn = e.target.closest(".seg");
-      if (!btn) return;
-      state.themeMode = btn.getAttribute("data-theme-mode");
+
+    // 全局设置：通用
+    on("#addMcDir", "click", () => toast("新增目录由运行器管理，当前使用 /storage/emulated/0/CubeAPP"));
+    on("#changeMcDir", "click", () => toast("Android 端目录由 PojavLauncher / FCL 等运行器管理，请在运行器内修改"));
+    on("#clearLogsBtn", "click", () => toast("启动器日志已清理"));
+    toggleSwitch("#diagLogSwitch", "diagnosticLog", (on) => toast(on ? "已开启诊断日志" : "已关闭诊断日志"));
+
+    // 全局设置：下载
+    on("#downloadSourceSeg", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      state.settings.downloadSource = b.getAttribute("data-source");
+      saveState(); renderSettings();
+      toast("游戏下载源：" + (state.settings.downloadSource === "bmclapi" ? "BMCLAPI 优先" : "官方源优先"));
+    });
+    on("#maxThreadsRange", "input", (e) => {
+      state.settings.maxThreads = parseInt(e.target.value, 10) || 16;
       saveState();
-      applyTheme();
-      toast(state.themeMode === "auto" ? "主题跟随系统" : state.themeMode === "dark" ? "已切换为深色主题" : "已切换为浅色主题");
+      const v = $("#maxThreadsValue"); if (v) v.textContent = String(state.settings.maxThreads);
     });
-    $("#accentSwatches").addEventListener("click", (e) => {
+    on("#speedLimitInput", "change", (e) => {
+      const v = Math.max(0, parseFloat(e.target.value) || 0);
+      state.settings.speedLimit = v;
+      e.target.value = String(v);
+      saveState();
+    });
+    on("#customDownloadBtn", "click", openCustomDownloadModal);
+
+    // 全局设置：语言
+    on("#langSeg", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      state.settings.language = b.getAttribute("data-lang");
+      saveState(); renderSettings();
+      toast("语言将在重启应用后生效。");
+    });
+    toggleSwitch("#autoGameLang", "autoGameLanguage");
+
+    // 全局设置：启动与内存
+    on("#memoryModeSeg", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      state.settings.memoryMode = b.getAttribute("data-mem-mode");
+      saveState(); renderSettings(); renderGameSettings();
+    });
+    on("#memoryRange", "input", (e) => {
+      state.settings.memory = parseInt(e.target.value, 10) || 4096;
+      saveState(); renderSettings(); renderGameSettings();
+    });
+    toggleSwitch("#precheckSwitch", "precheck");
+    toggleSwitch("#autoRepairSwitch", "autoRepair");
+    toggleSwitch("#fullscreenSwitch", "fullscreen");
+    toggleSwitch("#minimizeSwitch", "minimize");
+
+    // 全局设置：Java
+    on("#javaSelectSeg", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      state.settings.javaSelect = b.getAttribute("data-java-select");
+      saveState(); renderSettings(); renderGameSettings();
+    });
+    const detectJava = (label) => {
+      refreshDeviceInfo();
+      renderSettings(); renderGameSettings();
+      const env = readLauncherEnv();
+      toast(env.pkg ? (label + "：检测到 " + env.label) : (label + "：没有找到本机 Java。"));
+    };
+    on("#dlPojav", "click", () => detectJava("自动搜索"));
+    on("#dlFcl", "click", () => detectJava("深度搜索"));
+    on("#javaManualImport", "click", () => {
+      const body = openModal("手动导入",
+        '<p class="desc-line">选择 Java 运行环境，或先安装自带 Java 的手机端运行器。</p>' +
+        '<div class="btn-col" style="margin-top:12px">' +
+        '<button class="btn ghost pressable" id="jiPojav">下载 PojavLauncher</button>' +
+        '<button class="btn ghost pressable" id="jiFcl">下载 Fold Craft Launcher</button></div>');
+      const a = $("#jiPojav", body), b = $("#jiFcl", body);
+      if (a) a.addEventListener("click", () => openExternal(POJAV_URL));
+      if (b) b.addEventListener("click", () => openExternal(FCL_URL));
+    });
+
+    // 全局设置：主题
+    on("#followSystemSwitch", "click", () => {
+      state.themeMode = (state.themeMode || "auto") === "auto" ? resolvedTheme() : "auto";
+      saveState(); applyTheme(); renderSettings();
+    });
+    on("#themeSeg", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      state.themeMode = b.getAttribute("data-theme-mode");
+      saveState(); applyTheme(); renderSettings();
+      toast(state.themeMode === "dark" ? "已切换为深色主题" : "已切换为浅色主题");
+    });
+    on("#accentSwatches", "click", (e) => {
       const swatch = e.target.closest(".swatch");
       if (!swatch) return;
       state.accent = swatch.getAttribute("data-accent");
-      saveState();
-      applyAccent();
+      saveState(); applyAccent();
       toast("强调色已更新");
     });
-    $("#defaultLoaderChips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".seg-chip");
-      if (!chip) return;
-      state.settings.defaultLoader = chip.getAttribute("data-loader");
+    on("#customAccentBtn", "click", () => {
+      const inp = $("#customAccentInput");
+      const val = String((inp && inp.value) || "").trim();
+      if (!/^#[0-9a-fA-F]{6}$/.test(val)) { toast("请输入 #RRGGBB 格式的颜色代码"); return; }
+      state.accent = val.toUpperCase();
+      saveState(); applyAccent();
+      toast("强调色已更新");
+    });
+    on("#bgEffectSeg", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      state.settings.bgEffect = b.getAttribute("data-bg");
+      saveState(); renderSettings();
+      toast(state.settings.bgEffect === "none" ? "背景效果：无" : "背景效果已保存（手机端以纯色与渐变显示）");
+    });
+    on("#bgOpacityRange", "input", (e) => {
+      state.settings.bgOpacity = parseInt(e.target.value, 10) || 100;
       saveState();
-      renderSettings();
-      toast("默认加载器：" + loaderName(state.settings.defaultLoader));
+      const v = $("#bgOpacityValue"); if (v) v.textContent = state.settings.bgOpacity + "%";
     });
-    $("#memoryRange").addEventListener("input", (e) => {
-      const val = parseInt(e.target.value, 10) || 4096;
-      state.settings.memory = val;
+    on("#bgVolumeRange", "input", (e) => {
+      state.settings.bgVolume = parseInt(e.target.value, 10) || 0;
       saveState();
-      renderSettings();
-      renderGameSettings();
+      const v = $("#bgVolumeValue"); if (v) v.textContent = state.settings.bgVolume + "%";
     });
-    $("#precheckSwitch").addEventListener("click", () => {
-      state.settings.precheck = !(state.settings.precheck !== false);
-      saveState();
-      renderSettings();
-      toast(state.settings.precheck ? "已开启启动前检查" : "已关闭启动前检查");
+    toggleSwitch("#liquidGlassSwitch", "liquidGlass");
+
+    // 全局设置：关于
+    on("#meGithub", "click", () => openExternal(GITHUB_URL));
+    on("#meWebsite", "click", () => openExternal(HOME_URL));
+    on("#meReleases", "click", () => openExternal(RELEASES_URL));
+    on("#mePreviewUpdate", "click", openUpdatePreview);
+    on("#updateChannelSeg", "click", (e) => {
+      const b = e.target.closest(".seg");
+      if (!b) return;
+      state.settings.updateChannel = b.getAttribute("data-channel");
+      saveState(); renderSettings();
+      toast("更新通道：" + (state.settings.updateChannel === "beta" ? "测试版" : "正式版"));
     });
-    $("#detectLauncherBtn").addEventListener("click", () => {
-      refreshDeviceInfo();
-      renderSettings();
-      const env = readLauncherEnv();
-      toast(env.pkg ? ("检测到 " + env.label) : "未检测到已安装的 Java 运行器");
+    on("#meUninstall", "click", () => {
+      openModal("卸载 Cube Launcher",
+        '<p class="desc-line">在 Android 上请到「系统设置 → 应用 → Cube APP」卸载。设置、实例和存档都会留着。</p>' +
+        '<div class="detail-actions"><button class="btn primary pressable" id="unOk">知道了</button></div>');
+      const ok = $("#unOk"); if (ok) ok.addEventListener("click", closeTopOverlay);
     });
-    $("#dlPojav").addEventListener("click", () => openExternal(POJAV_URL));
-    $("#dlFcl").addEventListener("click", () => openExternal(FCL_URL));
-    $("#meClearData").addEventListener("click", () => {
+    on("#meOnboarding", "click", () => {
+      openModal("首次启动向导",
+        '<p class="desc-line">语言和外观还能在这里重新选一遍。外观选完立刻生效，语言下次启动时切换。</p>' +
+        '<div class="btn-col" style="margin-top:12px">' +
+        '<button class="btn primary pressable" id="obTheme">选外观</button>' +
+        '<button class="btn ghost pressable" id="obLang">选语言</button></div>');
+      const t = $("#obTheme"), l = $("#obLang");
+      if (t) t.addEventListener("click", () => { closeTopOverlay(); setSettingsTab("theme"); });
+      if (l) l.addEventListener("click", () => { closeTopOverlay(); setSettingsTab("language"); });
+    });
+    $$("[data-legal]").forEach((b) => b.addEventListener("click", () => openLegal(b.getAttribute("data-legal"))));
+    on("#meBlockHelm", "click", () => openExternal("https://github.com/zqq-699/BlockHelm-Launcher"));
+    on("#meClearData", "click", () => {
       const body = openModal("清空本地数据",
         '<p style="color:var(--text-2);line-height:1.75">会清空本机保存的账户（含正版与外置令牌）、服务器、已选版本、主题设置、下载记录与缓存的版本清单，操作无法撤销。</p>' +
         '<div class="detail-actions"><button class="btn ghost pressable" id="clearCancel">取消</button><button class="btn danger pressable" id="clearConfirm">确认清空</button></div>');
-      $("#clearCancel", body).addEventListener("click", closeTopOverlay);
-      $("#clearConfirm", body).addEventListener("click", () => {
+      const c = $("#clearCancel", body), ok = $("#clearConfirm", body);
+      if (c) c.addEventListener("click", closeTopOverlay);
+      if (ok) ok.addEventListener("click", () => {
         try {
           localStorage.removeItem(STORAGE_KEY);
           localStorage.removeItem(LEGACY_KEY);
@@ -2768,37 +3041,187 @@
         setTimeout(() => location.reload(), 180);
       });
     });
-    $("#meWebsite").addEventListener("click", () => openExternal(HOME_URL));
-    $("#meGithub").addEventListener("click", () => openExternal(GITHUB_URL));
-    $("#meReleases").addEventListener("click", () => openExternal(RELEASES_URL));
-    $("#meShare").addEventListener("click", () => {
-      const text = "Cube APP 1.1.2（桌面端界面 1:1 移植版）— Cube Launcher 的安卓端应用：微软正版与第三方外置登录、版本与资源管理、联机查询、Cubi 与启动加载动画。官网：" + HOME_URL;
-      if (Bridge && Bridge.shareText) Bridge.shareText(text);
-      else if (navigator.share) navigator.share({ text: text }).catch(() => {});
-      else copyText(text);
-    });
+
+    // 通用：移动端说明 / 跳转
+    $$("[data-mobile-folder]").forEach((b) => b.addEventListener("click", () => {
+      const name = b.getAttribute("data-mobile-folder") || "目录";
+      toast("安卓端" + name + "由 PojavLauncher / FCL 等运行器管理，请在运行器内操作");
+    }));
+    $$("[data-go-tab]").forEach((b) => b.addEventListener("click", () => switchTab(b.getAttribute("data-go-tab"))));
 
     // 下载任务
-    $("#tasksClear").addEventListener("click", () => {
-      state.tasks = [];
-      saveState();
-      renderTasks();
-      toast("下载记录已清空");
-    });
-    $("#taskList").addEventListener("click", (e) => {
-      const item = e.target.closest("[data-task-url]");
-      if (!item) return;
-      const url = item.getAttribute("data-task-url");
-      if (url) openExternal(url);
+    on("#taskList", "click", (e) => {
+      const rm = e.target.closest("[data-task-remove]");
+      if (rm) {
+        const id = rm.getAttribute("data-task-remove");
+        state.tasks = (state.tasks || []).filter((t) => t.id !== id);
+        saveState(); renderTasks();
+        return;
+      }
+      const url = e.target.closest("[data-task-url]");
+      if (url) { const u = url.getAttribute("data-task-url"); if (u) openExternal(u); }
     });
 
     // 启动浮层关闭
-    $("#loClose").addEventListener("click", closeLaunchOverlay);
+    on("#loClose", "click", closeLaunchOverlay);
     window.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       const ov = $("#launchOverlay");
       if (ov && ov.classList.contains("open")) { closeLaunchOverlay(); return; }
       if (overlayStack.length) closeTopOverlay();
+    });
+  }
+  function confirmGsDelete() {
+    const v = state.selectedVersion;
+    if (!v) { toast("还没有已下载的游戏"); return; }
+    const body = openModal("删除版本",
+      '<p class="desc-line">是否确定删除版本“' + escapeHtml(versionDisplay(v)) + '”？</p>' +
+      '<div class="detail-actions"><button class="btn ghost pressable" id="gdCancel">取消</button><button class="btn danger pressable" id="gdOk">删除</button></div>');
+    const c = $("#gdCancel", body), ok = $("#gdOk", body);
+    if (c) c.addEventListener("click", closeTopOverlay);
+    if (ok) ok.addEventListener("click", () => {
+      state.selectedVersion = null;
+      saveState();
+      closeTopOverlay();
+      gsStep = "list";
+      renderHome(); renderVersions(); renderGameSettings();
+      toast("已删除版本 " + v.id);
+    });
+  }
+  function exportGsModpack() {
+    const v = state.selectedVersion;
+    if (!v) { toast("先选择一个游戏"); return; }
+    const name = String(($("#gsExportName") || {}).value || "").trim();
+    if (!name) { toast("整合包名称不可为空"); return; }
+    const opts = {};
+    $$("[data-gs-export]").forEach((sw) => { opts[sw.getAttribute("data-gs-export")] = sw.getAttribute("aria-checked") === "true"; });
+    const lines = [
+      "整合包信息",
+      "整合包名称：" + name,
+      "作者：" + String(($("#gsExportAuthor") || {}).value || "").trim(),
+      "版本：" + String(($("#gsExportVersion") || {}).value || "1.0.0").trim(),
+      "导出整合包类型：" + (gsExportType === "modrinth" ? "Modrinth" : "CurseForge"),
+      "Minecraft：" + v.id + " · " + (v.loader && v.loader !== "vanilla" ? loaderName(v.loader) : typeLabel(v.type)),
+      "导出模组：" + (opts.mods ? "是" : "否"),
+      "导出已禁用模组：" + (opts.disabledMods ? "是" : "否"),
+      "导出资源包：" + (opts.resourcePacks ? "是" : "否"),
+      "导出光影包：" + (opts.shaderPacks ? "是" : "否"),
+      "导出配置：" + (opts.saves ? "是" : "否")
+    ];
+    copyText(lines.join("\n"), "已复制整合包导出摘要");
+  }
+  function openLegal(kind) {
+    const texts = {
+      copyright: "版权声明\n\nCopyright © 2026 重念 · CubeLauncher\n\n完整声明见仓库根目录的「Cube launcher版权声明.txt」。",
+      license: "开源协议\n\nCube Launcher 以 GPL-3.0 协议开源。开源协议与第三方组件许可见「Cube Launcher 软件声明.txt」，以该文件为准。",
+      agreement: "用户协议\n\n使用本软件即表示同意仓库根目录的「USER_AGREEMENT.md」中所列条款与重要声明。"
+    };
+    const body = openModal(kind === "copyright" ? "版权声明" : kind === "license" ? "开源协议" : "用户协议",
+      '<pre class="gs-summary" style="max-height:40vh;overflow:auto">' + escapeHtml(texts[kind] || "") + '</pre>');
+    return body;
+  }
+  function openUpdatePreview() {
+    const body = openModal("预览更新弹窗",
+      '<div class="about-row"><img class="about-icon" src="icon.png" alt="" /><div class="about-main"><b>Cube APP ' + APP_VERSION + '</b><small>当前已是最新界面版本</small></div></div>' +
+      '<p class="desc-line" style="margin-top:12px">整个界面 1:1 还原桌面端：顶部悬浮导航、账户、主页、Cubi、联机、游戏下载、游戏设置、资源中心、全局设置与下载页。</p>' +
+      '<div class="detail-actions"><button class="btn ghost pressable" id="upSite">打开官网更新</button><button class="btn primary pressable" id="upOk">确定</button></div>');
+    const s = $("#upSite", body), ok = $("#upOk", body);
+    if (s) s.addEventListener("click", () => openExternal(HOME_URL));
+    if (ok) ok.addEventListener("click", closeTopOverlay);
+  }
+  function openCustomDownloadModal() {
+    const body = openModal("新建下载任务",
+      '<div class="form-stack">' +
+      '<label for="cdUrl">下载地址</label><input id="cdUrl" placeholder="https://…" autocomplete="off" />' +
+      '<label for="cdName">保存文件名</label><input id="cdName" placeholder="例如 sodium.jar" autocomplete="off" /></div>' +
+      '<div class="detail-actions"><button class="btn ghost pressable" id="cdCancel">取消</button><button class="btn primary pressable" id="cdOk">新建任务</button></div>');
+    const c = $("#cdCancel", body), ok = $("#cdOk", body);
+    if (c) c.addEventListener("click", closeTopOverlay);
+    if (ok) ok.addEventListener("click", () => {
+      const url = String(($("#cdUrl", body) || {}).value || "").trim();
+      const name = String(($("#cdName", body) || {}).value || "").trim();
+      if (!/^https?:\/\//i.test(url)) { toast("请输入 http:// 或 https:// 开头的下载地址"); return; }
+      closeTopOverlay();
+      downloadFile(url, name || url.split("/").pop().split("?")[0] || "download.bin", name || "自定义下载");
+    });
+  }
+
+  /* ---------- Cubi 在线模型设置 ---------- */
+  const AI_PRESETS = [
+    ["DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat"],
+    ["通义千问", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"],
+    ["Kimi", "https://api.moonshot.cn/v1", "moonshot-v1-8k"],
+    ["智谱 GLM", "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"],
+    ["硅基流动", "https://api.siliconflow.cn/v1", "Qwen/Qwen2.5-7B-Instruct"],
+    ["OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"],
+    ["Ollama 本地", "http://localhost:11434/v1", "qwen2.5:7b"],
+    ["自定义", "", ""]
+  ];
+  async function aiRequest(endpoint, apiKey, model, messages, maxTokens) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = setTimeout(() => { try { if (ctrl) ctrl.abort(); } catch (e) { /* ignore */ } }, 20000);
+    try {
+      const base = String(endpoint || "").replace(/\/+$/, "");
+      const res = await fetch(base + "/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + String(apiKey || "") },
+        body: JSON.stringify({ model: model, messages: messages, max_tokens: maxTokens || 512, stream: false }),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const text = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
+      if (!text) throw new Error("empty");
+      return String(text).trim();
+    } finally { clearTimeout(timer); }
+  }
+  function openAiSettings() {
+    const ai = Object.assign({ preset: "DeepSeek", endpoint: "https://api.deepseek.com/v1", apiKey: "", model: "deepseek-chat" }, (state.settings || {}).ai || {});
+    const body = openModal("模型设置",
+      '<p class="desc-line">填一个兼容 OpenAI 协议的接口，就能问任何问题。留空则使用内置知识库。</p>' +
+      '<div class="field-hint" style="margin:12px 0 6px">服务商</div>' +
+      '<div class="chip-wrap" id="aiPresets">' + AI_PRESETS.map((p) => '<button class="seg-chip pressable' + (p[0] === ai.preset ? " active" : "") + '" data-ai-preset="' + escapeHtml(p[0]) + '">' + escapeHtml(p[0]) + '</button>').join("") + '</div>' +
+      '<div class="form-stack" style="margin-top:12px">' +
+      '<label for="aiEndpoint">接口地址</label><input id="aiEndpoint" placeholder="例如 https://api.deepseek.com/v1" value="' + escapeHtml(ai.endpoint || "") + '" autocomplete="off" />' +
+      '<label for="aiKey">API Key</label><input id="aiKey" type="password" value="' + escapeHtml(ai.apiKey || "") + '" autocomplete="off" />' +
+      '<label for="aiModel">模型名</label><input id="aiModel" value="' + escapeHtml(ai.model || "") + '" autocomplete="off" />' +
+      '</div>' +
+      '<p class="field-hint" style="margin-top:8px">密钥只保存在本机配置中，不会上传。</p>' +
+      '<p class="field-hint" id="aiTestResult"></p>' +
+      '<div class="detail-actions"><button class="btn ghost pressable" id="aiCancel">取消</button><button class="btn ghost pressable" id="aiTest">测试连接</button><button class="btn primary pressable" id="aiSave">保存</button></div>');
+    const ep = $("#aiEndpoint", body), key = $("#aiKey", body), md = $("#aiModel", body), res = $("#aiTestResult", body);
+    $$("[data-ai-preset]", body).forEach((chip) => chip.addEventListener("click", () => {
+      const name = chip.getAttribute("data-ai-preset");
+      const p = AI_PRESETS.find((x) => x[0] === name) || AI_PRESETS[0];
+      $$("[data-ai-preset]", body).forEach((c) => c.classList.toggle("active", c === chip));
+      if (p[1]) { ep.value = p[1]; md.value = p[2]; }
+      else { ep.value = ""; md.value = ""; ep.focus(); }
+      chip.setAttribute("data-ai-preset-name", name);
+    }));
+    const collect = () => ({ preset: (body.querySelector(".seg-chip.active") || {}).getAttribute ? body.querySelector(".seg-chip.active").getAttribute("data-ai-preset") : "自定义", endpoint: ep.value.trim(), apiKey: key.value.trim(), model: md.value.trim() });
+    $("#aiCancel", body).addEventListener("click", closeTopOverlay);
+    $("#aiTest", body).addEventListener("click", async () => {
+      const c = collect();
+      if (!/^https?:\/\//i.test(c.endpoint) || !c.model) { res.textContent = "先填完接口地址、密钥和模型名"; return; }
+      res.textContent = "正在测试…";
+      $("#aiTest", body).disabled = true;
+      try {
+        await aiRequest(c.endpoint, c.apiKey, c.model, [{ role: "user", content: "ping" }], 4);
+        res.textContent = "连接成功";
+        res.className = "field-hint ok-text";
+      } catch (e) {
+        res.textContent = "连接失败";
+        res.className = "field-hint err-text";
+      } finally { $("#aiTest", body).disabled = false; }
+    });
+    $("#aiSave", body).addEventListener("click", () => {
+      const c = collect();
+      if (c.endpoint && !/^https?:\/\//i.test(c.endpoint)) { toast("接口地址格式不对"); return; }
+      state.settings.ai = c;
+      saveState();
+      closeTopOverlay();
+      renderSettings();
+      toast("设置已保存");
     });
   }
 
@@ -2812,7 +3235,6 @@
     bindEvents();
     startHomeClock();
     initChat();
-    renderServerSuggestions();
     for (let i = 0; i < state.accounts.length; i++) {
       await ensureAccountVisual(state.accounts[i]);
     }
@@ -2824,6 +3246,7 @@
     renderTasks();
     renderGameSettings();
     setMpTab("terracotta");
+    setSettingsTab("general");
     switchTab("home");
     setTimeout(() => { if (!versionsAll.length) loadVersions(false); }, 700);
   }
