@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#eef0f4" id="themeMeta" />
 <title>Cube APP</title>
 <link rel="icon" href="icon.png" />
-<link rel="stylesheet" href="app.css?v=1.1.0" />
+<link rel="stylesheet" href="app.css?v=1.1.1" />
 </head>
 <body>
 <div class="app" id="app">
@@ -19,80 +19,104 @@
     <div class="bd-grain"></div>
   </div>
 
-  <!-- 顶栏：左侧头像+搜索，右侧胶囊导航 -->
+  <!-- 顶部任务栏：桌面端悬浮导航条移植版（移到顶部，去掉了最小化/最大化/关闭） -->
   <header class="topbar" id="topbar">
-    <button class="round-btn pressable" id="accountQuick" aria-label="当前账户">
-      <span class="mini-face" id="topFace"></span>
-    </button>
-    <button class="search-pill pressable" id="searchOpenBtn" aria-label="搜索">
-      <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-      <span class="sp-text">搜索版本、Mod、服务器…</span>
-      <span class="sp-key">搜索</span>
-    </button>
-    <nav class="nav-capsule" id="navCapsule" aria-label="主导航">
-      <button class="nav-btn pressable active" data-tab="home" aria-label="主页">
-        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M4 10.8 12 4l8 6.8V20h-5.6v-5.4h-4.8V20H4v-9.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-        <span>主页</span>
-      </button>
-      <button class="nav-btn pressable" data-tab="versions" aria-label="版本">
-        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 3.4 4.2 7.5v9L12 20.6l7.8-4.1v-9L12 3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 7.7 12 11.7l7.5-4M12 11.7v8.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        <span>版本</span>
-      </button>
-      <button class="nav-btn pressable" data-tab="resources" aria-label="资源">
-        <svg viewBox="0 0 24 24" width="19" height="19"><rect x="4" y="4" width="6.6" height="6.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.7 13.4v6.6M13.4 16.7h6.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span>资源</span>
-      </button>
-      <button class="nav-btn pressable" data-tab="servers" aria-label="联机">
-        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M4.4 9.4a11 11 0 0 1 15.2 0M7.4 12.6a6.8 6.8 0 0 1 9.2 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.7" fill="currentColor"/></svg>
-        <span>联机</span>
-      </button>
-      <button class="nav-btn pressable" data-tab="accounts" aria-label="账户">
-        <svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.6c.8-3.3 3.6-5.2 7-5.2s6.2 1.9 7 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <nav class="dock" id="navCapsule" aria-label="主导航">
+      <button class="nav-btn pressable" id="accountQuick" data-tab="accounts" aria-label="账户">
+        <span class="dock-avatar"><span class="mini-face" id="topFace"></span></span>
         <span>账户</span>
       </button>
+      <button class="nav-btn pressable active" data-tab="home" aria-label="主页">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4.4 10.7 12 4.2l7.6 6.5v8.4a1 1 0 0 1-1 1h-4.1v-5.7H9.5v5.7H5.4a1 1 0 0 1-1-1v-8.4Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+        <span>主页</span>
+      </button>
       <button class="nav-btn pressable" data-tab="cubi" aria-label="Cubi">
-        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M5 5.4h14a1.6 1.6 0 0 1 1.6 1.6v8.4a1.6 1.6 0 0 1-1.6 1.6h-6.8L7.6 20v-3H5a1.6 1.6 0 0 1-1.6-1.6V7A1.6 1.6 0 0 1 5 5.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="11.2" r="1.1" fill="currentColor"/><circle cx="12" cy="11.2" r="1.1" fill="currentColor"/><circle cx="15" cy="11.2" r="1.1" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5.2 5.3h13.6a1.8 1.8 0 0 1 1.8 1.8v7.8a1.8 1.8 0 0 1-1.8 1.8h-6.4L8 20v-3.3H5.2a1.8 1.8 0 0 1-1.8-1.8V7.1a1.8 1.8 0 0 1 1.8-1.8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m9.3 10.2.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z" fill="currentColor"/><path d="M14.6 10.1v3.8M12.7 12h3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span>Cubi</span>
       </button>
-      <button class="nav-btn pressable" data-tab="settings" aria-label="设置">
-        <svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.9v2.3M12 18.8v2.3M2.9 12h2.3M18.8 12h2.3M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <span>设置</span>
+      <button class="nav-btn pressable" data-tab="servers" aria-label="联机">
+        <svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="4.4" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.6" y="13.2" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10.4 7.6h4.2a2 2 0 0 1 2 2v3.6M13.6 16.4h-4.2a2 2 0 0 1-2-2V10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <span>联机</span>
+      </button>
+      <button class="nav-btn pressable" data-tab="versions" aria-label="游戏下载">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v10.2M8.2 10.6 12 14.4l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.6v1.6a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <span>游戏下载</span>
+      </button>
+      <button class="nav-btn pressable" data-tab="resources" aria-label="资源中心">
+        <svg viewBox="0 0 24 24" width="20" height="20"><rect x="4.2" y="4.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.6" y="4.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="4.2" y="13.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.6" y="13.4" width="6.2" height="6.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
+        <span>资源中心</span>
+      </button>
+      <button class="nav-btn pressable" data-tab="settings" aria-label="全局设置">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m19.2 13.4 1.6 1a.8.8 0 0 1 .2 1.1l-1.5 2.6a.8.8 0 0 1-1 .3l-1.8-.7a7 7 0 0 1-1.9 1.1l-.3 1.9a.8.8 0 0 1-.8.7h-3a.8.8 0 0 1-.8-.7l-.3-1.9a7 7 0 0 1-1.9-1.1l-1.8.7a.8.8 0 0 1-1-.3L3 15.5a.8.8 0 0 1 .2-1.1l1.6-1a7 7 0 0 1 0-2.8l-1.6-1a.8.8 0 0 1-.2-1.1l1.5-2.6a.8.8 0 0 1 1-.3l1.8.7a7 7 0 0 1 1.9-1.1l.3-1.9a.8.8 0 0 1 .8-.7h3a.8.8 0 0 1 .8.7l.3 1.9a7 7 0 0 1 1.9 1.1l1.8-.7a.8.8 0 0 1 1 .3l1.5 2.6a.8.8 0 0 1-.2 1.1l-1.6 1a7 7 0 0 1 0 2.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>全局设置</span>
       </button>
     </nav>
   </header>
 
   <main id="main">
-    <!-- 首页 -->
+    <!-- 首页（桌面端主页移植：头像 / 启动游戏 / 版本 / 本地游戏卡片 / 小木鱼） -->
     <section class="view active" id="view-home">
-      <div class="home-wrap stagger">
-        <div class="face-stage" style="--i:0">
-          <div class="face-glow" id="faceGlow"></div>
-          <img class="face-img" id="homeFace" alt="角色头像" draggable="false" />
-        </div>
-        <div class="home-id" style="--i:1">
-          <b id="homeName">Steve</b>
-          <span class="type-pill" id="homeType">离线账户</span>
-        </div>
-        <button class="ver-pill pressable" id="verPill" style="--i:2">
-          <span class="vp-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4.5 8.6 12 4.6l7.5 4v6.8L12 19.4l-7.5-4V8.6Z" fill="#e7dcc6"/><path d="M4.5 8.6 12 12.6l7.5-4M12 12.6v6.8" fill="none" stroke="#8a7658" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.5 8.6 12 4.6l7.5 4L12 12.6 4.5 8.6Z" fill="#5c9f4a"/></svg>
-          </span>
-          <span class="vp-text" id="verText">未选择版本</span>
-          <svg class="vp-arrow" viewBox="0 0 24 24" width="17" height="17"><path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button class="launch-btn pressable" id="launchBtn" style="--i:3">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7.5 5.2v13.6L19 12 7.5 5.2Z" fill="currentColor"/></svg>
-          <span id="launchBtnText">启动游戏</span>
-        </button>
-        <div class="home-meta" style="--i:4">
-          <button class="meta-chip pressable" id="homeAccountBtn">
-            <svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="8.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 19.2c.8-3 3.4-4.8 6.5-4.8s5.7 1.8 6.5 4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-            <span id="homeAccountLabel">Steve</span>
+      <div class="home-page">
+        <div class="home-util">
+          <div class="hu-text">
+            <b id="greetingText">你好</b>
+            <span><i id="clockTime">00:00:00</i><em>·</em><i id="clockDate">--</i></span>
+          </div>
+          <button class="hu-theme pressable" id="topThemeBtn" aria-label="切换深浅色主题">
+            <svg class="ico-sun" viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="ico-moon" viewBox="0 0 24 24" width="17" height="17"><path d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           </button>
-          <button class="meta-chip pressable" id="homeLoaderBtn">
-            <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3.8 5 7.4v9.2l7 3.6 7-3.6V7.4l-7-3.6Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
-            <span id="homeLoaderLabel">原版</span>
+        </div>
+
+        <div class="home-center">
+          <button class="home-avatar pressable" id="homeAccountBtn" aria-label="当前账户，点击进入账户页">
+            <span class="avatar-shadow" aria-hidden="true"></span>
+            <img id="homeFace" alt="角色头像" draggable="false" />
           </button>
+          <div class="home-name" id="homeName">Steve</div>
+          <div class="home-type" id="homeType">离线账户</div>
+          <button class="launch-btn pressable" id="launchBtn" style="--i:3">
+            <span id="launchBtnText">启动游戏</span>
+          </button>
+          <div class="home-version">
+            <button class="ver-name pressable" id="verPill"><span id="verText">未选择游戏版本</span></button>
+            <button class="ver-settings pressable" id="homeLoaderBtn"><span>游戏设置</span><svg viewBox="0 0 24 24" width="13" height="13"><path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+
+        <button class="home-local pressable" id="homeLocalCard" aria-label="本地游戏">
+          <span id="homeLocalText">还没有本地游戏。</span>
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="m9 5.5 6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="mercy" id="mercyBell" role="button" aria-label="小木鱼">
+          <span class="mf-ring" aria-hidden="true"></span>
+          <span class="mf-plus" id="mercyPlus" aria-hidden="true">+1</span>
+          <svg class="mf-svg" viewBox="0 0 120 92" aria-hidden="true">
+            <defs>
+              <radialGradient id="wfA" cx="38%" cy="26%" r="78%">
+                <stop offset="0" stop-color="#dca878" />
+                <stop offset=".55" stop-color="#ab7341" />
+                <stop offset="1" stop-color="#6f4524" />
+              </radialGradient>
+              <linearGradient id="wfB" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c08a55" />
+                <stop offset="1" stop-color="#7b4e28" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="57" cy="64" rx="46" ry="25" fill="#3b2413" opacity=".14" />
+            <path d="M14 58c1-17 18-31 42-31 23 0 41 11 45 27 3 13-22 25-47 25-26 0-41-8-40-21Z" fill="url(#wfA)" />
+            <path d="M14 58c3-3 6-5 10-6 2 12 22 20 47 18 12-1 22-4 29-9 0 5-2 10-5 13-9 7-24 10-38 10-24 0-43-8-43-26Z" fill="#7a4c27" opacity=".5" />
+            <path d="M29 59c9-10 24-14 40-10 11 3 18 2 25-4-2 9-11 16-24 17-16 2-29 0-41-3Z" fill="#38200f" opacity=".9" />
+            <ellipse cx="45" cy="42" rx="12" ry="6" fill="#f0cba4" opacity=".32" transform="rotate(-18 45 42)" />
+            <g transform="rotate(32 94 26)">
+              <rect x="74" y="20" width="38" height="8" rx="4" fill="url(#wfB)" />
+              <circle cx="112" cy="24" r="11" fill="url(#wfB)" />
+            </g>
+          </svg>
+          <div class="mercy-count"><b id="mercyCount">0</b> 次</div>
+          <div class="mercy-bar"><i id="mercyBar"></i></div>
+          <small>下一目标 <span id="mercyNext">10</span></small>
         </div>
       </div>
     </section>
@@ -100,7 +124,7 @@
     <!-- 版本 -->
     <section class="view" id="view-versions">
       <div class="page">
-        <header class="page-head"><div><h2>版本</h2><p>Minecraft Java 版官方清单 · 选择版本与加载器</p></div></header>
+        <header class="page-head"><div><h2>游戏下载</h2><p>Minecraft Java 版官方清单 · 选择版本与加载器</p></div></header>
         <div class="search-row">
           <div class="search-box">
             <svg viewBox="0 0 24 24" width="17" height="17"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -123,7 +147,7 @@
     <!-- 资源 -->
     <section class="view" id="view-resources">
       <div class="page">
-        <header class="page-head"><div><h2>资源</h2><p>Mod、整合包、材质包、光影与数据包 · 数据来自 Modrinth</p></div></header>
+        <header class="page-head"><div><h2>资源中心</h2><p>Mod、整合包、材质包、光影与数据包 · 数据来自 Modrinth</p></div></header>
         <div class="search-row">
           <div class="search-box">
             <svg viewBox="0 0 24 24" width="17" height="17"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -252,13 +276,13 @@
     <!-- 设置 -->
     <section class="view" id="view-settings">
       <div class="page">
-        <header class="page-head"><div><h2>设置</h2><p>外观、启动、运行环境与关于</p></div></header>
+        <header class="page-head"><div><h2>全局设置</h2><p>外观、启动、运行环境与关于</p></div></header>
 
         <div class="profile-card">
           <img class="profile-icon" src="icon.png" alt="Cube APP 图标" />
           <div class="profile-info">
             <h3>Cube APP</h3>
-            <p>版本 <span id="appVersionText">1.1.0</span> · <span id="deviceName">Android</span></p>
+            <p>版本 <span id="appVersionText">1.1.1</span> · <span id="deviceName">Android</span></p>
           </div>
           <span class="tag">GPL-3.0</span>
         </div>
@@ -328,15 +352,6 @@
     </section>
   </main>
 
-  <!-- 右侧悬浮：Cubi 与当前账户 -->
-  <div class="side-fab" id="sideFab">
-    <button class="fab-ai pressable" id="fabCubi" aria-label="Cubi">
-      <svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4.2v2.6M12 17.2v2.6M4.2 12h2.6M17.2 12h2.6M6.5 6.5l1.9 1.9M15.6 15.6l1.9 1.9M17.5 6.5l-1.9 1.9M8.4 15.6l-1.9 1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <span>AI</span>
-    </button>
-    <button class="fab-face pressable" id="fabAccount" aria-label="切换账户"><span class="mini-face" id="fabFace"></span></button>
-  </div>
-
   <!-- 通用弹层 -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal" id="modal" role="dialog" aria-modal="true">
@@ -366,6 +381,6 @@
 
   <div class="toast" id="toast"></div>
 </div>
-<script src="app.js?v=1.1.0"></script>
+<script src="app.js?v=1.1.1"></script>
 </body>
 </html>

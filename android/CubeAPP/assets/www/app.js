@@ -12,7 +12,7 @@
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  const APP_VERSION = "1.1.0";
+  const APP_VERSION = "1.1.1";
   const HOME_URL = "https://cn0323.github.io/Cube-launcher/";
   const GITHUB_URL = "https://github.com/cn0323/Cube-launcher";
   const RELEASES_URL = "https://github.com/cn0323/Cube-launcher/releases";
@@ -198,6 +198,7 @@
       selectedAccountId: acc.id,
       servers: [],
       selectedVersion: null,
+      mercyCount: 0,
       settings: { defaultLoader: "vanilla", memory: 4096, precheck: true }
     };
   }
@@ -224,6 +225,7 @@
             selectedAccountId: accounts[idx] ? accounts[idx].id : accounts[0].id,
             servers: Array.isArray(legacy.servers) ? legacy.servers : [],
             selectedVersion: legacy.selectedVersion ? Object.assign({ loader: "vanilla", loaderVersion: "" }, legacy.selectedVersion) : null,
+            mercyCount: 0,
             settings: { defaultLoader: "vanilla", memory: 4096, precheck: true }
           };
         }
@@ -245,6 +247,8 @@
     if (!state.accounts.some((a) => a.id === state.selectedAccountId)) state.selectedAccountId = state.accounts[0].id;
     if (!state.accent) state.accent = ACCENTS[0];
     if (!state.selectedVersion && base.selectedVersion) state.selectedVersion = null;
+    if (typeof state.mercyCount !== "number" || !isFinite(state.mercyCount) || state.mercyCount < 0) state.mercyCount = 0;
+    state.mercyCount = Math.floor(state.mercyCount);
     return state;
   }
 
@@ -433,9 +437,9 @@
     const theme = resolvedTheme();
     document.documentElement.setAttribute("data-theme", theme);
     let meta = $("#themeMeta");
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#0a0d12" : "#eef0f4");
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#16181d" : "#eef0f4");
     if (Bridge && Bridge.setStatusBar) {
-      try { Bridge.setStatusBar(theme === "dark" ? "#0a0d12" : "#eef0f4", theme === "dark"); } catch (e) { /* ignore */ }
+      try { Bridge.setStatusBar(theme === "dark" ? "#16181d" : "#eef0f4", theme === "dark"); } catch (e) { /* ignore */ }
     }
     renderThemeSeg();
   }
@@ -558,7 +562,7 @@
     return item ? item.name : "原版";
   }
   function versionDisplay(v) {
-    if (!v) return "未选择版本";
+    if (!v) return "未选择游戏版本";
     if (v.loader && v.loader !== "vanilla") return v.id + "-" + v.loader + (v.loaderVersion ? "-" + v.loaderVersion : "");
     return v.id;
   }
@@ -572,7 +576,13 @@
     const typeEl = $("#homeType"); if (typeEl) typeEl.textContent = acc ? accountTypeLabel(acc) : "未登录";
     const v = state.selectedVersion;
     const verEl = $("#verText"); if (verEl) verEl.textContent = versionDisplay(v);
-    const accLabel = $("#homeAccountLabel"); if (accLabel) accLabel.textContent = name + (acc ? " · " + accountTypeShort(acc) : "");
+    // 桌面端左下角的本地游戏卡片
+    const localEl = $("#homeLocalText");
+    if (localEl) {
+      localEl.textContent = v
+        ? versionDisplay(v) + " · 内存 " + ((state.settings && state.settings.memory) || 4096) + " MB"
+        : "还没有本地游戏。";
+    }
     const loaderLabel = $("#homeLoaderLabel");
     if (loaderLabel) loaderLabel.textContent = v ? (loaderName(v.loader || "vanilla") + (v.loaderVersion ? " " + v.loaderVersion : "")) : "原版";
     ["#topFace", "#fabFace"].forEach((sel) => {
@@ -580,6 +590,91 @@
       if (el) el.style.backgroundImage = "url(" + face + ")";
     });
     applyBackdropFor(acc);
+    renderHomeClock();
+    renderMercy();
+  }
+
+  /* 首页右上角问候 + 秒级时钟（桌面端主页同款） */
+  const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  let homeClockTimer = null;
+  function renderHomeClock() {
+    const now = new Date();
+    const t = $("#clockTime");
+    if (t) t.textContent = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
+    const d = $("#clockDate");
+    if (d) d.textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日 " + WEEKDAYS[now.getDay()];
+    const g = $("#greetingText");
+    if (g) {
+      const h = now.getHours();
+      const greet = h < 5 ? "夜深了" : h < 9 ? "早上好" : h < 12 ? "上午好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好";
+      const acc = selectedAccount();
+      g.textContent = acc ? greet + "，" + acc.name : greet;
+    }
+  }
+  function startHomeClock() {
+    if (homeClockTimer) clearInterval(homeClockTimer);
+    renderHomeClock();
+    homeClockTimer = setInterval(renderHomeClock, 1000);
+  }
+
+  /* 右下角小木鱼彩蛋（桌面端同款：计数、进度条、敲击动画、合成音效） */
+  const MERCY_TARGETS = [10, 30, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+  let mercyAudio = null;
+  function mercyCount() { return Math.max(0, Math.floor(Number(state.mercyCount) || 0)); }
+  function mercyTargetFor(count) {
+    for (let i = 0; i < MERCY_TARGETS.length; i++) if (count < MERCY_TARGETS[i]) return MERCY_TARGETS[i];
+    return Math.ceil((count + 1) / 10000) * 10000;
+  }
+  function renderMercy() {
+    const count = mercyCount();
+    const numEl = $("#mercyCount");
+    if (numEl) numEl.textContent = count.toLocaleString("en-US");
+    const next = mercyTargetFor(count);
+    const nextEl = $("#mercyNext");
+    if (nextEl) nextEl.textContent = next.toLocaleString("en-US");
+    const bar = $("#mercyBar");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, count / next * 100)).toFixed(1) + "%";
+  }
+  function playMercySound() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!mercyAudio) mercyAudio = new AC();
+      if (mercyAudio.state === "suspended") mercyAudio.resume();
+      const t = mercyAudio.currentTime;
+      const osc = mercyAudio.createOscillator();
+      const gain = mercyAudio.createGain();
+      osc.type = "triangle";
+      const base = 165 + Math.random() * 34;
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.55, t + 0.09);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.16, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      osc.connect(gain); gain.connect(mercyAudio.destination);
+      osc.start(t); osc.stop(t + 0.18);
+    } catch (e) { /* 静音环境忽略 */ }
+  }
+  function tapMercy() {
+    if (tapMercy.lock) return;
+    tapMercy.lock = true;
+    setTimeout(() => { tapMercy.lock = false; }, 70);
+    state.mercyCount = mercyCount() + 1;
+    saveState();
+    renderMercy();
+    const el = $("#mercyBell");
+    if (el) {
+      el.classList.remove("hit", "milestone");
+      void el.offsetWidth;
+      el.classList.add("hit");
+      if (MERCY_TARGETS.indexOf(state.mercyCount) !== -1) {
+        el.classList.add("milestone");
+        toast("木鱼目标达成：" + state.mercyCount.toLocaleString("en-US") + " 次");
+        setTimeout(() => el.classList.remove("milestone"), 1200);
+      }
+      setTimeout(() => el.classList.remove("hit"), 640);
+    }
+    playMercySound();
   }
 
   /* ============================================================
@@ -1618,13 +1713,13 @@
     { k: ["下载", "速度", "慢", "源", "镜像"], a: "下载慢可以在桌面版「设置 → 下载」把下载源切到 BMCLAPI，并发调到 64 左右；在 Cube APP 里资源文件通过系统下载管理器保存到 Downloads/CubeAPP 目录。" },
     { k: ["正版", "微软", "microsoft", "xbox", "oauth", "两步验证", "验证码", "拥有"], a: "微软正版登录：账户页 →「登录正版」，在打开的微软页面输入账号密码（支持两步验证）。Cube APP 会用 OAuth 2.0 换取令牌，再经 Xbox Live → XSTS → Minecraft 校验是否拥有 Java 版，成功后自动读取皮肤与档案。\n若提示没有 Xbox 档案，先在 xbox.com 登录一次；令牌过期时点账户旁的刷新按钮会自动续期。" },
     { k: ["外置", "第三方", "yggdrasil", "authlib", "littleskin", "皮肤站", "外置登录"], a: "第三方认证（外置登录）使用 Yggdrasil 协议，适用于 LittleSkin 等皮肤站或自建皮肤站：账户页 →「外置登录」→ 填写认证服务器地址（如 https://littleskin.cn/api/yggdrasil）、邮箱和密码。\n登录后会自动读取可用角色、UUID 与皮肤；进入服务器时该服务器需要配置 authlib-injector 才能识别外置账户。" },
-    { k: ["启动", "运行", "pojav", "fcl", "java版", "玩", "进不去", "打不开", "运行器", "初始化"], a: "Cube APP 1.1.0 点「启动游戏」后会显示初始化加载动画，并依次校验账户会话、版本信息与 Java 运行器，最后生成启动摘要。\n安卓上运行 Minecraft Java 版需要安装 PojavLauncher 或 Fold Craft Launcher 等自带 Java 运行时的启动器，检测到后会自动唤起它；未安装时可在「设置 → 运行环境」里下载。" },
+    { k: ["启动", "运行", "pojav", "fcl", "java版", "玩", "进不去", "打不开", "运行器", "初始化"], a: "Cube APP 1.1.1 点「启动游戏」后会显示初始化加载动画，并依次校验账户会话、版本信息与 Java 运行器，最后生成启动摘要。\n安卓上运行 Minecraft Java 版需要安装 PojavLauncher 或 Fold Craft Launcher 等自带 Java 运行时的启动器，检测到后会自动唤起它；未安装时可在「设置 → 运行环境」里下载。" },
     { k: ["皮肤", "披风", "skin", "cape", "头像"], a: "正版账户登录后会自动拉取当前皮肤并裁出首页头像；外置账户会从认证服务器的会话接口读取皮肤；离线账户会根据玩家名生成像素头像。桌面版还支持上传 64×64 自定义皮肤。" },
-    { k: ["账户", "账号", "离线", "登录", "切换"], a: "Cube APP 1.1.0 支持三类账户：微软正版、第三方外置登录（Yggdrasil）与离线账户。在「账户」页添加后点「使用」即可切换，首页头像、背景与启动摘要都会跟着变化。" },
+    { k: ["账户", "账号", "离线", "登录", "切换"], a: "Cube APP 1.1.1 支持三类账户：微软正版、第三方外置登录（Yggdrasil）与离线账户。在「账户」页添加后点「使用」即可切换，首页头像、背景与启动摘要都会跟着变化。" },
     { k: ["联机", "服务器", "多人", "好友", "局域网", "hypixel"], a: "在「联机」页保存服务器地址，可以直接查询在线人数、版本与 MOTD；推荐列表里有 Hypixel、CubeCraft 等。要临时开房间，可以用桌面版「多人游戏 → 创建房间」。" },
     { k: ["红石", "附魔", "末影龙", "末地", "下界", "末影人"], a: "附魔台周围放 15 个书架可以解锁 30 级附魔；去末地需要末影之眼找到要塞；去下界用 10 个黑曜石搭框架。遇到具体的红石电路问题，可以说说你想实现什么。" },
     { k: ["资源", "modrinth", "光影", "材质", "shader", "材质包", "数据包"], a: "在「资源」页可以搜索 Modrinth 上的模组、整合包、材质包、光影与数据包，点开项目能查看简介并下载最新文件。" },
-    { k: ["更新", "升级", "版本", "启动器", "1.3.8", "1.1.0"], a: "桌面端 Cube Launcher 最新版本是 1.3.8（Windows / Linux），发布在 GitHub Releases；本应用 Cube APP 当前版本 1.1.0，新增微软正版与第三方外置登录、全新主页与启动加载动画。" },
+    { k: ["更新", "升级", "版本", "启动器", "1.3.8", "1.1.0"], a: "桌面端 Cube Launcher 最新版本是 1.3.8（Windows / Linux），发布在 GitHub Releases；本应用 Cube APP 当前版本 1.1.1，界面直接移植桌面端（任务栏置顶、去掉窗口控制），支持微软正版与第三方外置登录、版本与资源管理、联机查询与启动加载动画。" },
     { k: ["你是谁", "cubi", "小库", "名字", "介绍", "能做什么", "帮助", "help"], a: "我是 Cubi，Cube Launcher 的助手。现在是离线对话，不需要配置模型。\n可以问我 Minecraft 的 Java、内存、Mod 排错、正版/外置登录、启动游戏、红石与开服，也可以让我报时、做算术或讲个笑话。" },
     { k: ["你好", "hi", "hello", "嗨", "在吗", "你好吗"], a: "在的，你好呀。今天想聊点什么？可以直接问 Minecraft 和启动器的问题，也可以随便聊聊。" },
     { k: ["谢谢", "thanks", "感谢"], a: "不客气，能帮上忙就好。还有问题随时说。" },
@@ -2159,18 +2254,28 @@
    * 事件绑定
    * ============================================================ */
   function bindEvents() {
-    // 导航
+    // 导航（顶部悬浮任务栏，由桌面端左侧 Dock 横移而来）
     $$(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"))));
-    $("#fabCubi").addEventListener("click", () => switchTab("cubi"));
-    $("#fabAccount").addEventListener("click", () => switchTab("accounts"));
-    $("#accountQuick").addEventListener("click", () => switchTab("accounts"));
-    $("#searchOpenBtn").addEventListener("click", openPalette);
 
-    // 首页
+    // 首页（桌面端主页布局）
     $("#verPill").addEventListener("click", openVersionPicker);
     $("#launchBtn").addEventListener("click", launchGame);
     $("#homeAccountBtn").addEventListener("click", () => switchTab("accounts"));
     $("#homeLoaderBtn").addEventListener("click", openLoaderPicker);
+    const topTheme = $("#topThemeBtn");
+    if (topTheme) topTheme.addEventListener("click", () => {
+      state.themeMode = resolvedTheme() === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+      toast(state.themeMode === "dark" ? "已切换为深色主题" : "已切换为浅色主题");
+    });
+    const homeLocal = $("#homeLocalCard");
+    if (homeLocal) homeLocal.addEventListener("click", () => {
+      if (state.selectedVersion) openVersionDetail(state.selectedVersion, renderHome);
+      else { switchTab("versions"); toast("先去「游戏下载」挑一个版本"); }
+    });
+    const mercy = $("#mercyBell");
+    if (mercy) mercy.addEventListener("click", tapMercy);
 
     // 版本
     $("#versionSearch").addEventListener("input", (e) => { versionQuery = e.target.value || ""; renderVersions(); });
@@ -2329,7 +2434,7 @@
     $("#meGithub").addEventListener("click", () => openExternal(GITHUB_URL));
     $("#meReleases").addEventListener("click", () => openExternal(RELEASES_URL));
     $("#meShare").addEventListener("click", () => {
-      const text = "Cube APP 1.1.0 — Cube Launcher 的安卓端应用：微软正版与第三方外置登录、版本与资源管理、联机查询、Cubi 与启动加载动画。官网：" + HOME_URL;
+      const text = "Cube APP 1.1.1（桌面端界面移植版）— Cube Launcher 的安卓端应用：微软正版与第三方外置登录、版本与资源管理、联机查询、Cubi 与启动加载动画。官网：" + HOME_URL;
       if (Bridge && Bridge.shareText) Bridge.shareText(text);
       else if (navigator.share) navigator.share({ text: text }).catch(() => {});
       else copyText(text);
@@ -2354,6 +2459,7 @@
     applyTheme();
     applyAccent();
     bindEvents();
+    startHomeClock();
     initChat();
     renderServerSuggestions();
     for (let i = 0; i < state.accounts.length; i++) {

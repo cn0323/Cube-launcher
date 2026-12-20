@@ -39,7 +39,7 @@ public class LoginWebActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " CubeAPP/1.1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " CubeAPP/1.1.1");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
