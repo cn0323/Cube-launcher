@@ -1,4 +1,4 @@
-﻿<?xml version='1.0' encoding='utf-8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -3944,13 +3944,13 @@ The current game folder will be backed up first.</value>
     <value>Online model connected — ask anything</value>
   </data>
   <data name="Ai_SubtitleOffline" xml:space="preserve">
-    <value>Offline knowledge mode. You can connect an online model later.</value>
+    <value>Offline mode: chat without configuring a model</value>
   </data>
   <data name="Ai_StatusOnlineFormat" xml:space="preserve">
     <value>Online · {0}</value>
   </data>
   <data name="Ai_StatusOfflineMode" xml:space="preserve">
-    <value>Offline knowledge</value>
+    <value>Offline chat</value>
   </data>
   <data name="Ai_StatusReady" xml:space="preserve">
     <value>AI assistant ready</value>
@@ -4022,7 +4022,7 @@ The current game folder will be backed up first.</value>
     <value>Model settings</value>
   </data>
   <data name="Ai_SettingsDescription" xml:space="preserve">
-    <value>Point it at any OpenAI-compatible endpoint and you can ask anything. Leave it empty to use the built-in knowledge base.</value>
+    <value>Add an OpenAI-compatible endpoint to ask anything. Leave it empty to keep using the built-in offline chat and knowledge base.</value>
   </data>
   <data name="Ai_SettingsPresetLabel" xml:space="preserve">
     <value>Provider</value>

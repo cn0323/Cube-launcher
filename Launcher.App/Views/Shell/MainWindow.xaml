@@ -1,4 +1,4 @@
-﻿<!--
+<!--
   Cube Launcher
   Copyright (C) 2026 重念
 
@@ -299,7 +299,7 @@
                         </TextBlock>
                     </Button>
                     <Button x:Name="CloseWindowButton"
-                            Style="{StaticResource WindowCaptionButtonStyle}"
+                            Style="{StaticResource WindowCloseCaptionButtonStyle}"
                             Margin="4,0,0,0"
                             Command="{Binding CloseWindowCommand}">
                         <TextBlock FontFamily="{DynamicResource LauncherIconFontFamily}"

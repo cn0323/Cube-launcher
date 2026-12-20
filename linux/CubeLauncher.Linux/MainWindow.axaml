@@ -1,0 +1,298 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CubeLauncher.Linux.MainWindow"
+        Width="1120" Height="720" MinWidth="920" MinHeight="600"
+        Title="Cube Launcher" Background="#0a0f15" WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#95a4b8" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14,11" />
+      <Setter Property="Margin" Value="10,2" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="Button.nav.active">
+      <Setter Property="Background" Value="#1b2c40" />
+      <Setter Property="Foreground" Value="#ffffff" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#2196f3" />
+      <Setter Property="Foreground" Value="#ffffff" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="20,11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="#172230" />
+      <Setter Property="Foreground" Value="#dce8f8" />
+      <Setter Property="BorderBrush" Value="#263447" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14,9" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="#111923" />
+      <Setter Property="BorderBrush" Value="#1d2a3a" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="22" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#8292a8" />
+    </Style>
+    <Style Selector="TextBlock.section-title">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#f1f6fd" />
+    </Style>
+  </Window.Styles>
+
+  <Grid ColumnDefinitions="216,*">
+    <!-- 侧栏 -->
+    <Border Grid.Column="0" Background="#0d131b" BorderBrush="#1a2533" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,24,12,20" VerticalAlignment="Center">
+          <Border Width="34" Height="34" CornerRadius="10" Background="#2196f3">
+            <TextBlock Text="C" FontSize="18" FontWeight="Bold" Foreground="#ffffff"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="Cube Launcher" FontSize="14" FontWeight="SemiBold" Foreground="#f2f7ff" />
+            <TextBlock Text="Linux · 1.3.7" FontSize="10.5" Foreground="#7d8ea5" Margin="0,1,0,0" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="16,0,16,18">
+          <Border Background="#101c2a" CornerRadius="12" Padding="12">
+            <StackPanel>
+              <TextBlock Text="当前账户" Classes="caption" />
+              <TextBlock x:Name="SidebarAccountText" Text="-" FontSize="13" FontWeight="SemiBold"
+                         Foreground="#e8f1fc" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="SidebarStatusText" Text="就绪" FontSize="10.5" Foreground="#6f8198" Margin="0,4,0,0" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Margin="0,8,0,0">
+          <Button x:Name="NavHome" Classes="nav active" Content="首页" Click="NavHome_Click" />
+          <Button x:Name="NavVersions" Classes="nav" Content="版本与下载" Click="NavVersions_Click" />
+          <Button x:Name="NavCubi" Classes="nav" Content="Cubi 助手" Click="NavCubi_Click" />
+          <Button x:Name="NavSettings" Classes="nav" Content="设置" Click="NavSettings_Click" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- 主区域 -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Border Grid.Row="0" Padding="30,24,30,14">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel>
+            <TextBlock x:Name="HeaderTitle" Text="首页" FontSize="24" FontWeight="Bold" Foreground="#f4f8ff" />
+            <TextBlock x:Name="HeaderSubtitle" Text="欢迎回来" FontSize="12.5" Foreground="#8a9bb1" Margin="0,4,0,0" />
+          </StackPanel>
+          <Border Grid.Column="1" VerticalAlignment="Center" Background="#121c27" BorderBrush="#1f2d3e"
+                  BorderThickness="1" CornerRadius="12" Padding="12,7">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="7" Height="7" Fill="#3ddc84" VerticalAlignment="Center" />
+              <TextBlock x:Name="HeaderAccountText" Text="Player" FontSize="12" Foreground="#cfe0f2"
+                         Margin="7,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1" Margin="30,4,30,24">
+        <!-- 首页 -->
+        <ScrollViewer x:Name="PageHome" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="16">
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Text="当前版本" Classes="caption" />
+                  <TextBlock x:Name="HomeVersionText" Text="未选择版本" FontSize="32" FontWeight="Bold"
+                             Foreground="#f6faff" Margin="0,4,0,0" />
+                  <TextBlock x:Name="HomeVersionSub" Text="到「版本与下载」里挑一个版本开始" FontSize="12.5"
+                             Foreground="#8596ac" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8" Width="158">
+                  <Button x:Name="HomeLaunchButton" Classes="primary" Content="启动游戏"
+                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="Launch_Click" />
+                  <Button Classes="ghost" Content="选择版本" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="GoVersions_Click" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*">
+              <Border Grid.Column="0" Classes="card" Margin="0,0,8,0">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="账户" Classes="section-title" />
+                  <TextBlock Text="离线账户可以直接开始游戏，点选即可切换。" Classes="caption" />
+                  <Border Background="#0d141d" CornerRadius="12" Padding="6" Height="142">
+                    <ListBox x:Name="AccountList" Background="Transparent" BorderThickness="0"
+                             SelectionChanged="AccountList_SelectionChanged">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Margin="4,5">
+                            <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" Foreground="#edf4fd" />
+                            <TextBlock Text="{Binding Type}" FontSize="11" Foreground="#7d8ea5" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </Border>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox x:Name="NewAccountBox" Watermark="输入玩家名" />
+                    <Button Grid.Column="1" Classes="ghost" Content="添加" Margin="8,0,0,0" Click="AddAccount_Click" />
+                  </Grid>
+                  <Button x:Name="DeleteAccountButton" Classes="ghost" Content="删除所选账户"
+                          HorizontalAlignment="Left" Click="DeleteAccount_Click" />
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Column="1" Classes="card" Margin="8,0,0,0">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="运行环境" Classes="section-title" />
+                  <StackPanel>
+                    <TextBlock Text="Java" Classes="caption" />
+                    <TextBlock x:Name="JavaInfoText" Text="检测中…" FontSize="13" Foreground="#dce8f8"
+                               TextWrapping="Wrap" Margin="0,3,0,0" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="最大内存" Classes="caption" />
+                    <TextBlock x:Name="MemoryInfoText" Text="4096 MB" FontSize="13" Foreground="#dce8f8" Margin="0,3,0,0" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Text="游戏目录" Classes="caption" />
+                    <TextBlock x:Name="DirInfoText" Text="~/.minecraft" FontSize="13" Foreground="#dce8f8"
+                               TextWrapping="Wrap" Margin="0,3,0,0" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock x:Name="HomeStatusText" Text="准备就绪" Classes="section-title" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="ghost" Content="打开日志目录" Click="OpenLogs_Click" />
+                </Grid>
+                <ProgressBar x:Name="HomeProgress" Minimum="0" Maximum="100" Value="0" Height="5" />
+                <TextBlock x:Name="HomeLogText" Text="下载和启动进度会显示在这里。"
+                           Classes="caption" TextWrapping="Wrap" MaxHeight="64" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- 版本 -->
+        <Grid x:Name="PageVersions" IsVisible="False" RowDefinitions="Auto,Auto,*,Auto">
+          <Grid Grid.Row="0" ColumnDefinitions="*,160,Auto">
+            <TextBox x:Name="SearchBox" Watermark="搜索版本号，例如 1.20.1" TextChanged="SearchBox_TextChanged" />
+            <ComboBox Grid.Column="1" x:Name="FilterBox" Margin="10,0,0,0" SelectedIndex="0"
+                      SelectionChanged="FilterBox_SelectionChanged">
+              <ComboBoxItem Content="正式版" />
+              <ComboBoxItem Content="快照" />
+              <ComboBoxItem Content="全部版本" />
+            </ComboBox>
+            <Button Grid.Column="2" Classes="ghost" Content="刷新清单" Margin="10,0,0,0" Click="RefreshVersions_Click" />
+          </Grid>
+          <TextBlock Grid.Row="1" x:Name="VersionsHintText" Text="正在读取版本清单…"
+                     Classes="caption" Margin="2,12,0,10" />
+          <Border Grid.Row="2" Classes="card" Padding="6">
+            <ListBox x:Name="VersionList" Background="Transparent" BorderThickness="0"
+                     SelectionChanged="VersionList_SelectionChanged">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto" Margin="4,5">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Id}" FontSize="14.5" FontWeight="SemiBold" Foreground="#edf4fd" />
+                      <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="#7f90a6" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="#162435" CornerRadius="9" Padding="9,4" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding TypeLabel}" FontSize="11" Foreground="#9fc6f5" />
+                    </Border>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+          <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" Margin="0,14,0,0">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="SelectedVersionText" Text="未选择版本" FontSize="14" FontWeight="SemiBold" Foreground="#eaf2fc" />
+              <TextBlock x:Name="VersionsStatusText" Text="" FontSize="11.5" Foreground="#8292a8" Margin="0,2,0,0" />
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="DownloadVersionButton" Classes="ghost" Content="下载所选版本"
+                    Margin="0,0,10,0" Click="DownloadVersion_Click" />
+            <Button Grid.Column="2" x:Name="InstallAndLaunchButton" Classes="primary" Content="下载并启动" Click="InstallAndLaunch_Click" />
+          </Grid>
+        </Grid>
+
+        <!-- Cubi -->
+        <Grid x:Name="PageCubi" IsVisible="False" RowDefinitions="*,Auto">
+          <Border Grid.Row="0" Classes="card" Padding="0">
+            <ScrollViewer x:Name="ChatScroll" Padding="20,18" VerticalScrollBarVisibility="Auto">
+              <ItemsControl x:Name="ChatList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="#0e1620" BorderBrush="#1b2939" BorderThickness="1"
+                            CornerRadius="13" Padding="13,10" Margin="0,0,0,10">
+                      <TextBlock Text="{Binding Display}" TextWrapping="Wrap" FontSize="13.5" Foreground="#dbe7f6" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+            <TextBox x:Name="ChatInput" Watermark="问 Cubi：不配置模型也能聊，例如「1.20.1 用哪个 Java」" KeyDown="ChatInput_KeyDown" />
+            <Button Grid.Column="1" Classes="primary" Content="发送" Margin="10,0,0,0" Click="ChatSend_Click" />
+          </Grid>
+        </Grid>
+
+        <!-- 设置 -->
+        <ScrollViewer x:Name="PageSettings" IsVisible="False" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Java 与内存" Classes="section-title" />
+                <TextBlock Text="Java 可执行文件路径（留空自动检测）" Classes="caption" />
+                <TextBox x:Name="JavaPathBox" Watermark="/usr/bin/java 或留空自动检测" />
+                <TextBlock Text="最大内存（MB）" Classes="caption" />
+                <TextBox x:Name="MemoryBox" />
+                <TextBlock Text="Minecraft 目录" Classes="caption" />
+                <TextBox x:Name="MinecraftDirBox" />
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Text="游戏窗口" Classes="section-title" />
+                <Grid ColumnDefinitions="*,*">
+                  <StackPanel>
+                    <TextBlock Text="宽度" Classes="caption" />
+                    <TextBox x:Name="WidthBox" Margin="0,4,0,0" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                    <TextBlock Text="高度" Classes="caption" />
+                    <TextBox x:Name="HeightBox" Margin="0,4,0,0" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="primary" Content="保存设置" Click="SaveSettings_Click" />
+              <Button Classes="ghost" Content="重新检测 Java" Click="DetectJava_Click" />
+              <TextBlock x:Name="SettingsStatusText" VerticalAlignment="Center" Foreground="#8fa2b8" Margin="4,0,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

@@ -1,4 +1,4 @@
-﻿<?xml version='1.0' encoding='utf-8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -3944,13 +3944,13 @@
     <value>オンラインモデルに接続済み。何でも聞けます</value>
   </data>
   <data name="Ai_SubtitleOffline" xml:space="preserve">
-    <value>オフライン知識モード。オンラインモデルを設定できます</value>
+    <value>オフラインモード：モデル未設定でも会話できます</value>
   </data>
   <data name="Ai_StatusOnlineFormat" xml:space="preserve">
     <value>オンライン · {0}</value>
   </data>
   <data name="Ai_StatusOfflineMode" xml:space="preserve">
-    <value>オフライン知識</value>
+    <value>オフライン会話</value>
   </data>
   <data name="Ai_StatusReady" xml:space="preserve">
     <value>AI アシスタントの準備ができました</value>
@@ -4022,7 +4022,7 @@
     <value>モデル設定</value>
   </data>
   <data name="Ai_SettingsDescription" xml:space="preserve">
-    <value>OpenAI 互換のエンドポイントを入力すると、何でも質問できます。空欄の場合は内蔵の知識ベースを使用します。</value>
+    <value>OpenAI 互換のエンドポイントを設定すると何でも質問できます。空欄でも組み込みのオフライン会話と知識ベースを利用できます。</value>
   </data>
   <data name="Ai_SettingsPresetLabel" xml:space="preserve">
     <value>プロバイダー</value>

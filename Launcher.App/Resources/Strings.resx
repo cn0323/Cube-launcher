@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -1512,9 +1512,9 @@
   <data name="Page_AiAssistant" xml:space="preserve"><value>Cubi</value></data>
   <data name="Ai_Title" xml:space="preserve"><value>Cubi</value></data>
   <data name="Ai_SubtitleOnline" xml:space="preserve"><value>在线模型已连接，问什么都可以</value></data>
-  <data name="Ai_SubtitleOffline" xml:space="preserve"><value>离线知识库模式，可先配置在线模型</value></data>
+  <data name="Ai_SubtitleOffline" xml:space="preserve"><value>离线知识模式，不配模型也能直接聊</value></data>
   <data name="Ai_StatusOnlineFormat" xml:space="preserve"><value>在线 · {0}</value></data>
-  <data name="Ai_StatusOfflineMode" xml:space="preserve"><value>离线知识库</value></data>
+  <data name="Ai_StatusOfflineMode" xml:space="preserve"><value>离线对话</value></data>
   <data name="Ai_StatusReady" xml:space="preserve"><value>AI 助手已就绪</value></data>
   <data name="Ai_StatusBusy" xml:space="preserve"><value>上一则还在回答，先等一下</value></data>
   <data name="Ai_StatusTooLong" xml:space="preserve"><value>问题太长了，精简一下再发</value></data>
@@ -1538,7 +1538,7 @@
   <data name="Ai_ErrorNotConfigured" xml:space="preserve"><value>还没有配置在线模型。</value></data>
   <data name="Ai_Settings" xml:space="preserve"><value>模型设置</value></data>
   <data name="Ai_SettingsTitle" xml:space="preserve"><value>模型设置</value></data>
-  <data name="Ai_SettingsDescription" xml:space="preserve"><value>填一个兼容 OpenAI 协议的接口，就能问任何问题。留空则使用内置知识库。</value></data>
+  <data name="Ai_SettingsDescription" xml:space="preserve"><value>填一个兼容 OpenAI 协议的接口，就能问任何问题。不填也能使用内置离线对话与知识库。</value></data>
   <data name="Ai_SettingsPresetLabel" xml:space="preserve"><value>服务商</value></data>
   <data name="Ai_SettingsEndpointLabel" xml:space="preserve"><value>接口地址</value></data>
   <data name="Ai_SettingsEndpointHint" xml:space="preserve"><value>例如 https://api.deepseek.com/v1</value></data>

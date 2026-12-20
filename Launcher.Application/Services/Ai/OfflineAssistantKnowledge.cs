@@ -17,19 +17,52 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+
 namespace Launcher.Application.Services.Ai;
 
 /// <summary>
-/// 未配置在线模型时的本地知识库。这里收录的是启动器自身的操作知识，
-/// 用关键词打分匹配，保证断网、没填 API Key 时助手仍然可用。
-/// 条目内容属于产品知识而非界面文案，因此以常量形式维护；
-/// 界面上的提示语仍走资源文件。
+/// 未配置在线模型时的本地对话与知识库。除了启动器操作知识，还覆盖日常寒暄、
+/// 时间日期、简单算术和 Minecraft 常见问题，用关键词打分与少量动态应答，
+/// 保证不填模型也能正常聊天。
 /// </summary>
 internal static class OfflineAssistantKnowledge
 {
     private sealed record Entry(string[] Keywords, string Answer);
 
     private const int MinimumScore = 2;
+
+    private static readonly string[] Jokes =
+    [
+        "为什么 Minecraft 里没人迷路？因为到处都是方块坐标，走两步就数回来了。",
+        "苦力怕为什么不去参加聚会？它一激动，大家就都散了。",
+        "末影人最讨厌别人盯着它看，所以它只适合当背景板。",
+        "有人问铁砧为什么那么重——因为它身上背着所有玩家的附魔梦。",
+        "红石电路最常说的一句话：不是我不亮，是你中继器放反了。"
+    ];
+
+    private static readonly string[] Comforts =
+    [
+        "先歇一会儿吧。喝口水、活动下肩膀，游戏和问题都可以等会儿再处理。",
+        "听起来有点累。要不先离开屏幕几分钟，回来再一起想下一步？",
+        "别急，我在。想吐槽或者理一理思路都可以，慢慢说。"
+    ];
+
+    private static readonly string[] Praises =
+    [
+        "被夸到了，谢谢。需要我帮忙看点什么直接说就行。",
+        "嘿嘿，能帮上忙就好。还有别的想聊的吗？",
+        "谢谢认可！我会继续把 Cube Launcher 相关的问题答清楚。"
+    ];
+
+    private static readonly string[] Fallbacks =
+    [
+        "这个问题我离线时了解得还不够。不过启动器、Minecraft、配置排查以及日常闲聊我都能接，可以换个说法或换个话题试试。",
+        "这句我暂时答不太上来。可以问我 Minecraft 怎么装、Mod 怎么排错、内存怎么分、Java 选哪个版本，或者随便聊聊。",
+        "离线模式下我能聊的范围有限，这次没匹配到合适的知识。你可以直接问我启动器里的具体操作，也可以到设置里填一个在线模型解锁更多回答。"
+    ];
 
     private static readonly Entry[] Entries =
     [
@@ -49,7 +82,7 @@ internal static class OfflineAssistantKnowledge
             """),
 
         new(
-            ["内存", "分配", "卡顿", "掉帧", "outofmemory", "内存不足", "heap"],
+            ["内存", "分配", "卡顿", "掉帧", "outofmemory", "内存不足", "heap", "帧率", "fps"],
             """
             内存给太多反而更卡，因为 GC 回收时间会变长。推荐值：
 
@@ -64,7 +97,7 @@ internal static class OfflineAssistantKnowledge
             """),
 
         new(
-            ["mod", "模组", "冲突", "崩溃", "闪退", "报错", "crash", "不兼容", "依赖"],
+            ["mod", "模组", "冲突", "崩溃", "闪退", "报错", "crash", "不兼容", "依赖", "日志", "latest.log"],
             """
             排查 Mod 问题的顺序（从快到慢）：
 
@@ -75,6 +108,19 @@ internal static class OfflineAssistantKnowledge
             5. 检查 Mod 与游戏版本是否对应，1.20.1 的 Mod 丢进 1.21 基本都会崩。
 
             启动器在启动前会做一次文件校验，缺库文件会自动补，但 Mod 之间的兼容性需要你自己判断。
+            """),
+
+        new(
+            ["forge", "fabric", "neofore", "neoforge", "quilt", "加载器", "loader"],
+            """
+            Forge / Fabric / NeoForge 的区别可以这样记：
+
+            • Fabric：轻量、启动快，适合新版本和高帧率优化，Mod 生态偏新。
+            • Forge：老牌、Mod 数量多，大型整合包常用，1.20.1 及以前尤其多。
+            • NeoForge：1.20.1 之后从 Forge 分出来的分支，新版本大型整合包更常见。
+
+            同一个实例只装一种加载器。安装入口在「下载」页，选好版本和加载器版本即可。
+            装整合包时不用纠结，整合包会自带对应的加载器。
             """),
 
         new(
@@ -90,7 +136,7 @@ internal static class OfflineAssistantKnowledge
             """),
 
         new(
-            ["下载慢", "速度", "镜像", "bmclapi", "下载源", "卡住"],
+            ["下载慢", "速度", "镜像", "bmclapi", "下载源", "卡住", "限速"],
             """
             下载慢通常是源的问题，不是网络本身：
 
@@ -113,7 +159,7 @@ internal static class OfflineAssistantKnowledge
             """),
 
         new(
-            ["正版", "登录", "微软", "账号", "账户", "离线登录", "认证"],
+            ["正版", "登录", "微软", "账号", "账户", "离线登录", "认证", "xbox"],
             """
             账户页支持两种账户：
 
@@ -125,7 +171,7 @@ internal static class OfflineAssistantKnowledge
             """),
 
         new(
-            ["联机", "多人", "服务器", "好友", "terracotta", "局域网"],
+            ["联机", "多人", "服务器", "好友", "terracotta", "局域网", "红石", "join"],
             """
             联机有两种：
 
@@ -134,6 +180,7 @@ internal static class OfflineAssistantKnowledge
               第一次使用需要同意一份协议。
 
             双方的游戏版本和 Mod 必须一致，否则会提示协议不兼容。
+            另外网站里提供了红石联机的使用说明，它是第三方服务，和启动器没有隶属关系。
             """),
 
         new(
@@ -151,7 +198,18 @@ internal static class OfflineAssistantKnowledge
             """),
 
         new(
-            ["备份", "存档", "回滚", "恢复", "world"],
+            ["材质包", "资源包", "texture", "resourcepack", "材质"],
+            """
+            材质包有两种装法：
+
+            • 在「资源中心 → 材质包」里选好后直接安装到实例。
+            • 手动把 .zip 放进实例目录的 resourcepacks 文件夹，进游戏「选项 → 资源包」启用。
+
+            材质包版本要和游戏版本对得上；如果显示红色不兼容，多半是 pack_format 不同，可以找对应版本或更新材质包。
+            """),
+
+        new(
+            ["备份", "存档", "回滚", "恢复", "world", "saves"],
             """
             备份在「实例设置 → 备份」里，可以手动备份，也可以在启动前自动备份。
 
@@ -171,45 +229,138 @@ internal static class OfflineAssistantKnowledge
             """),
 
         new(
-            ["你是", "你是谁", "名字", "介绍一下自己", "cubi", "小库", "助手"],
+            ["附魔", "enchant", "经验", "等级"],
             """
-            我是 Cubi（小库），Cube Launcher 内置的助手。
-
-            现在处于离线模式：没有配置在线模型，我只能回答启动器操作、Java、内存、Mod 排查这类内置知识。
-
-            想让我回答更多问题，去「AI 助手 → 设置」填一个兼容 OpenAI 协议的接口地址、密钥和模型名，
-            之后就能随便问——写配置、改 Mod、解释崩溃日志、翻译英文文档都行。
+            附魔台需要书架围着才有高级附魔：15 个书架可以解锁 30 级附魔，书架和附魔台之间隔一格空气。
+            想精准拿某个附魔，用铁砧把附魔书打上去更稳，也更省经验。
+            经验不够时可以去刷怪塔、下界要塞或者村民交易。
             """),
 
         new(
-            ["你好", "hi", "hello", "在吗", "嗨"],
+            ["红石", "redstone", "活塞", "中继器", "比较器", "电路"],
             """
-            在的。有什么要处理的？
+            红石入门抓住三件事就够了：
 
-            启动器相关的问题可以直接问，比如「1.20.1 该用哪个 Java」「装了几百个 Mod 还是很卡怎么办」「这个崩溃日志什么意思」。
-            """)
-    ];
+            • 信号最远传 15 格，超了用中继器续，中继器还能调延迟。
+            • 比较器可以比较信号强度，也用来检测箱子、漏斗里的物品数量。
+            • 活塞推不动黑曜石、基岩和带方块的容器（Java 版里箱子需要留空位）。
 
-    private static readonly string[] Fallback =
-    [
-        """
-        这个问题超出了我的离线知识范围。
+            遇到电路不工作，先检查中继器方向（箭头朝向输出）和是否被强充能。
+            想查具体结构，可以到「资源中心」找红石教程或存档。
+            """),
 
-        离线模式下我能回答：Java 版本、内存分配、Mod 冲突排查、整合包安装、下载速度、皮肤披风、账户登录、联机、光影、备份和更新。
+        new(
+            ["末影龙", "末地", "末影人", "下界", "要塞", "地狱", "portal", "传送门"],
+            """
+            去末地需要：末影之眼找要塞 → 找到传送门框架 → 每个框架塞一颗末影之眼（通常 12 颗）。
+            末影之眼可以打末影人掉落，或者和牧师村民交易。
 
-        去「AI 助手 → 设置」填一个在线模型（兼容 OpenAI 协议），我就能回答任何问题。
-        """
+            去下界需要 10 个黑曜石搭框架（角上可以省），用打火石点燃。
+            第一次去下界建议带金装备，防止猪灵主动攻击。
+            """),
+
+        new(
+            ["种子", "seed", "地图", "坐标", "stronghold"],
+            """
+            新建世界时可以填种子，同一个种子在不同版本生成的地形可能不同。
+            找要塞可以扔末影之眼，眼睛飞的方向就是要塞方向，到附近多扔几颗交叉定位。
+            游戏内按 F3 能看到当前坐标和区块信息（Java 版）。
+            """),
+
+        new(
+            ["命令", "指令", "command", "/tp", "/give", "/gamemode"],
+            """
+            常用指令：
+
+            • /gamemode creative 或 survival 切换模式（需要作弊权限）
+            • /tp x y z 传送到坐标
+            • /give @s minecraft:diamond 64 给自己物品
+            • /time set day 设为白天，/weather clear 放晴
+            • /locate structure minecraft:fortress 查找结构
+
+            单人世界在创建时开启「允许作弊」；服务器需要 OP 权限。
+            """),
+
+        new(
+            ["服务器", "开服", "server", "端口", "内网穿透"],
+            """
+            自己开服最简单的方式：
+
+            1. 从官网或「下载」页下载对应版本的 server.jar。
+            2. 新建文件夹放进去，先运行一次生成 eula.txt，把 eula=false 改成 true。
+            3. 写一个启动脚本运行 java -Xmx4G -jar server.jar nogui。
+            4. 外网联机需要在路由器做端口映射（默认 25565），或者用内网穿透 / 联机工具。
+
+            朋友之间临时玩一下，直接用启动器的「联机 → 创建房间」更省事。
+            """),
+
+        new(
+            ["是", "你是谁", "名字", "介绍一下自己", "cubi", "小库", "助手", "介绍"],
+            """
+            我是 Cubi，Cube Launcher 内置的助手，现在走本地离线知识库，不需要配置模型也能陪你聊。
+
+            启动器的用法、Minecraft 的安装和排错、Java 与内存搭配、Mod 冲突排查都可以问我；
+            时间日期、简单算术、讲个笑话也没问题。
+
+            想让我回答更开放的问题，可以到「Cubi → 设置」填一个兼容 OpenAI 协议的接口，之后就能自由对话。
+            """),
+
+        new(
+            ["你好", "hi", "hello", "在吗", "嗨", "哈喽", "早上好", "晚上好"],
+            """
+            在的，你好呀。今天想聊点什么？
+
+            可以直接问 Minecraft 或启动器相关的问题，比如「1.20.1 用哪个 Java」「装了很多 Mod 很卡怎么办」，
+            也可以随便聊聊。
+            """),
+
+        new(
+            ["谢谢", "thanks", "thank you", "感谢", "多谢"],
+            """
+            不客气，能帮到你就好。还有别的问题随时说。
+            """),
+
+        new(
+            ["再见", "拜拜", "bye", "晚安", "下了"],
+            """
+            好的，晚安好梦，或者玩得开心。下次有问题再来找 Cubi。
+            """),
+
+        new(
+            ["你好吗", "最近怎么样", "在干嘛", "你在干嘛", "在不在"],
+            """
+            我一直在，状态不错，随时可以开始聊天。你今天过得怎么样？
+            """),
+
+        new(
+            ["能做什么", "会什么", "有什么功能", "怎么用", "帮助", "help", "能干什么"],
+            """
+            离线状态下我可以：
+
+            • 回答 Cube Launcher 的使用问题：安装、启动、更新、账户、联机、备份
+            • 回答 Minecraft 常见问题：Java 版本、内存、Mod 冲突、整合包、附魔、红石、开服
+            • 日常对话：问候、时间日期、简单算术、讲笑话、陪你聊聊
+
+            也可以点输入框上方的快捷问题，或者直接打字问我。
+            """
+        )
     ];
 
     /// <summary>
-    /// 按关键词命中数打分，取得分最高且达到阈值的条目。
+    /// 按意图与关键词命中打分，取得分最高且达到阈值的条目；
+    /// 时间、日期、算术和随机事件直接动态回答，不依赖模型。
     /// </summary>
     public static string Answer(string question)
     {
         if (string.IsNullOrWhiteSpace(question))
-            return Fallback[0];
+            return Fallbacks[0];
 
-        var normalized = question.ToLowerInvariant();
+        var trimmed = question.Trim();
+        var normalized = trimmed.ToLowerInvariant();
+
+        if (TryAnswerDynamic(trimmed, normalized, out var dynamicAnswer))
+            return dynamicAnswer;
+
         var bestScore = 0;
         string? bestAnswer = null;
 
@@ -218,7 +369,7 @@ internal static class OfflineAssistantKnowledge
             var score = 0;
             foreach (var keyword in entry.Keywords)
             {
-                if (normalized.Contains(keyword, StringComparison.Ordinal))
+                if (ContainsKeyword(trimmed, normalized, keyword))
                     score += keyword.Length >= 3 ? 2 : 1;
             }
 
@@ -229,7 +380,304 @@ internal static class OfflineAssistantKnowledge
             }
         }
 
-        return bestScore >= MinimumScore ? bestAnswer! : Fallback[0];
+        if (bestScore >= MinimumScore)
+            return bestAnswer!;
+
+        // 没命中知识条目时，按语气给出更自然的兜底回应，而不是生硬地拒答。
+        if (normalized.Contains("?", StringComparison.Ordinal)
+            || trimmed.EndsWith('？')
+            || trimmed.EndsWith('?')
+            || trimmed.Contains("吗", StringComparison.Ordinal)
+            || normalized.StartsWith("怎么", StringComparison.Ordinal)
+            || normalized.StartsWith("如何", StringComparison.Ordinal)
+            || normalized.StartsWith("为什么", StringComparison.Ordinal))
+        {
+            return Fallbacks[0] + "\n\n你也可以补充一点上下文，比如在做什么操作、装了什么 Mod、报了什么错。";
+        }
+
+        return Fallbacks[Math.Abs(trimmed.GetHashCode()) % Fallbacks.Length];
+    }
+
+    private static bool TryAnswerDynamic(string trimmed, string normalized, out string answer)
+    {
+        // 时间 / 日期
+        if (ContainsAny(normalized, "几点", "什么时间", "现在时间", "what time", "几号", "日期", "星期几", "礼拜几", "周几", "what day"))
+        {
+            var now = DateTime.Now;
+            var culture = CultureInfo.CurrentCulture;
+            var dateText = now.ToString("yyyy年M月d日", culture);
+            var dayText = culture.DateTimeFormat.GetDayName(now.DayOfWeek);
+            var timeText = now.ToString("HH:mm:ss", culture);
+            answer = $"现在是 {dateText} {dayText}，{timeText}。";
+            return true;
+        }
+
+        // 算术：仅包含数字、运算符和括号时尝试计算
+        if (TryEvaluateArithmetic(trimmed, out var mathResult))
+        {
+            answer = $"{trimmed} = {mathResult}";
+            return true;
+        }
+
+        // 随机娱乐
+        if (ContainsAny(normalized, "抛硬币", "投硬币", "正反面"))
+        {
+            answer = Random.Shared.Next(2) == 0 ? "硬币落下——正面。" : "硬币落下——反面。";
+            return true;
+        }
+
+        if (ContainsAny(normalized, "骰子", "掷骰", "roll"))
+        {
+            answer = $"骰子滚了一下，点数是 {Random.Shared.Next(1, 7)}。";
+            return true;
+        }
+
+        if (ContainsAny(normalized, "笑话", "讲个段子", "逗我", "joke"))
+        {
+            answer = Jokes[Random.Shared.Next(Jokes.Length)];
+            return true;
+        }
+
+        if (ContainsAny(normalized, "心情不好", "难过", "好累", "压力大", "烦", "焦虑", "不开心", "想哭"))
+        {
+            answer = Comforts[Random.Shared.Next(Comforts.Length)];
+            return true;
+        }
+
+        if (ContainsAny(normalized, "你真棒", "厉害", "牛啊", "真聪明", "太强了", "good job", "awesome"))
+        {
+            answer = Praises[Random.Shared.Next(Praises.Length)];
+            return true;
+        }
+
+        answer = string.Empty;
+        return false;
+    }
+
+    private static bool ContainsAny(string text, params string[] keywords)
+    {
+        foreach (var keyword in keywords)
+        {
+            if (text.Contains(keyword, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool ContainsKeyword(string original, string normalized, string keyword)
+    {
+        // 纯 ASCII 关键词要求词边界，避免 "hi" 命中 "this" 之类。
+        if (keyword.All(ch => ch < 128))
+        {
+            var index = 0;
+            while ((index = normalized.IndexOf(keyword, index, StringComparison.Ordinal)) >= 0)
+            {
+                var leftOk = index == 0 || !char.IsLetterOrDigit(normalized[index - 1]);
+                var end = index + keyword.Length;
+                var rightOk = end >= normalized.Length || !char.IsLetterOrDigit(normalized[end]);
+                if (leftOk && rightOk)
+                    return true;
+                index = end;
+            }
+
+            return false;
+        }
+
+        return original.Contains(keyword, StringComparison.Ordinal)
+            || normalized.Contains(keyword, StringComparison.Ordinal);
+    }
+
+    private static bool TryEvaluateArithmetic(string input, out string result)
+    {
+        result = string.Empty;
+        var builder = new StringBuilder();
+        var hasOperator = false;
+        var hasDigit = false;
+
+        foreach (var ch in input)
+        {
+            if (char.IsDigit(ch) || ch == '.')
+            {
+                hasDigit = true;
+                builder.Append(ch);
+            }
+            else if (ch is '+' or '-' or '*' or '/' or '×' or '÷' or '(' or ')' or '%' or '^')
+            {
+                if (ch is '+' or '-' or '*' or '/' or '×' or '÷' or '%' or '^')
+                    hasOperator = true;
+                builder.Append(ch switch
+                {
+                    '×' => '*',
+                    '÷' => '/',
+                    _ => ch
+                });
+            }
+            else if (ch == '=' || char.IsWhiteSpace(ch) || ch is '算' or '一' or '下' or '等' or '于' or '几' or '多' or '少' or '？' or '?')
+            {
+                continue;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        if (!hasDigit || !hasOperator)
+            return false;
+
+        try
+        {
+            var parser = new ArithmeticParser(builder.ToString());
+            var value = parser.Parse();
+            if (double.IsNaN(value) || double.IsInfinity(value))
+                return false;
+
+            result = Math.Abs(value - Math.Round(value)) < 1e-10
+                ? ((long)Math.Round(value)).ToString(CultureInfo.InvariantCulture)
+                : value.ToString("0.######", CultureInfo.InvariantCulture);
+            return true;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+        catch (DivideByZeroException)
+        {
+            result = "除数不能是 0 哦。";
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>极简四则运算解析器，只接受数字与 + - * / % ^ 和括号。</summary>
+    private sealed class ArithmeticParser(string expression)
+    {
+        private int position;
+
+        public double Parse()
+        {
+            var value = ParseExpression();
+            SkipSpaces();
+            if (position < expression.Length)
+                throw new FormatException("Unexpected trailing characters.");
+            return value;
+        }
+
+        private double ParseExpression()
+        {
+            var value = ParseTerm();
+            while (true)
+            {
+                SkipSpaces();
+                if (TryConsume('+'))
+                    value += ParseTerm();
+                else if (TryConsume('-'))
+                    value -= ParseTerm();
+                else
+                    return value;
+            }
+        }
+
+        private double ParseTerm()
+        {
+            var value = ParsePower();
+            while (true)
+            {
+                SkipSpaces();
+                if (TryConsume('*'))
+                    value *= ParsePower();
+                else if (TryConsume('/'))
+                {
+                    var divisor = ParsePower();
+                    if (divisor == 0)
+                        throw new DivideByZeroException();
+                    value /= divisor;
+                }
+                else if (TryConsume('%'))
+                {
+                    var divisor = ParsePower();
+                    if (divisor == 0)
+                        throw new DivideByZeroException();
+                    value %= divisor;
+                }
+                else
+                    return value;
+            }
+        }
+
+        private double ParsePower()
+        {
+            var value = ParseUnary();
+            SkipSpaces();
+            if (TryConsume('^'))
+                return Math.Pow(value, ParsePower());
+            return value;
+        }
+
+        private double ParseUnary()
+        {
+            SkipSpaces();
+            if (TryConsume('-'))
+                return -ParseUnary();
+            if (TryConsume('+'))
+                return ParseUnary();
+            return ParsePrimary();
+        }
+
+        private double ParsePrimary()
+        {
+            SkipSpaces();
+            if (TryConsume('('))
+            {
+                var value = ParseExpression();
+                SkipSpaces();
+                if (!TryConsume(')'))
+                    throw new FormatException("Missing closing parenthesis.");
+                return value;
+            }
+
+            var start = position;
+            while (position < expression.Length
+                   && (char.IsDigit(expression[position]) || expression[position] == '.'))
+            {
+                position++;
+            }
+
+            if (start == position)
+                throw new FormatException("Expected number.");
+
+            if (!double.TryParse(
+                    expression.AsSpan(start, position - start),
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out var number))
+            {
+                throw new FormatException("Invalid number.");
+            }
+
+            return number;
+        }
+
+        private bool TryConsume(char ch)
+        {
+            if (position < expression.Length && expression[position] == ch)
+            {
+                position++;
+                return true;
+            }
+
+            return false;
+        }
+
+        private void SkipSpaces()
+        {
+            while (position < expression.Length && char.IsWhiteSpace(expression[position]))
+                position++;
+        }
     }
 
     /// <summary>
@@ -237,11 +685,10 @@ internal static class OfflineAssistantKnowledge
     /// </summary>
     public static string Greeting =>
         """
-        我是 Cubi，Cube Launcher 的助手。
+        嗨，我是 Cubi，Cube Launcher 的助手。
 
-        可以直接问我：Java 该装哪个版本、内存怎么分、Mod 冲突怎么排查、整合包怎么装、启动崩了怎么看日志。
-
-        想聊别的也行——去「设置」填一个在线模型，我就能回答任何问题。
+        不配置模型也能直接聊：Minecraft 安装、Java 与内存、Mod 冲突、整合包、红石和开服都能问，
+        有问题直接打字，或者点下面的快捷问题。
         """;
 
     /// <summary>
@@ -251,7 +698,7 @@ internal static class OfflineAssistantKnowledge
     [
         "1.20.1 该用哪个 Java 版本？",
         "装了很多 Mod 很卡，内存怎么分？",
-        "游戏一启动就闪退，怎么排查？",
-        "整合包怎么安装？"
+        "Forge 和 Fabric 有什么区别？",
+        "游戏一启动就闪退，怎么排查？"
     ];
 }

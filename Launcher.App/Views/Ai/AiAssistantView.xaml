@@ -1,4 +1,4 @@
-﻿<!--
+<!--
   Cube Launcher
   Copyright (C) 2026 重念
 
@@ -148,7 +148,7 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Margin="28,64,28,20">
+    <Grid x:Name="PageRoot" Margin="28,64,28,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

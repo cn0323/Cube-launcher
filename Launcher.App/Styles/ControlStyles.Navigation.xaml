@@ -1,4 +1,4 @@
-﻿<!--
+<!--
   Cube Launcher
   Copyright (C) 2026 重念
 
@@ -188,33 +188,73 @@
         <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.E8E8E8}" />
-        <Setter Property="Background" Value="Transparent" />
+        <!-- Background 同时充当悬停晕染的发光色，浅色/深色主题跟随强调色。 -->
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Primary}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root"
-                            CornerRadius="6">
-                        <Grid>
-                            <Border Background="{TemplateBinding Background}"
-                                    CornerRadius="6" />
-                            <Border x:Name="HoverBackground"
-                                    Background="{DynamicResource Brush.24FFFFFF}"
-                                    CornerRadius="6"
-                                    Opacity="0" />
-                            <Border x:Name="PressedBackground"
-                                    Background="{DynamicResource Brush.38FFFFFF}"
-                                    CornerRadius="6"
-                                    Opacity="0" />
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                    <Grid x:Name="Root" Background="Transparent">
+                        <!-- 两层光晕：一层在鼠标进入时鼓起并缓慢呼吸，一层是扩散后消失的涟漪圈。 -->
+                        <Border x:Name="HoverGlow"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="14"
+                                Opacity="0"
+                                IsHitTestVisible="False"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="0.55" ScaleY="0.55" />
+                            </Border.RenderTransform>
+                            <Border.Effect>
+                                <BlurEffect Radius="11" KernelType="Gaussian" RenderingBias="Performance" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="HoverPulse"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="12"
+                                Opacity="0"
+                                IsHitTestVisible="False"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="0.92" ScaleY="0.92" />
+                            </Border.RenderTransform>
+                            <Border.Effect>
+                                <BlurEffect Radius="13" KernelType="Gaussian" RenderingBias="Performance" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="RippleRing"
+                                CornerRadius="11"
+                                BorderBrush="{TemplateBinding Background}"
+                                BorderThickness="1.4"
+                                Opacity="0"
+                                IsHitTestVisible="False"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="0.6" ScaleY="0.6" />
+                            </Border.RenderTransform>
+                        </Border>
+                        <Border x:Name="Surface"
+                                Background="Transparent"
+                                CornerRadius="6">
+                            <Grid>
+                                <Border x:Name="HoverBackground"
+                                        Background="{DynamicResource Brush.24FFFFFF}"
+                                        CornerRadius="6"
+                                        Opacity="0" />
+                                <Border x:Name="PressedBackground"
+                                        Background="{DynamicResource Brush.38FFFFFF}"
+                                        CornerRadius="6"
+                                        Opacity="0" />
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <EventTrigger RoutedEvent="Mouse.MouseEnter">
-                            <BeginStoryboard>
+                            <BeginStoryboard x:Name="CaptionBloomStoryboard">
                                 <Storyboard>
                                     <DoubleAnimation Storyboard.TargetName="HoverBackground"
                                                      Storyboard.TargetProperty="Opacity"
@@ -224,10 +264,97 @@
                                             <CubicEase EasingMode="EaseOut" />
                                         </DoubleAnimation.EasingFunction>
                                     </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="HoverGlow"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     From="0"
+                                                     To="0.78"
+                                                     Duration="0:0:0.2">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="HoverGlow"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                     From="0.55"
+                                                     To="1.14"
+                                                     Duration="0:0:0.46">
+                                        <DoubleAnimation.EasingFunction>
+                                            <BackEase EasingMode="EaseOut" Amplitude="0.55" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="HoverGlow"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                     From="0.55"
+                                                     To="1.14"
+                                                     Duration="0:0:0.46">
+                                        <DoubleAnimation.EasingFunction>
+                                            <BackEase EasingMode="EaseOut" Amplitude="0.55" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="RippleRing"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     From="0.8"
+                                                     To="0"
+                                                     Duration="0:0:0.55">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="RippleRing"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                     From="0.6"
+                                                     To="1.55"
+                                                     Duration="0:0:0.55">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="RippleRing"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                     From="0.6"
+                                                     To="1.55"
+                                                     Duration="0:0:0.55">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                            <BeginStoryboard x:Name="CaptionPulseStoryboard">
+                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                    <DoubleAnimation Storyboard.TargetName="HoverPulse"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     From="0.16"
+                                                     To="0.48"
+                                                     Duration="0:0:0.85">
+                                        <DoubleAnimation.EasingFunction>
+                                            <SineEase EasingMode="EaseInOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="HoverPulse"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                     From="0.88"
+                                                     To="1.16"
+                                                     Duration="0:0:0.85">
+                                        <DoubleAnimation.EasingFunction>
+                                            <SineEase EasingMode="EaseInOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="HoverPulse"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                     From="0.88"
+                                                     To="1.16"
+                                                     Duration="0:0:0.85">
+                                        <DoubleAnimation.EasingFunction>
+                                            <SineEase EasingMode="EaseInOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
                                 </Storyboard>
                             </BeginStoryboard>
                         </EventTrigger>
                         <EventTrigger RoutedEvent="Mouse.MouseLeave">
+                            <StopStoryboard BeginStoryboardName="CaptionBloomStoryboard" />
+                            <StopStoryboard BeginStoryboardName="CaptionPulseStoryboard" />
                             <BeginStoryboard>
                                 <Storyboard>
                                     <DoubleAnimation Storyboard.TargetName="HoverBackground"
@@ -238,6 +365,18 @@
                                             <CubicEase EasingMode="EaseOut" />
                                         </DoubleAnimation.EasingFunction>
                                     </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="HoverGlow"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     To="0"
+                                                     Duration="0:0:0.24" />
+                                    <DoubleAnimation Storyboard.TargetName="HoverGlow"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                     To="0.55"
+                                                     Duration="0:0:0.24" />
+                                    <DoubleAnimation Storyboard.TargetName="HoverGlow"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                     To="0.55"
+                                                     Duration="0:0:0.24" />
                                 </Storyboard>
                             </BeginStoryboard>
                         </EventTrigger>
@@ -248,6 +387,13 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- 关闭按钮的晕染用危险色，其余窗口按钮沿用强调色。 -->
+    <Style x:Key="WindowCloseCaptionButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource WindowCaptionButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource Brush.Danger.Primary}" />
     </Style>
 
     <Style x:Key="NavigationMenuGlyphStyle" TargetType="TextBlock">

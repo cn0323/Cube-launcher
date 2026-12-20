@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Cube Launcher
  * Copyright (C) 2026 重念
  *
@@ -260,6 +260,9 @@ public partial class MainWindow : Window
     {
         if (string.Equals(page, "Home", StringComparison.OrdinalIgnoreCase))
             return HomePageView.RootElement;
+
+        if (string.Equals(page, "AiAssistant", StringComparison.OrdinalIgnoreCase))
+            return AiAssistantView.RootElement;
 
         if (string.Equals(page, "Account", StringComparison.OrdinalIgnoreCase))
             return AccountPageView.RootElement;

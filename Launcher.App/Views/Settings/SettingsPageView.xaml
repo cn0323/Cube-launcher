@@ -176,27 +176,81 @@
                     Opacity="0.4" />
         </StackPanel>
 
-        <ScrollViewer x:Name="SectionScrollViewer"
-                      Grid.Row="1"
-                      Margin="32,20,24,0"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto"
-                      Style="{StaticResource MainContentScrollViewerStyle}">
-            <Grid x:Name="SectionContentRoot"
-                  MaxWidth="880"
-                  HorizontalAlignment="Left"
-                  Margin="0,0,0,24"
-                  Loaded="SectionContentRoot_OnLoaded"
-                  Unloaded="SectionContentRoot_OnUnloaded">
-                <Grid.RenderTransform>
-                    <TranslateTransform />
-                </Grid.RenderTransform>
+        <!-- 滚动区外层：与列表页一致，顶部压一条渐进模糊带，内容滚到标题下方时被柔化。 -->
+        <Grid Grid.Row="1"
+              Margin="32,20,24,0"
+              ClipToBounds="False">
+            <Grid x:Name="PART_SettingsBlurLayer"
+                  behaviors:VerticalEdgeOpacityMask.IsEnabled="True"
+                  behaviors:VerticalEdgeOpacityMask.TopFadeLength="128"
+                  behaviors:VerticalEdgeOpacityMask.TopIntermediateLength="88"
+                  behaviors:VerticalEdgeOpacityMask.TopIntermediateOpacity="0.12"
+                  behaviors:VerticalEdgeOpacityMask.BottomFadeLength="0"
+                  behaviors:VerticalEdgeOpacityMask.MinimumOpacity="0">
+                <Grid x:Name="PART_SettingsDirectHost"
+                      SnapsToDevicePixels="True">
+                    <Grid x:Name="PART_SettingsVisualSource"
+                          Background="Transparent">
+                        <ScrollViewer x:Name="SectionScrollViewer"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Style="{StaticResource MainContentScrollViewerStyle}">
+                            <Grid x:Name="SectionContentRoot"
+                                  MaxWidth="880"
+                                  HorizontalAlignment="Left"
+                                  Margin="0,0,0,24"
+                                  Loaded="SectionContentRoot_OnLoaded"
+                                  Unloaded="SectionContentRoot_OnUnloaded">
+                                <Grid.RenderTransform>
+                                    <TranslateTransform />
+                                </Grid.RenderTransform>
 
-                <ContentControl HorizontalContentAlignment="Stretch"
-                                VerticalContentAlignment="Stretch"
-                                Content="{Binding CurrentSectionViewModel}"
-                                behaviors:SelfBringIntoViewSuppression.IsEnabled="True" />
+                                <ContentControl HorizontalContentAlignment="Stretch"
+                                                VerticalContentAlignment="Stretch"
+                                                Content="{Binding CurrentSectionViewModel}"
+                                                behaviors:SelfBringIntoViewSuppression.IsEnabled="True" />
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+
+                <Grid x:Name="PART_SettingsBlurBandViewport"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Top"
+                      ClipToBounds="True"
+                      IsHitTestVisible="False"
+                      SnapsToDevicePixels="True"
+                      Visibility="Collapsed">
+                    <Grid x:Name="PART_SettingsBlurBandUpscaleHost"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          RenderOptions.BitmapScalingMode="Linear">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="PART_SettingsBlurBandUpscaleTransform"
+                                            ScaleX="1"
+                                            ScaleY="1" />
+                        </Grid.RenderTransform>
+
+                        <Grid x:Name="PART_SettingsBlurBandVerticalHost"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Top">
+                            <Border x:Name="PART_SettingsBlurBandHorizontalHost"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top">
+                                <Border.Background>
+                                    <VisualBrush x:Name="PART_SettingsBlurBandBrush"
+                                                 Viewbox="0,0,1,1"
+                                                 ViewboxUnits="Absolute"
+                                                 Viewport="0,0,1,1"
+                                                 ViewportUnits="RelativeToBoundingBox"
+                                                 Stretch="Fill"
+                                                 TileMode="None" />
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
             </Grid>
-        </ScrollViewer>
+        </Grid>
     </Grid>
 </UserControl>

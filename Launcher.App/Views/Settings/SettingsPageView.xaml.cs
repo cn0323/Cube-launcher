@@ -22,6 +22,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Launcher.App.Controls;
 using Launcher.App.Services;
 using Launcher.App.ViewModels.Settings;
 
@@ -45,10 +46,12 @@ public partial class SettingsPageView : UserControl
         Interval = TimeSpan.FromSeconds(1)
     };
     private readonly PageTransitionService sectionTransitionService;
+    private readonly ProgressiveBlurBandController progressiveBlurController;
     private INotifyPropertyChanged? currentViewModelNotifier;
     private FrameworkElement? sectionContentRoot;
     private string previousSectionId = SectionOrder[0];
     private int sectionChangeGeneration;
+    private bool isSectionScrollBlurActive;
 
     public SettingsPageView()
     {
@@ -58,6 +61,20 @@ public partial class SettingsPageView : UserControl
             _ => sectionContentRoot,
             GetCurrentSectionId(),
             SectionOrder);
+        progressiveBlurController = new ProgressiveBlurBandController(
+            new ProgressiveBlurVisualParts(
+                this,
+                PART_SettingsBlurLayer,
+                PART_SettingsVisualSource,
+                PART_SettingsDirectHost,
+                PART_SettingsBlurBandViewport,
+                PART_SettingsBlurBandUpscaleHost,
+                PART_SettingsBlurBandUpscaleTransform,
+                PART_SettingsBlurBandHorizontalHost,
+                PART_SettingsBlurBandVerticalHost,
+                PART_SettingsBlurBandBrush),
+            () => IsLoaded && IsVisible && isSectionScrollBlurActive);
+        SectionScrollViewer.ScrollChanged += SectionScrollViewer_ScrollChanged;
         memoryRefreshTimer.Tick += MemoryRefreshTimer_Tick;
         Loaded += SettingsPageView_Loaded;
         Unloaded += SettingsPageView_Unloaded;
@@ -68,6 +85,7 @@ public partial class SettingsPageView : UserControl
 
     private void SettingsPageView_Loaded(object sender, RoutedEventArgs e)
     {
+        progressiveBlurController.OnLoaded();
         RefreshMemorySnapshot();
         sectionTransitionService.SyncTo(GetCurrentSectionId());
         ResetSectionPresentation();
@@ -77,9 +95,21 @@ public partial class SettingsPageView : UserControl
     private void SettingsPageView_Unloaded(object sender, RoutedEventArgs e)
     {
         memoryRefreshTimer.Stop();
+        progressiveBlurController.OnUnloaded();
         sectionChangeGeneration++;
         sectionTransitionService.SyncTo(GetCurrentSectionId());
         ResetSectionPresentation();
+    }
+
+    private void SectionScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        // 停在顶部时不压模糊，只有内容真的向上滚出视口才启动模糊带。
+        var active = SectionScrollViewer.VerticalOffset > 0.5;
+        if (active == isSectionScrollBlurActive)
+            return;
+
+        isSectionScrollBlurActive = active;
+        progressiveBlurController.Update();
     }
 
     private void MemoryRefreshTimer_Tick(object? sender, EventArgs e)

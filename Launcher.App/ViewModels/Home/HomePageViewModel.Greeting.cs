@@ -35,7 +35,7 @@ public sealed partial class HomePageViewModel
         ? string.Format(CultureInfo.CurrentCulture, Strings.Home_GreetingFormat, HomeAccountDisplayName)
         : Strings.Home_GreetingGuest;
 
-    /// <summary>当前时间，24 小时制，每分钟跟着走。</summary>
+    /// <summary>当前时间，24 小时制并带秒，每秒跟着走。</summary>
     public string ClockTimeText
     {
         get => clockTimeText;
@@ -71,7 +71,7 @@ public sealed partial class HomePageViewModel
         var now = DateTime.Now;
         var culture = CultureInfo.CurrentCulture;
 
-        ClockTimeText = now.ToString("HH:mm", culture);
+        ClockTimeText = now.ToString("HH:mm:ss", culture);
         ClockDateText = $"{now.ToString("d", culture)} · {culture.DateTimeFormat.GetDayName(now.DayOfWeek)}";
     }
 }

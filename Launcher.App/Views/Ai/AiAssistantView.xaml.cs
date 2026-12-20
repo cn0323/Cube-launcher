@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Cube Launcher
  * Copyright (C) 2026 重念
  *
@@ -32,6 +32,8 @@ namespace Launcher.App.Views.Ai;
 public partial class AiAssistantView : UserControl
 {
     private INotifyCollectionChanged? observedMessages;
+
+    internal FrameworkElement RootElement => PageRoot;
 
     public AiAssistantView()
     {
