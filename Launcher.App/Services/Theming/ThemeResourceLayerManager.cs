@@ -115,13 +115,15 @@ internal sealed class ThemeResourceLayerManager
 
     /// <summary>
     /// 设置节日主题覆盖层。传入 null 会移除节日层。
-    /// 节日层覆盖强调色，让启动器在节日期间整体染上节日色彩。
+    /// <paramref name="tintGlobalAccent"/> 为 true 时节日色会覆盖全局强调色；
+    /// 用户手动选择过强调色后应传 false，只保留节日徽章用的节日色，保证用户换色生效。
     /// </summary>
-    public void SetFestival(ResourceDictionary applicationResources, FestivalInfo? festival)
+    public void SetFestival(ResourceDictionary applicationResources, FestivalInfo? festival, bool tintGlobalAccent = true)
     {
         ArgumentNullException.ThrowIfNull(applicationResources);
         var dictionaries = applicationResources.MergedDictionaries;
-        var nextId = festival?.Id;
+        // 用复合键区分「同一个节日但染色开关不同」，避免用户换色后节日层不刷新。
+        var nextId = festival is null ? "none" : festival.Id + "|" + (tintGlobalAccent ? "tint" : "badge");
         if (string.Equals(festivalLayerId, nextId, StringComparison.Ordinal))
             return;
 
@@ -130,21 +132,25 @@ internal sealed class ThemeResourceLayerManager
             dictionaries.Remove(festivalLayer);
 
         festivalLayerId = nextId;
-        festivalLayer = festival is null ? null : CreateFestivalDictionary(festival);
+        festivalLayer = festival is null ? null : CreateFestivalDictionary(festival, tintGlobalAccent);
         if (festivalLayer is not null)
             dictionaries.Add(festivalLayer);
     }
 
-    private static ResourceDictionary CreateFestivalDictionary(FestivalInfo festival)
+    private static ResourceDictionary CreateFestivalDictionary(FestivalInfo festival, bool tintGlobalAccent)
     {
         var color = ParseHex(festival.AccentHex);
         var dict = new ResourceDictionary();
         dict["Brush.Festival.Accent"] = new SolidColorBrush(color);
         dict["Brush.Festival.Accent.Soft"] = new SolidColorBrush(Color.FromArgb(0x33, color.R, color.G, color.B));
-        dict["Brush.Accent.Primary"] = new SolidColorBrush(color);
-        dict["Brush.Accent.Hover"] = new SolidColorBrush(AdjustLightness(color, 1.12));
-        dict["Brush.Accent.Pressed"] = new SolidColorBrush(AdjustLightness(color, 0.86));
-        dict["Brush.Accent.Border"] = new SolidColorBrush(Color.FromArgb(0x66, color.R, color.G, color.B));
+        // 只有用户没有手动选过强调色时，才让节日色接管全局强调色。
+        if (tintGlobalAccent)
+        {
+            dict["Brush.Accent.Primary"] = new SolidColorBrush(color);
+            dict["Brush.Accent.Hover"] = new SolidColorBrush(AdjustLightness(color, 1.12));
+            dict["Brush.Accent.Pressed"] = new SolidColorBrush(AdjustLightness(color, 0.86));
+            dict["Brush.Accent.Border"] = new SolidColorBrush(Color.FromArgb(0x66, color.R, color.G, color.B));
+        }
         return dict;
     }
 

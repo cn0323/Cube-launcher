@@ -97,7 +97,7 @@ public sealed partial class BedrockEditionViewModel : ObservableObject
         Requires = Strings.Download_BedrockRequiresBedrock,
         Accent = "#EC4899",
         OfficialUrl = "https://github.com/cinnabar-mc/cinnabar",
-        DownloadUrl = "https://github.com/cinnabar-mc/cinnabar/releases",
+        DownloadUrl = "https://github.com/cinnabar-mc/cinnabar/releases/latest",
         IconKey = "instance_download_page/snapshot"
     };
 
@@ -112,7 +112,7 @@ public sealed partial class BedrockEditionViewModel : ObservableObject
         Requires = Strings.Download_BedrockRequiresAccount,
         Accent = "#22C55E",
         OfficialUrl = "https://www.minecraft.net/zh-hans/download",
-        DownloadUrl = "https://www.microsoft.com/zh-cn/p/minecraft-for-windows/9nblggh2jhnp",
+        DownloadUrl = "https://aka.ms/minecraftClientGameCoreWindows",
         IconKey = "instance_download_page/localimport"
     };
 }

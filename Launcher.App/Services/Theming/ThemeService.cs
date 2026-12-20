@@ -33,6 +33,7 @@ public sealed class ThemeService : IThemeService, IDisposable
     private int backgroundOpacityPercent = LauncherDefaults.DefaultLauncherBackgroundOpacityPercent;
     private bool enableImageControlBlur = LauncherDefaults.DefaultEnableImageBackgroundControlBlur;
     private bool isLiquidGlassEnabled = LauncherDefaults.DefaultEnableLiquidGlass;
+    private bool hasUserSelectedAccent;
     private bool hasAppliedTheme;
     private bool hasAppliedLiquidGlass;
     private bool isDisposed;
@@ -118,6 +119,8 @@ public sealed class ThemeService : IThemeService, IDisposable
         }
 
         preferredAccentColor = normalizedAccentColor;
+        // 用户一旦主动选色，就标记为「用户强调色优先」，节日层不再覆盖全局强调色。
+        hasUserSelectedAccent = true;
         uiDispatcher.Invoke(ApplyAppearanceResourcesCore);
     }
 
@@ -160,7 +163,19 @@ public sealed class ThemeService : IThemeService, IDisposable
         var application = global::System.Windows.Application.Current;
         if (application is null)
             return;
-        uiDispatcher.Invoke(() => resourceLayerManager.SetFestival(application.Resources, festival));
+        uiDispatcher.Invoke(ApplyFestivalLayerCore);
+    }
+
+    private void ApplyFestivalLayerCore()
+    {
+        var application = global::System.Windows.Application.Current;
+        if (application is null)
+            return;
+        // 用户已手动选过强调色时，节日只保留徽章色，不覆盖全局强调色。
+        resourceLayerManager.SetFestival(
+            application.Resources,
+            CurrentFestival,
+            tintGlobalAccent: !hasUserSelectedAccent);
     }
 
     public void Dispose()
@@ -194,6 +209,8 @@ public sealed class ThemeService : IThemeService, IDisposable
             application.Resources,
             presentation.PageBackgroundOpacityPercent,
             isLiquidGlassEnabled);
+        // 主题重排会重建强调色层；同步刷新节日层，避免旧的节日染色层盖住用户新选的颜色。
+        ApplyFestivalLayerCore();
         logger.LogDebug(
             "Launcher appearance resources applied. Theme={Theme} AccentColor={AccentColor} BackgroundEffect={BackgroundEffect} ImageLayerEnabled={ImageLayerEnabled} ImageControlBlurEnabled={ImageControlBlurEnabled} LiquidGlass={LiquidGlass}",
             EffectiveTheme,
