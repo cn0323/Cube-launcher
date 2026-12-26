@@ -27,9 +27,6 @@
 </head>
 <body>
 
-<!-- 鼠标跟随光效：全屏柔和光晕，随指针平滑移动 -->
-<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-
 <!-- 启动加载动画：和启动器同一套旋转弧线 -->
 <div class="preloader" id="preloader" aria-hidden="true">
   <div class="loader-mark">
@@ -101,18 +98,18 @@
 
       <div class="hero-visual reveal" style="--i:2" id="heroVisual">
         <div class="hero-stage">
-          <div class="orb orb-one" data-depth="22" aria-hidden="true"></div>
-          <div class="orb orb-two" data-depth="18" aria-hidden="true"></div>
-          <div class="app-frame" id="tiltFrame" data-depth="14">
+          <div class="orb orb-one" aria-hidden="true"></div>
+          <div class="orb orb-two" aria-hidden="true"></div>
+          <div class="app-frame" id="tiltFrame">
             <div class="frame-bar">
               <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               <span class="frame-title">Cube Launcher</span>
             </div>
             <img src="assets/screens/home-light.webp" alt="Cube Launcher 主页界面" width="960" height="600" fetchpriority="high" />
           </div>
-          <div class="float-card fc-a" data-depth="34"><b>动态模糊</b><span>滑动列表更顺滑</span></div>
-          <div class="float-card fc-b" data-depth="40"><b>PCL2 动效</b><span>逐项回弹进场</span></div>
-          <div class="float-card fc-c" data-depth="28"><b>启动动画</b><span>正在初始化…</span></div>
+          <div class="float-card fc-a"><b>动态模糊</b><span>滑动列表更顺滑</span></div>
+          <div class="float-card fc-b"><b>PCL2 动效</b><span>逐项回弹进场</span></div>
+          <div class="float-card fc-c"><b>启动动画</b><span>正在初始化…</span></div>
         </div>
       </div>
     </div>
