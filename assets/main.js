@@ -251,10 +251,10 @@
 
   /* ---------- Changelog ---------- */
   var FALLBACK_RELEASE = {
-    tag: "v1.4.0",
-    name: "Cube Launcher 1.4.0",
+    tag: "v1.4.1",
+    name: "Cube Launcher 1.4.1",
     date: "2026-12-26",
-    body: "## 这一版做了三件大事\n\n### 1. 移除手机 APP，专注桌面端\nCube APP 安卓端已彻底移除。启动器回归桌面本身，继续把 Windows 与 Linux 两个版本打磨好。\n\n### 2. 基岩版 / Rust 版，一键直达\n游戏下载页新增「基岩版 / Rust 版」分类，收录三个来源，点一下就打开官网或下载页：\n\n- **Horizon** — 用 Rust 从零重写的 Java 版 26.3，读取原版存档、连接 Java 服务器，帧率更高。\n- **Cinnabar** — 用 Rust 重写的基岩版客户端，可连真实基岩服务器、Realms 与好友世界。\n- **官方基岩版 Bedrock** — Mojang 官方 C++ 客户端，Windows 通过微软商店安装。\n\n> 说明：Horizon 与 Cinnabar 是非官方开源项目，需自备正版 Minecraft；Cube Launcher 只做引导跳转，不内置或捆绑任何游戏文件。\n\n### 3. 节日菜单，逢节换装\n启动器现在会记住每一个节日。圣诞节、元旦、春节、情人节、愚人节、劳动节、儿童节、中秋、国庆、万圣节——到了日子，主题色自动换成节日色，左上角出现节日徽章，点开就是一句祝福。\n\n## 1.4.0 修订（2026-12-26）\n\n- **旧版本更新提示**：补齐 `update-manifests` 更新清单分支与官网备用清单通道；若设备始终连不上 GitHub，请直接从官网下载覆盖安装，账号与配置会保留。\n- **灵动岛归位**：修复左侧 Dock 定位覆盖，灵动岛固定在启动器中上方，下载开始时丝滑弹出与展开。\n- **圣诞图标窗口**：圣诞节日收窄为 12 月 24–25 日，非节日期间不再出现圣诞徽章与主题。\n- **「千万别点」随机彩蛋**：改为 4 选 1 — 随机播放三个视频中的一个，或让启动器整体弹性变形，配合 PCL2 风格特效。\n- 另有完整启动加载动画、节日彩蛋设置开关、春节春联与木鱼皮肤、侧栏悬停图标名称、引用项目 PCL2 逐项进场动画。\n\n## 下载\n\n- `CubeLauncher_x64.exe` — Windows 单文件版，需要 .NET 8 Desktop Runtime（x64）\n- `CubeLauncher-win64-1.4.0.zip` — exe + 使用说明的打包版\n- `CubeLauncher-linux-x64-1.4.0.tar.gz` — Linux x64 自包含版，无需额外运行时\n- `CubeLauncher-1.4.0-source.zip` — 完整源码（GPL-3.0）\n\n感谢使用 Cube Launcher。打开，就是方块世界。",
+    body: "## 1.4.1 更新内容\n\n- **旧版本更新提示修复**：补齐 `update-manifests` 更新清单分支与官网备用清单通道，1.4.0 及更早版本均可收到 1.4.1 更新提示并自动更新。\n- **灵动岛归位**：移除左侧 Dock 定位覆盖，灵动岛固定在启动器中上方，下载开始时丝滑弹出与展开。\n- **圣诞图标窗口**：圣诞节日收窄为 12 月 24–25 日，非节日期间不再出现圣诞徽章与主题。\n- **「千万别点」随机彩蛋**：改为 4 选 1 — 随机播放三个视频中的一个，或让启动器整体弹性变形，配合 PCL2 风格特效。\n- **版本号统一**：Windows 桌面端与 Linux 原生端均升级至 1.4.1。\n\n## 覆盖安装\n\n直接下载 `CubeLauncher_x64-1.4.1.exe` 覆盖旧版 exe，账号、实例与设置均会保留。若旧版未弹出更新提示，也可从官网下载区手动获取。\n\n## 下载\n\n- `CubeLauncher_x64-1.4.1.exe` — Windows 单文件版（需 .NET 8 Desktop Runtime）\n- `CubeLauncher-win64-1.4.1.zip` — exe + 使用说明打包版\n- `CubeLauncher-linux-x64-1.4.1.tar.gz` — Linux x64 自包含版\n- `CubeLauncher-1.4.1-source.zip` — 完整源码（GPL-3.0）\n\n感谢使用 Cube Launcher。打开，就是方块世界。",
   };
 
   function escapeHtml(text) {
