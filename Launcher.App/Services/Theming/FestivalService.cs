@@ -39,7 +39,7 @@ public static class FestivalService
     private static readonly FestivalRule[] Rules =
     [
         new("christmas", nameof(Strings.Festival_ChristmasName), nameof(Strings.Festival_ChristmasGreeting),
-            "🎄", "#E11D48", 12, 18, 0, 12, 26, 0),
+            "🎄", "#E11D48", 12, 24, 0, 12, 25, 0),
         new("newyear", nameof(Strings.Festival_NewYearName), nameof(Strings.Festival_NewYearGreeting),
             "🎉", "#6366F1", 12, 30, 0, 1, 3, 0),
         new("valentines", nameof(Strings.Festival_ValentinesName), nameof(Strings.Festival_ValentinesGreeting),

@@ -820,6 +820,62 @@ public partial class MainWindow : Window
     }
 
     private bool isEasterEggPlaying;
+    private bool isEasterEggMorphing;
+
+    /// <summary>"千万别点"彩蛋的另一分支：启动器整体弹性变形、倾斜后回弹。</summary>
+    public void PlayEasterEggMorph()
+    {
+        if (isEasterEggMorphing || isEasterEggPlaying || WindowSurface is null)
+            return;
+
+        isEasterEggMorphing = true;
+        var originalTransform = WindowSurface.RenderTransform;
+        var originalOrigin = WindowSurface.RenderTransformOrigin;
+        var scale = new ScaleTransform(1, 1);
+        var rotate = new RotateTransform(0);
+        var skew = new SkewTransform(0, 0);
+        WindowSurface.RenderTransformOrigin = new Point(0.5, 0.5);
+        WindowSurface.RenderTransform = new TransformGroup
+        {
+            Children = { scale, rotate, skew }
+        };
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        AnimateMorphValues(scale, ScaleTransform.ScaleXProperty, [1, 1.14, 0.86, 1.07, 0.98, 1], ease);
+        AnimateMorphValues(scale, ScaleTransform.ScaleYProperty, [1, 0.84, 1.15, 0.95, 1.02, 1], ease);
+        AnimateMorphValues(rotate, RotateTransform.AngleProperty, [0, 5, -6, 3, -1, 0], ease);
+        AnimateMorphValues(skew, SkewTransform.AngleXProperty, [0, -8, 7, -3, 1, 0], ease);
+
+        var restoreTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1900) };
+        restoreTimer.Tick += (_, _) =>
+        {
+            restoreTimer.Stop();
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            rotate.BeginAnimation(RotateTransform.AngleProperty, null);
+            skew.BeginAnimation(SkewTransform.AngleXProperty, null);
+            WindowSurface.RenderTransform = originalTransform;
+            WindowSurface.RenderTransformOrigin = originalOrigin;
+            isEasterEggMorphing = false;
+        };
+        restoreTimer.Start();
+    }
+
+    private static void AnimateMorphValues(
+        Animatable target,
+        DependencyProperty property,
+        double[] values,
+        IEasingFunction ease)
+    {
+        var milliseconds = new[] { 0, 220, 520, 860, 1300, 1800 };
+        var animation = new DoubleAnimationUsingKeyFrames();
+        for (var i = 0; i < values.Length; i++)
+            animation.KeyFrames.Add(new EasingDoubleKeyFrame(values[i], KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(milliseconds[i])))
+            {
+                EasingFunction = ease
+            });
+        target.BeginAnimation(property, animation);
+    }
 
     /// <summary>"千万别点"彩蛋：PCL2 风格全屏彩带、窗口抖动与弹跳提示。</summary>
     public void PlayEasterEgg()

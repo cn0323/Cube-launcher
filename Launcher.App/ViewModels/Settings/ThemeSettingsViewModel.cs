@@ -284,15 +284,13 @@ public sealed partial class ThemeSettingsViewModel : SettingsSectionViewModelBas
         Persist(settings => settings.EnableFestivalEasterEggs = value);
     }
 
-    [RelayCommand]
-    private void NeverClick()
+    /// <summary>打开「千万别点」彩蛋的某一个视频（0~2），由界面随机决定播放哪一个。</summary>
+    public void OpenEasterEggVideo(int index)
     {
-        if (externalLinkService is null)
+        if (externalLinkService is null || index < 0 || index >= EasterEggVideoUrls.Length)
             return;
 
-        // 依次打开三个彩蛋视频（第三个是经典 Rickroll）。
-        foreach (var url in EasterEggVideoUrls)
-            externalLinkService.TryOpen(url);
+        externalLinkService.TryOpen(EasterEggVideoUrls[index]);
     }
 
     [RelayCommand]

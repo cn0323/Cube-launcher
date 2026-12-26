@@ -390,7 +390,6 @@
                             Content="千万别点 😈"
                             Cursor="Hand"
                             Click="NeverClickButton_OnClick"
-                            Command="{Binding NeverClickCommand}"
                             Padding="18,9"
                             FontSize="13"
                             FontWeight="SemiBold"
