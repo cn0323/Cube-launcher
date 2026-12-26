@@ -338,5 +338,108 @@
                 </Grid>
             </Border>
         </GroupBox>
+
+        <GroupBox Margin="0,18,0,0"
+                  Header="节日彩蛋"
+                  Style="{StaticResource LauncherContentSectionStyle}">
+            <Border Style="{StaticResource SectionFieldSurfaceStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="开启节日菜单与彩蛋"
+                                   Style="{StaticResource SettingsOptionTextStyle}" />
+                        <TextBlock Margin="0,4,16,0"
+                                   Text="圣诞节、春节等节日会自动换上主题与彩蛋（春联、木鱼等），关闭后保持日常外观。"
+                                   Style="{StaticResource SettingsDescriptionTextStyle}" />
+                    </StackPanel>
+
+                    <CheckBox Grid.Column="1"
+                              Margin="16,0,0,0"
+                              VerticalAlignment="Center"
+                              IsChecked="{Binding EnableFestivalEasterEggs, Mode=TwoWay}"
+                              Style="{StaticResource LauncherSwitchToggleButtonStyle}" />
+                </Grid>
+            </Border>
+        </GroupBox>
+
+        <!-- 主题彩蛋：千万别点 -->
+        <GroupBox Margin="0,18,0,0"
+                  Header="彩蛋"
+                  Style="{StaticResource LauncherContentSectionStyle}">
+            <Border Style="{StaticResource SectionFieldSurfaceStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="好奇心是好事……吧？"
+                                   Style="{StaticResource SettingsOptionTextStyle}" />
+                        <TextBlock Margin="0,4,16,0"
+                                   Text="下面这个按钮，真的千万别点。"
+                                   Style="{StaticResource SettingsDescriptionTextStyle}" />
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Margin="16,0,0,0"
+                            Content="千万别点 😈"
+                            Cursor="Hand"
+                            Click="NeverClickButton_OnClick"
+                            Command="{Binding NeverClickCommand}"
+                            Padding="18,9"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Background="#E11D48"
+                            BorderBrush="#F43F5E"
+                            BorderThickness="1">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="EggBorder"
+                                        CornerRadius="12"
+                                        Padding="{TemplateBinding Padding}"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <RotateTransform x:Name="EggWiggle" Angle="0" />
+                                    </Border.RenderTransform>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="EggBorder" Property="Background" Value="#F43F5E" />
+                                        <Trigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="EggWiggle"
+                                                                                   Storyboard.TargetProperty="Angle"
+                                                                                   RepeatBehavior="Forever">
+                                                        <LinearDoubleKeyFrame Value="0" KeyTime="0:0:0" />
+                                                        <LinearDoubleKeyFrame Value="-3" KeyTime="0:0:0.09" />
+                                                        <LinearDoubleKeyFrame Value="3" KeyTime="0:0:0.27" />
+                                                        <LinearDoubleKeyFrame Value="-3" KeyTime="0:0:0.36" />
+                                                        <LinearDoubleKeyFrame Value="0" KeyTime="0:0:0.45" />
+                                                    </DoubleAnimationUsingKeyFrames>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.EnterActions>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="EggBorder" Property="Opacity" Value="0.85" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+        </GroupBox>
     </StackPanel>
 </UserControl>

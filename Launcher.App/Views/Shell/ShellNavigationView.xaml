@@ -31,11 +31,13 @@
          只有胶囊本体（有透明底）接收鼠标。 -->
     <Grid x:Name="NavRoot">
 
-        <!-- 下载灵动岛：贴在这颗胶囊头顶，任何下载一开始就弹出来。 -->
+        <!-- 下载灵动岛：居中悬浮在启动器中上方，任何下载一开始就丝滑弹出。 -->
         <shell:DownloadIslandView x:Name="DownloadIsland"
                                  Panel.ZIndex="40"
-                                 Margin="0,-596,0,0"
-                                 VerticalAlignment="Center"
+                                 Width="280"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Top"
+                                 Margin="0,14,0,0"
                                  Source="{Binding DownloadTasksPage}"
                                  NavigateCommand="{Binding NavigateCommand}"
                                  NavigateParameter="{Binding DownloadTasksNavigationItem}" />
@@ -128,7 +130,11 @@
                                 <DataTemplate DataType="{x:Type models:NavigationItem}">
                                     <Button Style="{StaticResource DockNavItemButtonStyle}"
                                             ToolTip="{Binding Page, Converter={StaticResource PageTitleConverter}}"
-                                            ToolTipService.IsEnabled="False"
+                                            ToolTipService.IsEnabled="True"
+                                            ToolTipService.InitialShowDelay="220"
+                                            ToolTipService.ShowDuration="6000"
+                                            ToolTipService.Placement="Right"
+                                            ToolTipService.HorizontalOffset="10"
                                             Command="{Binding DataContext.NavigateCommand, ElementName=Root}"
                                             CommandParameter="{Binding}"
                                             Click="NavItemButton_OnClick">
@@ -259,8 +265,7 @@
         <Grid x:Name="FestivalBadgeHost"
               HorizontalAlignment="Left"
               VerticalAlignment="Top"
-              Margin="22,18,0,0"
-              Visibility="Collapsed">
+              Margin="22,18,0,0">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Setter Property="Visibility" Value="Collapsed" />
@@ -330,5 +335,139 @@
                 </Border>
             </Popup>
         </Grid>
+
+        <!-- 春节彩蛋：春联、横批与可敲击的木鱼皮肤，随节日彩蛋开关显隐 -->
+        <Grid x:Name="SpringFestivalDecor"
+              IsHitTestVisible="False">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSpringFestival}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <!-- 横批：居中悬挂在灵动岛下方 -->
+            <Border HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="0,76,0,0"
+                    Padding="18,6"
+                    CornerRadius="8"
+                    Background="#B91C1C"
+                    BorderBrush="#FBBF24"
+                    BorderThickness="1.5">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" Color="#000000" Opacity="0.28" ShadowDepth="3" />
+                </Border.Effect>
+                <TextBlock Text="方 块 迎 春"
+                           FontSize="15"
+                           FontWeight="Bold"
+                           Foreground="#FDE68A"
+                           HorizontalAlignment="Center" />
+            </Border>
+
+            <!-- 上联（左，避开 Dock） -->
+            <Border HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="108,130,0,0"
+                    Padding="7,12"
+                    CornerRadius="7"
+                    Background="#B91C1C"
+                    BorderBrush="#FBBF24"
+                    BorderThickness="1.2">
+                <StackPanel>
+                    <TextBlock Text="春" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="回" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="大" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="地" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="万" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="象" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="新" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- 下联（右） -->
+            <Border HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,130,16,0"
+                    Padding="7,12"
+                    CornerRadius="7"
+                    Background="#B91C1C"
+                    BorderBrush="#FBBF24"
+                    BorderThickness="1.2">
+                <StackPanel>
+                    <TextBlock Text="福" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="满" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="人" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="间" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="千" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="家" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                    <TextBlock Text="乐" FontSize="16" FontWeight="Bold" Foreground="#FDE68A" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+        </Grid>
+
+        <!-- 木鱼皮肤：春节彩蛋，点击敲一下，功德 +1（独立可命中层） -->
+        <StackPanel HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,22,20">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSpringFestival}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="{Binding WoodenFishMerit, StringFormat=功德 +{0}}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#FBBF24"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,6">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="6" Color="#000000" Opacity="0.5" ShadowDepth="1" />
+                </TextBlock.Effect>
+            </TextBlock>
+            <Button Command="{Binding TapWoodenFishCommand}"
+                    Cursor="Hand"
+                    ToolTip="敲木鱼 · 功德 +1"
+                    Width="64"
+                    Height="64">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="FishBorder"
+                                CornerRadius="32"
+                                RenderTransformOrigin="0.5,0.5"
+                                Background="#92400E"
+                                BorderBrush="#FBBF24"
+                                BorderThickness="2">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="16" Color="#000000" Opacity="0.35" ShadowDepth="4" />
+                            </Border.Effect>
+                            <TextBlock Text="🪵" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="FishBorder" Property="Background" Value="#B45309" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="FishBorder" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.9" ScaleY="0.9" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
     </Grid>
 </UserControl>

@@ -69,6 +69,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool HasFestival => CurrentFestival is not null;
 
+    /// <summary>春节彩蛋（春联、木鱼皮肤）是否显示。</summary>
+    public bool IsSpringFestival => CurrentFestival?.Id == "springfestival";
+
+    /// <summary>木鱼功德计数，敲一下加一。</summary>
+    [ObservableProperty]
+    private int woodenFishMerit;
+
     [ObservableProperty]
     private bool isFestivalMenuOpen;
 
@@ -176,6 +183,7 @@ public sealed partial class MainViewModel : ObservableObject
         GameSettingsPage.MinecraftDirectorySwitchRequested += GameSettingsPage_MinecraftDirectorySwitchRequested;
 
         themeService.EffectiveThemeChanged += (_, _) => UpdateThemeToggleState();
+        themeService.FestivalChanged += (_, _) => RefreshFestivalState();
         UpdateThemeToggleState();
 
         statusService.MessageReported += message => StatusMessage = message;
@@ -270,7 +278,14 @@ public sealed partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CurrentFestival));
         OnPropertyChanged(nameof(HasFestival));
+        OnPropertyChanged(nameof(IsSpringFestival));
         IsFestivalMenuOpen = false;
+    }
+
+    [RelayCommand]
+    private void TapWoodenFish()
+    {
+        WoodenFishMerit++;
     }
 
     [RelayCommand]

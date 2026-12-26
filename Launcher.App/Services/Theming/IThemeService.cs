@@ -35,6 +35,8 @@ public interface IThemeService
 
     event EventHandler<LiquidGlassChangedEventArgs>? LiquidGlassChanged;
 
+    event EventHandler<FestivalInfo?>? FestivalChanged;
+
     void ApplyPreference(
         string? theme,
         bool followSystem,

@@ -27,13 +27,16 @@
     <Grid x:Name="IslandHost"
           Width="76"
           Height="52"
-          Margin="22,0,0,0"
-          HorizontalAlignment="Left"
+          HorizontalAlignment="Center"
           VerticalAlignment="Top"
+          RenderTransformOrigin="0.5,0.5"
           Opacity="0">
 
         <Grid.RenderTransform>
-            <TranslateTransform x:Name="IslandSlide" Y="-18" />
+            <TransformGroup>
+                <ScaleTransform x:Name="IslandScale" ScaleX="0.88" ScaleY="0.88" />
+                <TranslateTransform x:Name="IslandSlide" Y="-26" />
+            </TransformGroup>
         </Grid.RenderTransform>
 
         <Border x:Name="IslandSurface"

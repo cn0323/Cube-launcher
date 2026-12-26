@@ -19,15 +19,25 @@
 
 using System.Windows;
 using System.Windows.Controls;
+using Launcher.App.Behaviors;
 using Launcher.App.Install;
 
 namespace Launcher.App.Views.Settings;
 
 public partial class InfoSettingsView : UserControl
 {
+    private int entranceToken;
+
     public InfoSettingsView()
     {
         InitializeComponent();
+        Loaded += (_, _) =>
+        {
+            // 每次切到"关于 / 引用的项目"时播放 PCL2 逐项进场动画。
+            VirtualizedListItemStateBehavior.SetEntranceAnimationToken(
+                ReferenceProjectList,
+                ++entranceToken);
+        };
     }
 
     private void InstallButton_OnClick(object sender, RoutedEventArgs e)

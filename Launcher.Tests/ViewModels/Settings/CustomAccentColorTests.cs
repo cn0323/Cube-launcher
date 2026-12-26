@@ -173,6 +173,7 @@ public sealed class CustomAccentColorTests
         public event EventHandler<EffectiveThemeChangedEventArgs>? EffectiveThemeChanged { add { } remove { } }
         public event EventHandler<BackgroundEffectChangedEventArgs>? BackgroundEffectChanged { add { } remove { } }
         public event EventHandler<LiquidGlassChangedEventArgs>? LiquidGlassChanged { add { } remove { } }
+        public event EventHandler<FestivalInfo?>? FestivalChanged { add { } remove { } }
         public void ApplyFestival(FestivalInfo? festival) { }
         public void ApplyAccent(string? accentColor) => Accent = accentColor;
         public void ApplyPreference(string? theme, bool followSystem, int backgroundOpacityPercent) { }

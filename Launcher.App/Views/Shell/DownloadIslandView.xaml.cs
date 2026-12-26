@@ -281,12 +281,16 @@ public partial class DownloadIslandView : UserControl
 
         IslandHost.BeginAnimation(OpacityProperty, null);
         IslandSlide.BeginAnimation(TranslateTransform.YProperty, null);
+        IslandScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        IslandScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         IslandHost.Opacity = 0;
-        IslandSlide.Y = -18;
+        IslandSlide.Y = -26;
+        IslandScale.ScaleX = 0.88;
+        IslandScale.ScaleY = 0.88;
 
         IslandHost.BeginAnimation(
             OpacityProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             },
@@ -294,14 +298,29 @@ public partial class DownloadIslandView : UserControl
 
         IslandSlide.BeginAnimation(
             TranslateTransform.YProperty,
-            new DoubleAnimation(-18, 0, TimeSpan.FromMilliseconds(340))
+            new DoubleAnimation(-26, 0, TimeSpan.FromMilliseconds(460))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             },
             HandoffBehavior.SnapshotAndReplace);
 
-        // 先以一颗小药丸的样子露头，再横向长开——灵动岛的节奏。
-        After(TimeSpan.FromMilliseconds(230), Expand);
+        IslandScale.BeginAnimation(
+            ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.88, 1, TimeSpan.FromMilliseconds(480))
+            {
+                EasingFunction = new BackEase { Amplitude = 0.16, EasingMode = EasingMode.EaseOut }
+            },
+            HandoffBehavior.SnapshotAndReplace);
+        IslandScale.BeginAnimation(
+            ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0.88, 1, TimeSpan.FromMilliseconds(480))
+            {
+                EasingFunction = new BackEase { Amplitude = 0.16, EasingMode = EasingMode.EaseOut }
+            },
+            HandoffBehavior.SnapshotAndReplace);
+
+        // 先以一颗小药丸的样子露头，再横向丝滑长开——灵动岛的节奏。
+        After(TimeSpan.FromMilliseconds(260), Expand);
     }
 
     private void Expand()
@@ -311,26 +330,27 @@ public partial class DownloadIslandView : UserControl
 
         IslandHost.BeginAnimation(
             WidthProperty,
-            new DoubleAnimation(CollapsedWidth, ExpandedWidth, TimeSpan.FromMilliseconds(440))
+            new DoubleAnimation(CollapsedWidth, ExpandedWidth, TimeSpan.FromMilliseconds(560))
             {
-                EasingFunction = new BackEase { Amplitude = 0.24, EasingMode = EasingMode.EaseOut }
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             },
             HandoffBehavior.SnapshotAndReplace);
 
         IslandDetail.BeginAnimation(
             OpacityProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320))
             {
-                BeginTime = TimeSpan.FromMilliseconds(90),
+                BeginTime = TimeSpan.FromMilliseconds(110),
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             },
             HandoffBehavior.SnapshotAndReplace);
 
         BarTrack.BeginAnimation(
             OpacityProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240))
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300))
             {
-                BeginTime = TimeSpan.FromMilliseconds(140)
+                BeginTime = TimeSpan.FromMilliseconds(160),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             },
             HandoffBehavior.SnapshotAndReplace);
     }
@@ -344,23 +364,26 @@ public partial class DownloadIslandView : UserControl
 
         IslandDetail.BeginAnimation(
             OpacityProperty,
-            new DoubleAnimation(IslandDetail.Opacity, 0, TimeSpan.FromMilliseconds(130)),
-            HandoffBehavior.SnapshotAndReplace);
-
-        BarTrack.BeginAnimation(
-            OpacityProperty,
-            new DoubleAnimation(BarTrack.Opacity, 0, TimeSpan.FromMilliseconds(120)),
-            HandoffBehavior.SnapshotAndReplace);
-
-        IslandHost.BeginAnimation(
-            WidthProperty,
-            new DoubleAnimation(ExpandedWidth, CollapsedWidth, TimeSpan.FromMilliseconds(240))
+            new DoubleAnimation(IslandDetail.Opacity, 0, TimeSpan.FromMilliseconds(180))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
             },
             HandoffBehavior.SnapshotAndReplace);
 
-        After(TimeSpan.FromMilliseconds(210), FadeOut);
+        BarTrack.BeginAnimation(
+            OpacityProperty,
+            new DoubleAnimation(BarTrack.Opacity, 0, TimeSpan.FromMilliseconds(160)),
+            HandoffBehavior.SnapshotAndReplace);
+
+        IslandHost.BeginAnimation(
+            WidthProperty,
+            new DoubleAnimation(ExpandedWidth, CollapsedWidth, TimeSpan.FromMilliseconds(340))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+            },
+            HandoffBehavior.SnapshotAndReplace);
+
+        After(TimeSpan.FromMilliseconds(280), FadeOut);
     }
 
     private void FadeOut()
@@ -368,7 +391,7 @@ public partial class DownloadIslandView : UserControl
         if (isOpen)
             return;
 
-        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(200))
+        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(260))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
         };
@@ -378,7 +401,22 @@ public partial class DownloadIslandView : UserControl
 
         IslandSlide.BeginAnimation(
             TranslateTransform.YProperty,
-            new DoubleAnimation(0, -18, TimeSpan.FromMilliseconds(240))
+            new DoubleAnimation(0, -26, TimeSpan.FromMilliseconds(300))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+            },
+            HandoffBehavior.SnapshotAndReplace);
+
+        IslandScale.BeginAnimation(
+            ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(1, 0.9, TimeSpan.FromMilliseconds(280))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+            },
+            HandoffBehavior.SnapshotAndReplace);
+        IslandScale.BeginAnimation(
+            ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(1, 0.9, TimeSpan.FromMilliseconds(280))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
             },
@@ -397,7 +435,12 @@ public partial class DownloadIslandView : UserControl
         IslandHost.Opacity = 0;
 
         IslandSlide.BeginAnimation(TranslateTransform.YProperty, null);
-        IslandSlide.Y = -18;
+        IslandSlide.Y = -26;
+
+        IslandScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        IslandScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        IslandScale.ScaleX = 0.88;
+        IslandScale.ScaleY = 0.88;
 
         IslandDetail.BeginAnimation(OpacityProperty, null);
         IslandDetail.Opacity = 0;

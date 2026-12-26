@@ -26,6 +26,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
+using System.Windows.Shapes;
 using System.Windows.Shell;
 using System.Windows.Threading;
 using Launcher.App.Controls;
@@ -392,7 +393,7 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>启动初始化完成后淡出加载动画；至少展示约 0.9 秒，避免一闪而过。</summary>
+    /// <summary>启动初始化完成后淡出加载动画；至少完整播放一遍旋转与呼吸动画（约 2.2 秒）。</summary>
     private async Task HideStartupSplashAsync()
     {
         if (isStartupSplashHidden || StartupSplash is null)
@@ -401,7 +402,8 @@ public partial class MainWindow : Window
         isStartupSplashHidden = true;
         try
         {
-            var remaining = 900 - (int)startupSplashWatch.ElapsedMilliseconds;
+            // SplashMark 旋转一圈 1.05s、文字呼吸 0.95s，留足两轮让动画完整播放
+            var remaining = 2200 - (int)startupSplashWatch.ElapsedMilliseconds;
             if (remaining > 0)
                 await Task.Delay(remaining);
 
@@ -815,6 +817,136 @@ public partial class MainWindow : Window
         return NavigationCatalog.UsesLocalModpackDrop(
             viewModel.CurrentPage,
             viewModel.GameSettingsPage.IsListStep);
+    }
+
+    private bool isEasterEggPlaying;
+
+    /// <summary>"千万别点"彩蛋：PCL2 风格全屏彩带、窗口抖动与弹跳提示。</summary>
+    public void PlayEasterEgg()
+    {
+        if (isEasterEggPlaying || EasterEggOverlay is null || EasterEggConfetti is null)
+            return;
+
+        isEasterEggPlaying = true;
+        EasterEggOverlay.Visibility = Visibility.Visible;
+        EasterEggOverlay.Opacity = 0;
+        EasterEggOverlay.BeginAnimation(
+            OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            },
+            HandoffBehavior.SnapshotAndReplace);
+
+        EasterEggScale.BeginAnimation(
+            ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.6, 1, TimeSpan.FromMilliseconds(560))
+            {
+                EasingFunction = new BackEase { Amplitude = 0.35, EasingMode = EasingMode.EaseOut }
+            },
+            HandoffBehavior.SnapshotAndReplace);
+        EasterEggScale.BeginAnimation(
+            ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0.6, 1, TimeSpan.FromMilliseconds(560))
+            {
+                EasingFunction = new BackEase { Amplitude = 0.35, EasingMode = EasingMode.EaseOut }
+            },
+            HandoffBehavior.SnapshotAndReplace);
+
+        var random = new Random();
+        var palette = new[]
+        {
+            Color.FromRgb(0x21, 0x96, 0xF3), Color.FromRgb(0xF4, 0x3F, 0x5E),
+            Color.FromRgb(0xFB, 0xBF, 0x24), Color.FromRgb(0x22, 0xC5, 0x5E),
+            Color.FromRgb(0xA8, 0x55, 0xF7), Color.FromRgb(0x06, 0xB6, 0xD4)
+        };
+
+        EasterEggConfetti.Children.Clear();
+        var width = Math.Max(ActualWidth, 600);
+        var height = Math.Max(ActualHeight, 400);
+        for (var i = 0; i < 72; i++)
+        {
+            var color = palette[random.Next(palette.Length)];
+            var piece = new Rectangle
+            {
+                Width = 6 + random.Next(9),
+                Height = 6 + random.Next(14),
+                RadiusX = 2,
+                RadiusY = 2,
+                Fill = new SolidColorBrush(color),
+                IsHitTestVisible = false
+            };
+            var startTop = -30 - random.Next(260);
+            Canvas.SetLeft(piece, random.Next(0, (int)width));
+            Canvas.SetTop(piece, startTop);
+            var rotation = new RotateTransform(random.Next(0, 360));
+            piece.RenderTransform = rotation;
+            EasterEggConfetti.Children.Add(piece);
+
+            var duration = TimeSpan.FromSeconds(1.5 + random.NextDouble() * 1.9);
+            piece.BeginAnimation(
+                Canvas.TopProperty,
+                new DoubleAnimation(startTop, height + 60, duration)
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+                });
+            rotation.BeginAnimation(
+                RotateTransform.AngleProperty,
+                new DoubleAnimation(rotation.Angle, rotation.Angle + 360 + random.Next(360), duration));
+        }
+
+        // 窗口轻微抖动（恢复原 RenderTransform，避免影响其他动画）
+        var originalTransform = WindowSurface.RenderTransform;
+        var shake = new TranslateTransform();
+        WindowSurface.RenderTransform = shake;
+        var shakeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(45) };
+        var shakeTick = 0;
+        shakeTimer.Tick += (_, _) =>
+        {
+            shakeTick++;
+            if (shakeTick > 12)
+            {
+                shakeTimer.Stop();
+                WindowSurface.RenderTransform = originalTransform;
+                return;
+            }
+            var decay = (12 - shakeTick) / 12d;
+            shake.X = random.Next(-1, 2) * 9 * decay;
+            shake.Y = random.Next(-1, 2) * 6 * decay;
+        };
+        shakeTimer.Start();
+
+        var hideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.6) };
+        hideTimer.Tick += (_, _) =>
+        {
+            hideTimer.Stop();
+            CloseEasterEgg();
+        };
+        hideTimer.Start();
+    }
+
+    private void CloseEasterEgg()
+    {
+        if (!isEasterEggPlaying || EasterEggOverlay is null)
+            return;
+
+        isEasterEggPlaying = false;
+        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(260))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+        };
+        fade.Completed += (_, _) =>
+        {
+            EasterEggOverlay.Visibility = Visibility.Collapsed;
+            EasterEggConfetti.Children.Clear();
+        };
+        EasterEggOverlay.BeginAnimation(OpacityProperty, fade, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    private void EasterEggOverlay_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        CloseEasterEgg();
+        e.Handled = true;
     }
 
 }

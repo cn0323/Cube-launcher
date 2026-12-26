@@ -31,17 +31,29 @@ public sealed partial class ThemeSettingsViewModel : SettingsSectionViewModelBas
 {
     private const string CustomAccentColorId = "Custom";
     private const string LightThemeId = "Light";
+
+    /// <summary>"千万别点"彩蛋的三个 B 站视频（含 Rickroll）。</summary>
+    private static readonly string[] EasterEggVideoUrls =
+    [
+        "https://www.bilibili.com/video/BV1YYUazDEca/",
+        "https://www.bilibili.com/video/BV1oZ4y6xE8d/",
+        "https://www.bilibili.com/video/BV1GJ411x7h7/"
+    ];
+
     private readonly IThemeService themeService;
     private readonly LauncherBackgroundViewModel? launcherBackground;
+    private readonly IExternalLinkService? externalLinkService;
 
     internal ThemeSettingsViewModel(
         SettingsPersistenceCoordinator persistence,
         IThemeService themeService,
-        LauncherBackgroundViewModel? launcherBackground)
+        LauncherBackgroundViewModel? launcherBackground,
+        IExternalLinkService? externalLinkService = null)
         : base(persistence)
     {
         this.themeService = themeService;
         this.launcherBackground = launcherBackground;
+        this.externalLinkService = externalLinkService;
         ThemeOptions =
         [
             new(LauncherDefaults.DefaultTheme, Strings.Settings_ThemeDarkTitle),
@@ -83,6 +95,7 @@ public sealed partial class ThemeSettingsViewModel : SettingsSectionViewModelBas
     [ObservableProperty] private int launcherBackgroundOpacityPercent = LauncherDefaults.DefaultLauncherBackgroundOpacityPercent;
     [ObservableProperty] private bool enableImageBackgroundControlBlur = LauncherDefaults.DefaultEnableImageBackgroundControlBlur;
     [ObservableProperty] private bool enableLiquidGlass = LauncherDefaults.DefaultEnableLiquidGlass;
+    [ObservableProperty] private bool enableFestivalEasterEggs = true;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LauncherBackgroundVideoVolumeText))]
     private int launcherBackgroundVideoVolumePercent = LauncherDefaults.DefaultLauncherBackgroundVideoVolumePercent;
@@ -114,6 +127,7 @@ public sealed partial class ThemeSettingsViewModel : SettingsSectionViewModelBas
             LauncherBackgroundOpacityPercent = Math.Clamp(settings.LauncherBackgroundOpacityPercent, 0, 100);
             EnableImageBackgroundControlBlur = settings.EnableImageBackgroundControlBlur;
             EnableLiquidGlass = settings.EnableLiquidGlass;
+            EnableFestivalEasterEggs = settings.EnableFestivalEasterEggs;
             LauncherBackgroundVideoVolumePercent = Math.Clamp(
                 settings.LauncherBackgroundVideoVolumePercent,
                 0,
@@ -259,6 +273,26 @@ public sealed partial class ThemeSettingsViewModel : SettingsSectionViewModelBas
 
         themeService.ApplyLiquidGlass(value);
         Persist(settings => settings.EnableLiquidGlass = value);
+    }
+
+    partial void OnEnableFestivalEasterEggsChanged(bool value)
+    {
+        if (!CanPersist)
+            return;
+
+        themeService.ApplyFestival(value ? FestivalService.GetCurrentFestival() : null);
+        Persist(settings => settings.EnableFestivalEasterEggs = value);
+    }
+
+    [RelayCommand]
+    private void NeverClick()
+    {
+        if (externalLinkService is null)
+            return;
+
+        // 依次打开三个彩蛋视频（第三个是经典 Rickroll）。
+        foreach (var url in EasterEggVideoUrls)
+            externalLinkService.TryOpen(url);
     }
 
     [RelayCommand]

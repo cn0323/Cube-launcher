@@ -17,7 +17,9 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+using System.Windows;
 using System.Windows.Controls;
+using Launcher.App.Views.Shell;
 
 namespace Launcher.App.Views.Settings;
 
@@ -26,5 +28,11 @@ public partial class ThemeSettingsView : UserControl
     public ThemeSettingsView()
     {
         InitializeComponent();
+    }
+
+    private void NeverClickButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        var window = Window.GetWindow(this);
+        (window as MainWindow)?.PlayEasterEgg();
     }
 }

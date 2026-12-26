@@ -61,6 +61,7 @@ public sealed class LauncherSettings
     public int LauncherBackgroundOpacityPercent { get; set; } = LauncherDefaults.DefaultLauncherBackgroundOpacityPercent;
     public bool EnableImageBackgroundControlBlur { get; set; } = LauncherDefaults.DefaultEnableImageBackgroundControlBlur;
     public bool EnableLiquidGlass { get; set; } = LauncherDefaults.DefaultEnableLiquidGlass;
+    public bool EnableFestivalEasterEggs { get; set; } = true;
     public string AiAssistantEndpoint { get; set; } = LauncherDefaults.DefaultAiAssistantEndpoint;
     public string AiAssistantApiKey { get; set; } = string.Empty;
     public string AiAssistantModel { get; set; } = LauncherDefaults.DefaultAiAssistantModel;

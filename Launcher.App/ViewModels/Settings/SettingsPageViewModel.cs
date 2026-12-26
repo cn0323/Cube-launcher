@@ -106,7 +106,8 @@ public sealed partial class SettingsPageViewModel : ObservableObject, IDisposabl
         Theme = new ThemeSettingsViewModel(
             persistence,
             themeService,
-            launcherBackground);
+            launcherBackground,
+            externalLinkService);
         Feedback = new SettingsFeedbackDialogViewModel(
             statusService,
             floatingMessageService,

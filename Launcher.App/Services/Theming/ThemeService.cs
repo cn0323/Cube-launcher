@@ -78,6 +78,9 @@ public sealed class ThemeService : IThemeService, IDisposable
 
     public event EventHandler<LiquidGlassChangedEventArgs>? LiquidGlassChanged;
 
+    /// <summary>节日主题变化时触发（含在设置中关闭节日彩蛋）。</summary>
+    public event EventHandler<FestivalInfo?>? FestivalChanged;
+
     public void ApplyPreference(
         string? theme,
         bool followSystem,
@@ -159,11 +162,13 @@ public sealed class ThemeService : IThemeService, IDisposable
 
     public void ApplyFestival(FestivalInfo? festival)
     {
+        var changed = !ReferenceEquals(CurrentFestival, festival);
         CurrentFestival = festival;
         var application = global::System.Windows.Application.Current;
-        if (application is null)
-            return;
-        uiDispatcher.Invoke(ApplyFestivalLayerCore);
+        if (application is not null)
+            uiDispatcher.Invoke(ApplyFestivalLayerCore);
+        if (changed)
+            FestivalChanged?.Invoke(this, festival);
     }
 
     private void ApplyFestivalLayerCore()
