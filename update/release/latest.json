@@ -7,7 +7,7 @@
   "publishedAt": "2026-12-20T07:48:56Z",
   "mandatory": false,
   "minSupportedVersionCode": 0,
-  "releaseNotes": "1.4.0：彻底移除 Cube APP 端；新增基岩版/Rust 版下载引导与节日菜单；完整播放启动加载动画、节日彩蛋开关、春节春联与木鱼皮肤；灵动岛移至启动器中上方并优化动画；主题加入「千万别点」彩蛋与侧栏图标名称提示；引用项目加入 PCL2 切换动画。",
+  "releaseNotes": "1.4.0：移除APP端；新增基岩版/Rust版下载引导与节日菜单；完整启动动画、节日彩蛋开关、春联木鱼；灵动岛中上方、千万别点随机彩蛋与变形、侧栏悬停名称、PCL2动画；补齐更新清单通道。",
   "assets": [
     {
       "platform": "windows",
@@ -15,7 +15,7 @@
       "packageType": "exe",
       "fileName": "CubeLauncher_x64-1.4.0.exe",
       "size": 20580692,
-      "sha256": "c9d49aa5efb3c0117d8ac1d4bc030faa977b0209947cf63e71626c6649f27b48",
+      "sha256": "aa5a2d73d182f436e09487a76616d79240ad37fc7ca019cc48a6bf19c6487130",
       "urls": [
         {
           "name": "github",
