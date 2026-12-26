@@ -640,7 +640,8 @@ public sealed record LauncherUpdateManifestSource(string Name, string UrlTemplat
     public static IReadOnlyList<LauncherUpdateManifestSource> DefaultSources { get; } =
     [
         new("gitee", LauncherProjectLinks.GiteeUpdateManifestUrlTemplate, 1),
-        new("github", LauncherProjectLinks.GitHubUpdateManifestUrlTemplate, 2)
+        new("github", LauncherProjectLinks.GitHubUpdateManifestUrlTemplate, 2),
+        new("website", LauncherProjectLinks.OfficialWebsiteUpdateManifestUrlTemplate, 3)
     ];
 
     public string CreateManifestUrl(string channel) => string.Format(

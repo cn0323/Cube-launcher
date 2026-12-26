@@ -111,7 +111,8 @@ internal static class OfficialUpdateHttp
         {
             OfficialUpdateUriKind.Manifest => uri.Host.Equals("gitee.com", StringComparison.OrdinalIgnoreCase)
                 || uri.Host.Equals("raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase)
-                || uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase),
+                || uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase)
+                || uri.Host.Equals("cn0323.github.io", StringComparison.OrdinalIgnoreCase),
             OfficialUpdateUriKind.Executable => uri.Host.Equals("gitee.com", StringComparison.OrdinalIgnoreCase)
                 || uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase),
             _ => false

@@ -68,4 +68,6 @@ public static class LauncherProjectLinks
     public const string GiteeRepositoryUrl = "https://gitee.com/" + GiteeOwner + "/" + GiteeRepositoryName;
     public const string GiteeUpdateManifestUrlTemplate = GiteeRepositoryUrl + "/raw/update-manifests/update/{0}/latest.json";
     public const string GitHubUpdateManifestUrlTemplate = "https://raw.githubusercontent.com/" + GitHubOwner + "/" + GitHubRepositoryName + "/update-manifests/update/{0}/latest.json";
+    /// <summary>官网托管的更新清单：GitHub API / raw 受限时的备用通道。</summary>
+    public const string OfficialWebsiteUpdateManifestUrlTemplate = OfficialWebsiteUrl + "update/{0}/latest.json";
 }
