@@ -169,29 +169,88 @@
     }
   }
 
-  /* ---------- Hero pointer tilt ---------- */
+  /* ---------- 鼠标跟随光效 + Hero 多层视差 ---------- */
+  var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var heroVisual = document.getElementById("heroVisual");
   var tiltFrame = document.getElementById("tiltFrame");
-  if (heroVisual && tiltFrame && !reduceMotion && window.matchMedia &&
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var tiltRaf = null;
-    heroVisual.addEventListener("pointermove", function (e) {
-      var lastX = e.clientX, lastY = e.clientY;
-      if (tiltRaf) return;
-      tiltRaf = window.requestAnimationFrame(function () {
-        tiltRaf = null;
+  var heroStage = heroVisual ? heroVisual.querySelector(".hero-stage") : null;
+  var parallaxNodes = heroStage ? Array.prototype.slice.call(heroStage.querySelectorAll("[data-depth]")) : [];
+  var cursorGlow = document.getElementById("cursorGlow");
+
+  if (canHover && !reduceMotion) {
+    // 光晕位置用缓动插值平滑跟随，避免生硬跳动
+    var targetX = -999, targetY = -999, glowX = -999, glowY = -999;
+    var glowVisible = false;
+    var rafId = null;
+
+    function tickGlow() {
+      glowX += (targetX - glowX) * 0.14;
+      glowY += (targetY - glowY) * 0.14;
+      if (cursorGlow) {
+        cursorGlow.style.setProperty("--gx", glowX.toFixed(1) + "px");
+        cursorGlow.style.setProperty("--gy", glowY.toFixed(1) + "px");
+      }
+      // 尚未接近目标则继续插值
+      if (Math.abs(targetX - glowX) > 0.5 || Math.abs(targetY - glowY) > 0.5) {
+        rafId = window.requestAnimationFrame(tickGlow);
+      } else {
+        rafId = null;
+      }
+    }
+    function startGlowLoop() {
+      if (!rafId) rafId = window.requestAnimationFrame(tickGlow);
+    }
+
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      targetX = e.clientX;
+      targetY = e.clientY;
+      if (!glowVisible) {
+        glowVisible = true;
+        glowX = targetX;
+        glowY = targetY;
+        if (cursorGlow) cursorGlow.classList.add("visible");
+      }
+      startGlowLoop();
+
+      // 悬停可点击元素/卡片时光晕放大变亮
+      if (cursorGlow) {
+        var hot = e.target && e.target.closest &&
+          e.target.closest("a, button, .card, .dl-card, .platform, .float-card, .shot-tab");
+        cursorGlow.classList.toggle("hot", !!hot);
+      }
+
+      // Hero 区域：多层视差 + 倾斜跟随鼠标
+      if (heroVisual && heroStage) {
         var rect = heroVisual.getBoundingClientRect();
-        var px = (lastX - rect.left) / rect.width - 0.5;
-        var py = (lastY - rect.top) / rect.height - 0.5;
-        px = Math.max(-0.5, Math.min(0.5, px));
-        py = Math.max(-0.5, Math.min(0.5, py));
-        tiltFrame.style.setProperty("--rx", (px * 7).toFixed(2));
-        tiltFrame.style.setProperty("--ry", (-py * 6).toFixed(2));
-      });
+        var inHero = e.clientX >= rect.left - 120 && e.clientX <= rect.right + 120 &&
+                     e.clientY >= rect.top - 120 && e.clientY <= rect.bottom + 120;
+        var mx = inHero ? Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2))) : 0;
+        var my = inHero ? Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2))) : 0;
+        parallaxNodes.forEach(function (node) {
+          var depth = Number(node.getAttribute("data-depth")) || 0;
+          node.style.translate = (mx * depth).toFixed(1) + "px " + (my * depth).toFixed(1) + "px";
+        });
+        if (tiltFrame) {
+          tiltFrame.style.setProperty("--rx", (mx * 8).toFixed(2));
+          tiltFrame.style.setProperty("--ry", (-my * 7).toFixed(2));
+        }
+      }
+    }, { passive: true });
+
+    function resetParallax() {
+      parallaxNodes.forEach(function (node) { node.style.translate = "0px 0px"; });
+      if (tiltFrame) { tiltFrame.style.setProperty("--rx", "0"); tiltFrame.style.setProperty("--ry", "0"); }
+    }
+    document.addEventListener("pointerleave", function () {
+      glowVisible = false;
+      if (cursorGlow) { cursorGlow.classList.remove("visible", "hot"); }
+      resetParallax();
     });
-    heroVisual.addEventListener("pointerleave", function () {
-      tiltFrame.style.setProperty("--rx", "0");
-      tiltFrame.style.setProperty("--ry", "0");
+    if (heroVisual) heroVisual.addEventListener("pointerleave", resetParallax);
+    window.addEventListener("blur", function () {
+      glowVisible = false;
+      if (cursorGlow) cursorGlow.classList.remove("visible", "hot");
     });
   }
 
