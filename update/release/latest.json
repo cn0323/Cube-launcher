@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "appId": "CubeLauncher",
   "channel": "release",
-  "versionName": "1.4.0",
-  "versionCode": 1040099,
-  "publishedAt": "2026-12-20T07:48:56Z",
+  "versionName": "1.4.1",
+  "versionCode": 1040199,
+  "publishedAt": "2026-12-26T00:00:00Z",
   "mandatory": false,
   "minSupportedVersionCode": 0,
-  "releaseNotes": "1.4.0：移除APP端；新增基岩版/Rust版下载引导与节日菜单；完整启动动画、节日彩蛋开关、春联木鱼；灵动岛中上方、千万别点随机彩蛋与变形、侧栏悬停名称、PCL2动画；补齐更新清单通道。",
+  "releaseNotes": "1.4.1：修复旧版本更新提示，补齐 update-manifests 清单分支与官网备用清单通道；灵动岛归位到启动器中上方；圣诞图标窗口收窄为 12/24–12/25；「千万别点」改为随机播放一个视频或启动器变形。",
   "assets": [
     {
       "platform": "windows",
       "arch": "x64",
       "packageType": "exe",
-      "fileName": "CubeLauncher_x64-1.4.0.exe",
+      "fileName": "CubeLauncher_x64-1.4.1.exe",
       "size": 20580692,
-      "sha256": "aa5a2d73d182f436e09487a76616d79240ad37fc7ca019cc48a6bf19c6487130",
+      "sha256": "267be3c4255ffdc9be6c837cdaf5d164d5d7287b71291be3347426197e98dbb7",
       "urls": [
         {
           "name": "github",
-          "url": "https://github.com/cn0323/Cube-launcher/releases/download/v1.4.0/CubeLauncher_x64-1.4.0.exe",
+          "url": "https://github.com/cn0323/Cube-launcher/releases/download/v1.4.1/CubeLauncher_x64-1.4.1.exe",
           "priority": 1
         }
       ]
