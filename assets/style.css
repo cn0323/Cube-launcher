@@ -70,25 +70,6 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
 ::selection { background: var(--accent-soft); color: var(--text); }
 
-/* ============ 鼠标跟随光效 ============ */
-.cursor-glow {
-  position: fixed; top: 0; left: 0; z-index: 90;
-  width: 560px; height: 560px; margin: -280px 0 0 -280px;
-  border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(33,150,243,.36) 0%, rgba(33,150,243,.15) 32%, rgba(139,92,246,.06) 52%, transparent 72%);
-  opacity: 0;
-  transform: translate3d(var(--gx, -999px), var(--gy, -999px), 0) scale(var(--gs, 1));
-  transition: opacity .45s ease, width .35s ease, height .35s ease;
-  mix-blend-mode: normal;
-  will-change: transform, opacity;
-}
-[data-theme="dark"] .cursor-glow {
-  background: radial-gradient(circle, rgba(78,168,255,.30) 0%, rgba(139,92,246,.14) 38%, transparent 72%);
-}
-.cursor-glow.visible { opacity: 1; }
-.cursor-glow.hot { width: 720px; height: 720px; margin: -360px 0 0 -360px; }
-@media (hover: none), (pointer: coarse) { .cursor-glow { display: none; } }
-
 .wrap { width: min(100% - 40px, var(--max)); margin-inline: auto; }
 .narrow { max-width: 880px; }
 .m-only { display: none; }
@@ -257,11 +238,6 @@ html.anim-ready .reveal.in { opacity: 1; transform: none; }
 
 .hero-visual { position: relative; perspective: 1400px; min-width: 0; }
 .hero-stage { position: relative; }
-/* 多层视差：JS 写入 translate 独立属性，与 transform 动画/倾斜叠加不冲突 */
-.hero-stage [data-depth] {
-  transition: translate .25s cubic-bezier(.2,.8,.2,1);
-  will-change: translate;
-}
 .orb { position: absolute; border-radius: 50%; filter: blur(50px); pointer-events: none; }
 .orb-one { width: 260px; height: 260px; top: -60px; right: -40px; background: rgba(33,150,243,.32); animation: floatY 9s ease-in-out infinite; }
 .orb-two { width: 210px; height: 210px; bottom: -50px; left: -40px; background: rgba(139,92,246,.24); animation: floatY 11s ease-in-out infinite reverse; }
@@ -271,21 +247,19 @@ html.anim-ready .reveal.in { opacity: 1; transform: none; }
   box-shadow: var(--shadow-lg);
   transform: rotateX(calc(var(--ry, 0) * 1deg)) rotateY(calc(var(--rx, 0) * 1deg));
   transition: transform .35s cubic-bezier(.2,.8,.2,1);
-  will-change: transform, translate;
+  will-change: transform;
 }
 .frame-bar { height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .dot { width: 9px; height: 9px; border-radius: 50%; }
 .dot.red { background: #ff5f57; } .dot.yellow { background: #febc2e; } .dot.green { background: #28c840; }
 .frame-title { margin-left: 8px; font-size: 11px; color: var(--muted); letter-spacing: .02em; }
-.app-frame img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-.hero-visual:hover .app-frame img { transform: scale(1.025); }
+.app-frame img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .float-card {
   position: absolute; padding: 10px 14px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-lg); backdrop-filter: blur(14px);
   display: flex; flex-direction: column; line-height: 1.3; font-size: 11px;
   animation: floatY 6.5s ease-in-out infinite;
-  will-change: transform, translate;
 }
 .float-card b { font-size: 12.5px; font-weight: 650; }
 .float-card span { color: var(--muted); margin-top: 2px; }
